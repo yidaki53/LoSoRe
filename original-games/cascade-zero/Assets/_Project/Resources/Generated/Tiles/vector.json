@@ -1,0 +1,9 @@
+{
+  "name": "vector",
+  "width": 32,
+  "height": 32,
+  "prompt": "pixel art 32x32 tile arrow glyph directional glow purple",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533531",
+  "model": "flux1-dev or audiocraft"
+}

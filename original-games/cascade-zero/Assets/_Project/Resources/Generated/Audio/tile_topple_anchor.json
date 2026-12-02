@@ -1,0 +1,9 @@
+{
+  "name": "tile_topple_anchor",
+  "width": 32,
+  "height": 32,
+  "prompt": "game SFX heavy thud tile crush short 0.3s",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533764",
+  "model": "flux1-dev or audiocraft"
+}

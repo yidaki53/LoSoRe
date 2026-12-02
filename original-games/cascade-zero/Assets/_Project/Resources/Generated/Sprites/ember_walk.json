@@ -1,0 +1,9 @@
+{
+  "name": "ember_walk",
+  "width": 32,
+  "height": 48,
+  "prompt": "pixel art red panda 32x48 4-frame walk cycle tail counter-balance",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533185",
+  "model": "flux1-dev or audiocraft"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "music_antechamber",
+  "width": 32,
+  "height": 32,
+  "prompt": "ambient puzzle game music warm curious safe 120 BPM loop",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533869",
+  "model": "flux1-dev or audiocraft"
+}

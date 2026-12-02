@@ -1,0 +1,9 @@
+{
+  "name": "echo",
+  "width": 32,
+  "height": 32,
+  "prompt": "pixel art 32x32 tile concentric rings number visible blue",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533501",
+  "model": "flux1-dev or audiocraft"
+}

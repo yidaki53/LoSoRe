@@ -1,0 +1,9 @@
+{
+  "name": "tile_topple_nova",
+  "width": 32,
+  "height": 32,
+  "prompt": "game SFX expanding ring explosion short 0.4s",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533790",
+  "model": "flux1-dev or audiocraft"
+}

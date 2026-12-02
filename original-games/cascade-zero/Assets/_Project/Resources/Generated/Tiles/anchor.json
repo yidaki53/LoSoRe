@@ -1,0 +1,9 @@
+{
+  "name": "anchor",
+  "width": 32,
+  "height": 32,
+  "prompt": "pixel art 32x32 tile heavy base dense hatch marks dark gray",
+  "status": "placeholder",
+  "generated_at": "2026-12-02T13:18:39.533368",
+  "model": "flux1-dev or audiocraft"
+}
