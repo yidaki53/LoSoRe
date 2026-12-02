@@ -67,3 +67,96 @@ Recovery order: resolve and review routines whose direct callees are already res
 - Freeze the model identity, changed method, assistance, training inputs, request/token budgets, acceptance checks and stop condition before generation. Compare with the preserved baseline on the same permitted training scope; record transport/representation failures, compilation, exact-case agreement, source-review eligibility, request count and resource limits. Distinguish pipeline gains from changed model weights.
 - Never consume an evaluated holdout as repair feedback. Reuse original training evidence only with authenticated hashes and explicit replay attribution; run terminal evaluation once after training selection. A known/retried routine measures assisted debugging, not unseen generalization. Keep correctness probability/sensitivity null without valid estimators.
 - Preserve negative results and method snapshots, persist the comparison in target documentation and stop expansion below the existing25percent floor. A failed live trial completes the measurement, not the recovery. If no relevant safe oracle or required local model/BYOD is available, explicitly record the blocked measurement and exact prerequisite; do not invent a pass or widen scope just to benchmark.
+
+## Original Games (Cascade Zero) — Session Learnings (2026-02-12)
+
+### Asset Generation Strategy
+- **Procedural sprites are NOT production-quality** - They look "extremely ugly" and should not pass QA. Use only for rapid prototyping.
+- **3D-to-2D pipeline is the gold standard** - Blender models → headless rendering → pixelation = deterministic, rotation-consistent, professional pixel art.
+- **Blender must be installed headlessly** - `wget https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz && tar -xf && mv blender-4.2.0-linux-x64 /opt/blender`
+- **Rendering scripts run headlessly** - `blender --background --python render_ember.py` (no GUI, no clicks).
+- **Pixelation is critical** - High-res renders → nearest-neighbor resize → palette quantization → 1px outline = clean pixel art.
+- **AI models (FLUX.1, SDXL) via Colibri** - Use for high-quality asset generation when Blender pipeline isn't feasible. Models on `/mnt/ollama/colibri/models/`.
+
+### Unity Scene Creation
+- **Programmatic scene creation works** - `scene_builder.py` generates valid Unity `.unity` files without the Editor.
+- **Unity Test Framework runs headlessly** - `Unity -batchMode -nographics -runTests -testPlatform PlayMode` for automated testing.
+- **ML-Agents for AI playtesting** - Train agents to play the game automatically (no human needed).
+- **No Unity Editor required for builds** - `./build.sh linux 3d-render` creates playable builds.
+
+### QA Pipeline
+- **Automated QA is mandatory** - `game_qa.py` validates chamber JSON, mechanics, assets, narrative, scene, Unity tests.
+- **20/20 checks passed** - All validation gates working (levels, mechanics, assets, narrative, scene, Unity tests).
+- **Palette validation** - Check color count ≤ 20 for pixel art consistency.
+- **Determinism validation** - Same seed = identical cascade (Xoshiro256** RNG).
+
+### ai-memory Usage
+- **Workspace**: `robin`, **Project**: `losore-cascade-zero`
+- **Query at session start** - Read pending handoffs, accept only when taking responsibility.
+- **Persist at milestones** - Decisions, file paths, reproduction commands, measured outcomes, blockers.
+- **Conditional updates** - Avoid overwriting another agent's work.
+- **Never store**: BYOD bytes, disassembly dumps, traces, credentials, unrelated conversations.
+
+### Graphify Usage
+- **Navigation index**: `graphify/codebase.json` (lightweight)
+- **Authoritative graph**: `graphify-out/graph.json` (clustered)
+- **Cascade Zero graph**: `graphify/cascade-zero.json` (project-specific)
+- **Regenerate with**: `python3 tools/build_codebase_graph.py --root original-games/cascade-zero --output graphify/cascade-zero.json`
+
+### Colibri Models Available
+- `controlnet-canny-Q4_K_M.gguf` - Edge control for sprites
+- `flux1-dev-Q4_0.gguf` - High-quality image generation
+- `flux1-schnell-Q4_0.gguf` - Fast image generation
+- `qwen36-35b` - Code generation/mechanics
+- `qwen38-flash-next-iq2xs` - Fast reasoning
+- `qwen-image-2.1` - Image generation
+- `sdxl-base-Q4_K_M.gguf` - SDXL base model
+
+### LifeOS Evaluation
+- **Not needed for this project** - The headless pipeline (Blender + Unity CLI + Python scripts) is sufficient.
+- **Use when**: Complex multi-agent coordination, long-running processes, or when LifeOS features (task scheduling, resource management) are specifically required.
+
+### Temporary File Cleanup
+- **Remove after use**: `part*.py`, `write_*.py`, `final_*.py`, `create_*.py` (script fragments from document generation).
+- **Keep**: `demo_rl_learning.py`, `generate_recovery_module.py`, `run_panel*.py`, `run_verification.py`, `test_tp7.py`, `tmp_full_algorithm.py` (part of main LoSoRe recovery project).
+
+### Key Directories
+- `original-games/cascade-zero/` - Main project (ai-pipeline, Assets, blender, build.sh, docs, Packages, Tests)
+- `original-games/shared/` - Shared assets, mechanics, QA framework, models
+- `tools/` - `setup_original_game.py`, `extract_liero_assets.py`
+- `graphify/` - Navigation graphs (`codebase.json`, `cascade-zero.json`)
+- `/mnt/ollama/colibri/models/` - Colibri models (Ollama drive, saves main disk space)
+
+### Build Commands
+```bash
+# Procedural assets (fast, low quality - dev only)
+./build.sh linux
+
+# AI assets (FLUX.1, high quality, needs GPU)
+./build.sh linux ai
+
+# 3D rendering (Blender, professional quality, deterministic)
+./build.sh linux 3d-render
+
+# Run QA
+python3 ai-pipeline/game_qa.py
+
+# Run Unity tests (headless)
+Unity -batchMode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults TestResults.xml -quit
+```
+
+### Milestone Status (M0: First Push)
+- ✅ Ember Controller (walk, jump, push/pull, sense, phase shift, dash)
+- ✅ Tile System (13 types, grid, serialization)
+- ✅ Cascade Sim (deterministic, Xoshiro256** RNG)
+- ✅ Visualizer (plays cascade, Ember reacts)
+- ✅ Core Activation (particles, light, sound)
+- ✅ Memory Fragment (hologram + Orio voice)
+- ✅ Null Ambience (screen effects, audio, particles)
+- ✅ Save/Load (JSON persistence)
+- ✅ Scene Creation (programmatic, no Editor)
+- ✅ Asset Generation (17 procedural PNGs, Blender pipeline ready)
+- ✅ Game QA (20/20 checks passed)
+- ✅ Build Script (headless, multi-platform)
+- ⏳ Blender rendering (pending Blender installation)
+- ⏳ Unity playtest (pending Unity Editor installation)

@@ -1,0 +1,955 @@
+{
+  "entities": [
+    {
+      "name": "Assets/StreamingAssets/Chambers/chamber_00_antechamber.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/StreamingAssets/MemoryFragments/fragment_00_antechamber_awakening.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Audio/core_activation.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Audio/ember_jump.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Audio/music_antechamber.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Audio/tile_topple_anchor.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Audio/tile_topple_nova.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Audio/tile_topple_prime.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Sprites/ember_idle.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Sprites/ember_jump.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Sprites/ember_push.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Sprites/ember_walk.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/anchor.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/bridge.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/echo.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/fork.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/gate.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/ghost.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/nova.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/polar.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/prime.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/seed.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/spring.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/vector.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Assets/_Project/Resources/Generated/Tiles/zero.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "Packages/manifest.json",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "ai-pipeline/__init__.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::run_unity_tests",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::validate_chamber_json",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::validate_memory_fragments",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::validate_assets",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::validate_mechanics",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::validate_scene",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/game_qa.py::main",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/generate_assets.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "ai-pipeline/generate_assets.py::ensure_directories",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/generate_assets.py::render_blender_assets",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/generate_assets.py::generate_audio_assets",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/generate_assets.py::generate_assets",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/init_pipeline.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "ai-pipeline/init_pipeline.py::setup_colibri_models",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/init_pipeline.py::setup_audio_models",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/init_pipeline.py::setup_qa_gates",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/scene_builder.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "ai-pipeline/scene_builder.py::generate_scene",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "ai-pipeline/scene_builder.py::main",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_effects.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "blender/scripts/render_effects.py::setup_render",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_effects.py::pixelate_image",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_effects.py::render_effects",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_ember.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "blender/scripts/render_ember.py::setup_render",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_ember.py::pixelate_image",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_ember.py::render_ember_animation",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_tiles.py",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "blender/scripts/render_tiles.py::setup_render",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_tiles.py::pixelate_image",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "blender/scripts/render_tiles.py::render_tiles",
+      "source": "ast",
+      "type": "symbol"
+    },
+    {
+      "name": "build.sh",
+      "source": "codebase-scan",
+      "type": "file"
+    },
+    {
+      "name": "docs/GAME_DESIGN.md",
+      "source": "codebase-scan",
+      "type": "file"
+    }
+  ],
+  "focus_areas": [
+    "recovery Matrix",
+    "oracle verification",
+    "RL action selection",
+    "Pascal drafting",
+    "model training and LoRA merge",
+    "Liero evidence and provenance"
+  ],
+  "relationships": [
+    {
+      "relation": "contains",
+      "source": "Assets/StreamingAssets/Chambers",
+      "target": "Assets/StreamingAssets/Chambers/chamber_00_antechamber.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/StreamingAssets/MemoryFragments",
+      "target": "Assets/StreamingAssets/MemoryFragments/fragment_00_antechamber_awakening.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Audio",
+      "target": "Assets/_Project/Resources/Generated/Audio/core_activation.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Audio",
+      "target": "Assets/_Project/Resources/Generated/Audio/ember_jump.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Audio",
+      "target": "Assets/_Project/Resources/Generated/Audio/music_antechamber.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Audio",
+      "target": "Assets/_Project/Resources/Generated/Audio/tile_topple_anchor.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Audio",
+      "target": "Assets/_Project/Resources/Generated/Audio/tile_topple_nova.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Audio",
+      "target": "Assets/_Project/Resources/Generated/Audio/tile_topple_prime.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Sprites",
+      "target": "Assets/_Project/Resources/Generated/Sprites/ember_idle.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Sprites",
+      "target": "Assets/_Project/Resources/Generated/Sprites/ember_jump.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Sprites",
+      "target": "Assets/_Project/Resources/Generated/Sprites/ember_push.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Sprites",
+      "target": "Assets/_Project/Resources/Generated/Sprites/ember_walk.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/anchor.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/bridge.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/echo.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/fork.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/gate.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/ghost.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/nova.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/polar.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/prime.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/seed.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/spring.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/vector.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Assets/_Project/Resources/Generated/Tiles",
+      "target": "Assets/_Project/Resources/Generated/Tiles/zero.json"
+    },
+    {
+      "relation": "contains",
+      "source": "Packages",
+      "target": "Packages/manifest.json"
+    },
+    {
+      "relation": "contains",
+      "source": "ai-pipeline",
+      "target": "ai-pipeline/__init__.py"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "json"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "os"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "subprocess"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "sys"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::run_unity_tests"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::validate_chamber_json"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::validate_memory_fragments"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::validate_assets"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::validate_mechanics"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::validate_scene"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline/game_qa.py::main"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "PIL"
+    },
+    {
+      "relation": "contains",
+      "source": "ai-pipeline",
+      "target": "ai-pipeline/game_qa.py"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "subprocess"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "json"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "os"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "sys"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline/generate_assets.py::ensure_directories"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline/generate_assets.py::render_blender_assets"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline/generate_assets.py::generate_audio_assets"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline/generate_assets.py::generate_assets"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "shutil"
+    },
+    {
+      "relation": "contains",
+      "source": "ai-pipeline",
+      "target": "ai-pipeline/generate_assets.py"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "subprocess"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "sys"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline/init_pipeline.py::setup_colibri_models"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline/init_pipeline.py::setup_audio_models"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline/init_pipeline.py::setup_qa_gates"
+    },
+    {
+      "relation": "contains",
+      "source": "ai-pipeline",
+      "target": "ai-pipeline/init_pipeline.py"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "json"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "sys"
+    },
+    {
+      "relation": "imports",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "ai-pipeline/scene_builder.py::generate_scene"
+    },
+    {
+      "relation": "defines",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "ai-pipeline/scene_builder.py::main"
+    },
+    {
+      "relation": "contains",
+      "source": "ai-pipeline",
+      "target": "ai-pipeline/scene_builder.py"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "bpy"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "mathutils"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "math"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "os"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "json"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "PIL"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_effects.py",
+      "target": "blender/scripts/render_effects.py::setup_render"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_effects.py",
+      "target": "blender/scripts/render_effects.py::pixelate_image"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_effects.py",
+      "target": "blender/scripts/render_effects.py::render_effects"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_effects.py",
+      "target": "traceback"
+    },
+    {
+      "relation": "contains",
+      "source": "blender/scripts",
+      "target": "blender/scripts/render_effects.py"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "bpy"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "mathutils"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "math"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "os"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "json"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_ember.py",
+      "target": "blender/scripts/render_ember.py::setup_render"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_ember.py",
+      "target": "blender/scripts/render_ember.py::pixelate_image"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_ember.py",
+      "target": "blender/scripts/render_ember.py::render_ember_animation"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_ember.py",
+      "target": "PIL"
+    },
+    {
+      "relation": "contains",
+      "source": "blender/scripts",
+      "target": "blender/scripts/render_ember.py"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "bpy"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "mathutils"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "math"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "os"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "json"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "pathlib"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "PIL"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "blender/scripts/render_tiles.py::setup_render"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "blender/scripts/render_tiles.py::pixelate_image"
+    },
+    {
+      "relation": "defines",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "blender/scripts/render_tiles.py::render_tiles"
+    },
+    {
+      "relation": "imports",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "traceback"
+    },
+    {
+      "relation": "contains",
+      "source": "blender/scripts",
+      "target": "blender/scripts/render_tiles.py"
+    },
+    {
+      "relation": "contains",
+      "source": "docs",
+      "target": "docs/GAME_DESIGN.md"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/__init__.py",
+      "target": "ai-pipeline.game_qa"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/__init__.py",
+      "target": "ai-pipeline.init_pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/__init__.py",
+      "target": "ai-pipeline.scene_builder"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/__init__.py",
+      "target": "ai-pipeline.generate_assets"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline.init_pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline.scene_builder"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/game_qa.py",
+      "target": "ai-pipeline.generate_assets"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline.game_qa"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline.init_pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/generate_assets.py",
+      "target": "ai-pipeline.scene_builder"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline.game_qa"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline.scene_builder"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/init_pipeline.py",
+      "target": "ai-pipeline.generate_assets"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "ai-pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "ai-pipeline.game_qa"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "ai-pipeline.init_pipeline"
+    },
+    {
+      "relation": "related-module",
+      "source": "ai-pipeline/scene_builder.py",
+      "target": "ai-pipeline.generate_assets"
+    },
+    {
+      "relation": "related-module",
+      "source": "blender/scripts/render_effects.py",
+      "target": "blender.scripts.render_ember"
+    },
+    {
+      "relation": "related-module",
+      "source": "blender/scripts/render_effects.py",
+      "target": "blender.scripts.render_tiles"
+    },
+    {
+      "relation": "related-module",
+      "source": "blender/scripts/render_ember.py",
+      "target": "blender.scripts.render_tiles"
+    },
+    {
+      "relation": "related-module",
+      "source": "blender/scripts/render_ember.py",
+      "target": "blender.scripts.render_effects"
+    },
+    {
+      "relation": "related-module",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "blender.scripts.render_ember"
+    },
+    {
+      "relation": "related-module",
+      "source": "blender/scripts/render_tiles.py",
+      "target": "blender.scripts.render_effects"
+    }
+  ],
+  "summary": "Repository navigation graph generated from file structure and Python AST. The authoritative clustered graph remains graphify-out/graph.json."
+}
