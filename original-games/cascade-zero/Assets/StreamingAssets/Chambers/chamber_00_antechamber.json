@@ -1,0 +1,33 @@
+{
+  "chamberId": "sector0_00",
+  "sector": "awakening",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "tiles": [
+    {"x": 5, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 6, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 7, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 8, "y": 10, "type": "anchor", "rotation": 0},
+    {"x": 9, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 10, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 11, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 12, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 13, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 14, "y": 10, "type": "prime", "rotation": 0},
+    {"x": 15, "y": 10, "type": "prime", "rotation": 0}
+  ],
+  "emberStart": {"x": 2, "y": 12},
+  "corePosition": {"x": 17, "y": 10},
+  "startTile": {"x": 5, "y": 10},
+  "endTile": {"x": 15, "y": 10},
+  "memoryFragment": "fragment_00_antechamber_awakening",
+  "parTime": 45,
+  "parMoves": 4,
+  "nullLevel": 0.0,
+  "tutorialSteps": [
+    {"step": 1, "message": "Welcome to the Verdant Spire, Ember. I'm Orio, your maintenance drone.", "position": {"x": 2, "y": 12}},
+    {"step": 2, "message": "These are Resonance Tiles. Push the first one to start a cascade.", "position": {"x": 5, "y": 10}},
+    {"step": 3, "message": "Watch how the chain reaction powers the Core!", "position": {"x": 17, "y": 10}},
+    {"step": 4, "message": "Beautiful! The Core is activating. Let's restore the Spire's memory.", "position": {"x": 17, "y": 10}}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "fragmentId": "fragment_00_antechamber_awakening",
+  "chamberId": "sector0_00",
+  "type": "personal",
+  "duration": 15,
+  "title": "The First Light",
+  "narrator": "Orio",
+  "transcript": "Log entry 001. The Core... it's flickering. I can feel the Null creeping closer. But you're here, Ember. You're alive. The Spire remembers you. Let's begin the cascade together.",
+  "visualDescription": "Holographic projection of an Aeluran scientist (red panda) working at a console. The console displays a cascade simulation. The image flickers with static as the Null interferes.",
+  "audioCues": [
+    {"time": 0.0, "sound": "hologram_startup"},
+    {"time": 2.0, "sound": "static_interference"},
+    {"time": 10.0, "sound": "core_pulse"},
+    {"time": 14.0, "sound": "hologram_fade"}
+  ],
+  "loreRevealed": [
+    "The Aelurans were red pandas who built the Verdant Spire",
+    "The Core is flickering and needs Cascade Energy",
+    "The Null is creeping closer",
+    "Ember is connected to the Spire's memory"
+  ],
+  "unlockCondition": "complete_chamber_00",
+  "nextFragment": "fragment_01_rootward_first_steps"
+}
