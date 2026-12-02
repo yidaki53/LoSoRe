@@ -3,7 +3,12 @@
   "width": 32,
   "height": 32,
   "prompt": "pixel art 32x32 tile Y-branch dual pulses dual-tone",
-  "status": "placeholder",
-  "generated_at": "2026-12-02T13:18:39.533618",
-  "model": "flux1-dev or audiocraft"
+  "status": "pending",
+  "generated_at": "2026-12-02T14:44:50.504342",
+  "instructions": [
+    "1. Authenticate with HuggingFace: huggingface-cli login",
+    "2. Accept Flux.1 terms: https://huggingface.co/black-forest-labs/FLUX.1-dev",
+    "3. Run: python generate_assets.py --sprites",
+    "Alternative: Use colibri image generation when available"
+  ]
 }

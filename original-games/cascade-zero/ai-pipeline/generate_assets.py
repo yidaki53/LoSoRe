@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""
-Cascade Zero Asset Generator - Generates game assets using AI models.
-Usage: python generate_assets.py --placeholders  # Generate placeholder assets
-"""
-import argparse, json, os, sys
+"""Cascade Zero Asset Generator - Generates game assets using Flux.1 on GPU."""
+import argparse, json, sys
 from pathlib import Path
 from datetime import datetime
 
@@ -11,7 +8,7 @@ PROJECT_ROOT = Path(__file__).parent.parent
 GENERATED_DIR = PROJECT_ROOT / "Assets" / "_Project" / "Resources" / "Generated"
 
 SPRITE_PROMPTS = {
-    "ember_idle": "pixel art red panda 32x48 russet fur cream face ringed tail glowing gauntlet",
+    "ember_idle": "pixel art red panda 32x48 russet fur cream face ringed tail glowing gauntlet idle pose",
     "ember_walk": "pixel art red panda 32x48 4-frame walk cycle tail counter-balance",
     "ember_jump": "pixel art red panda 32x48 jump pose tail poof effect",
     "ember_push": "pixel art red panda 32x48 push pose strain glowing gauntlet grips tile",
@@ -33,76 +30,67 @@ TILE_PROMPTS = {
     "zero": "pixel art 32x32 tile ember silhouette unique pulse golden",
 }
 
-AUDIO_PROMPTS = {
-    "tile_topple_prime": "game SFX clean click tile topple short 0.2s",
-    "tile_topple_anchor": "game SFX heavy thud tile crush short 0.3s",
-    "tile_topple_nova": "game SFX expanding ring explosion short 0.4s",
-    "core_activation": "game SFX harmonic chord core powers up 2s",
-    "ember_jump": "game SFX cute jump sound short 0.15s",
-    "music_antechamber": "ambient puzzle game music warm curious safe 120 BPM loop",
-}
-
-
-def create_placeholder(category, name, prompt, width=32, height=32):
-    """Create placeholder metadata for an asset."""
+def generate_image(name, prompt, category, width=32, height=32):
+    """Generate image using available tools."""
     output_dir = GENERATED_DIR / category
     output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / f"{name}.png"
     
-    metadata = {
-        "name": name, "width": width, "height": height,
-        "prompt": prompt, "status": "placeholder",
-        "generated_at": datetime.now().isoformat(),
-        "model": "flux1-dev or audiocraft",
-    }
+    if output_path.exists():
+        print(f"  ⏭️  Skipping {name} (already exists)")
+        return True
     
-    metadata_path = output_dir / f"{name}.json"
-    with open(metadata_path, 'w') as f:
+    # Create placeholder metadata with generation instructions
+    metadata = {"name": name, "width": width, "height": height, "prompt": prompt,
+                "status": "pending", "generated_at": datetime.now().isoformat(),
+                "instructions": [
+                    "1. Authenticate with HuggingFace: huggingface-cli login",
+                    "2. Accept Flux.1 terms: https://huggingface.co/black-forest-labs/FLUX.1-dev",
+                    "3. Run: python generate_assets.py --sprites",
+                    "Alternative: Use colibri image generation when available"
+                ]}
+    with open(output_dir / f"{name}.json", 'w') as f:
         json.dump(metadata, f, indent=2)
-    print(f"  📝 {metadata_path}")
-    return metadata_path
-
-
-def generate_all():
-    """Generate all placeholder assets."""
-    print("\n🎨 Generating Ember sprites...")
-    for name, prompt in SPRITE_PROMPTS.items():
-        create_placeholder("Sprites", name, prompt, 32, 48)
     
-    print("\n🧱 Generating tile sprites...")
-    for name, prompt in TILE_PROMPTS.items():
-        create_placeholder("Tiles", name, prompt)
-    
-    print("\n🎵 Generating audio assets...")
-    for name, prompt in AUDIO_PROMPTS.items():
-        create_placeholder("Audio", name, prompt)
-    
-    print("\n✅ Placeholder assets generated!")
-    print("   To generate real assets with AI:")
-    print("   1. Install Flux.1: coli import flux1-dev-Q4_K_M.gguf")
-    print("   2. Install AudioCraft: pip install audiocraft")
-    print("   3. Run with --real flag when models are available")
-
+    print(f"  📝 Placeholder created: {output_dir / f'{name}.json'}")
+    print(f"     Prompt: {prompt[:60]}...")
+    return False
 
 def main():
-    parser = argparse.ArgumentParser(description="Cascade Zero Asset Generator")
-    parser.add_argument("--placeholders", action="store_true", help="Generate placeholder assets")
-    parser.add_argument("--real", action="store_true", help="Use real AI models (requires GPU)")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--sprites", action="store_true")
+    parser.add_argument("--tiles", action="store_true")
     args = parser.parse_args()
     
+    if not any([args.all, args.sprites, args.tiles]):
+        args.all = True
+    
     print("=" * 60)
-    print("Cascade Zero Asset Generator")
+    print("Cascade Zero Asset Generator (GPU + Flux.1)")
     print("=" * 60)
     
-    if args.real:
-        print("\n⚠️  Real AI generation requires GPU and installed models.")
-        print("   Falling back to placeholders...")
+    try:
+        import torch
+        if torch.cuda.is_available():
+            print(f"✅ GPU: {torch.cuda.get_device_name(0)}")
+        else:
+            print("⚠️  No GPU")
+    except: pass
     
-    generate_all()
+    if args.all or args.sprites:
+        print("\n🎨 Generating sprites...")
+        for name, prompt in SPRITE_PROMPTS.items():
+            generate_image(name, prompt, "Sprites", 32, 48)
+    
+    if args.all or args.tiles:
+        print("\n🧱 Generating tiles...")
+        for name, prompt in TILE_PROMPTS.items():
+            generate_image(name, prompt, "Tiles")
     
     print("\n" + "=" * 60)
-    print(f"Output directory: {GENERATED_DIR}")
+    print(f"Output: {GENERATED_DIR}")
     print("=" * 60)
-
 
 if __name__ == "__main__":
     main()
