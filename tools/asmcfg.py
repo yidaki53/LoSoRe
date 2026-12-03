@@ -211,22 +211,33 @@ def build_blocks(
     }
 
 
-def bounded_branch_paths(parsed: dict, limit: int = 512) -> list[list[str]]:
+def bounded_branch_paths(
+    parsed: dict, limit: int = 512, allow_external: bool = False
+) -> list[list[str]]:
     insts = parsed.get("insts", [])
     addrs = parsed.get("addrs", [])
     segments = parsed.get("segments", [None] * len(insts))
     index = {address: offset for offset, address in enumerate(addrs)}
     targets: dict[int, int] = {}
+    external: set[int] = set()
     for offset, instruction in enumerate(insts):
         if not is_branch(instruction):
             continue
-        if re.match(r"^JMPF\b", instruction, re.I):
-            return []
         target = resolve_branch_target(
             instruction, segments[offset] if offset < len(segments) else None
         )
-        if target not in index:
+        if target is None:
             return []
+        if re.match(r"^JMPF\b", instruction, re.I):
+            if not allow_external or target in index:
+                return []
+            external.add(offset)
+            continue
+        if target not in index:
+            if not allow_external:
+                return []
+            external.add(offset)
+            continue
         destination = index[target]
         if destination <= offset:
             return []
@@ -239,6 +250,11 @@ def bounded_branch_paths(parsed: dict, limit: int = 512) -> list[list[str]]:
         instruction = insts[offset]
         if is_ret(instruction):
             paths.append(path + [instruction])
+            return
+        if offset in external:
+            paths.append(path + [instruction])
+            if is_cond_branch(instruction):
+                walk(offset + 1, path)
             return
         if offset in targets:
             walk(targets[offset], path)

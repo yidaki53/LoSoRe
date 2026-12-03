@@ -13,10 +13,13 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import hashlib
+import json
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "engine"))
+import binary_profile  # noqa: E402
+import ingest  # noqa: E402
 import knowledge  # noqa: E402
 import oracle_recommender  # noqa: E402
 
@@ -131,6 +134,17 @@ def detect_toolchain(byod: pathlib.Path) -> dict:
             "language": language, "platform": platform, "evidence": evidence}
 
 
+def _write_profile(target: str, byod: pathlib.Path) -> pathlib.Path | None:
+    binary = ingest.pick_binary(byod)
+    if binary is None:
+        return None
+    profile = binary_profile.detect(binary)
+    out = pathlib.Path(f"targets/{target}/config/profile.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(profile, indent=2, sort_keys=True) + "\n")
+    return out
+
+
 def _write_toolchain_yaml(target: str, tc: dict, platform_override: str | None) -> pathlib.Path:
     out = pathlib.Path(f"targets/{target}/config/toolchain.yaml")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +172,7 @@ def provenance(target: str, byod: pathlib.Path, platform: str | None = None) -> 
     files = [p for p in byod.rglob("*") if p.is_file()]
     tc = detect_toolchain(byod)
     tcyaml = _write_toolchain_yaml(target, tc, platform)
+    profile_path = _write_profile(target, byod)
 
     # Auto-recommend oracle type based on prior targets with same toolchain
     data = knowledge.load()

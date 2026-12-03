@@ -41,3 +41,7 @@ targets/liero/tests/*.o
 targets/liero/tests/*.ppu
 targets/liero/tests/test_temp
 tmp_*.py
+blender-4.2.0/
+blender-4.2.0-linux-x64.tar.xz*
+omnicode/
+.ai-memory/

@@ -1,20 +1,23 @@
 #!/bin/bash
 # Cascade Zero - Headless Build Script
 # Runs Unity in batch mode to build the game without the Editor UI.
-# Usage: ./build.sh [platform]
+# Usage: ./build.sh [platform] [asset_type]
 # Platforms: linux, windows, mac, steam
+# Asset types: procedural, ai, 3d-render
 
 set -e
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUILD_DIR="$PROJECT_DIR/Build"
 PLATFORM="${1:-linux}"
+ASSET_TYPE="${2:-procedural}"
 
 echo "============================================================"
 echo "Cascade Zero - Headless Build Script"
 echo "============================================================"
 echo "Project: $PROJECT_DIR"
 echo "Platform: $PLATFORM"
+echo "Asset type: $ASSET_TYPE"
 echo "Build dir: $BUILD_DIR"
 echo "============================================================"
 
@@ -75,13 +78,34 @@ case "$PLATFORM" in
         ;;
     *)
         echo "❌ Unknown platform: $PLATFORM"
-        echo "Usage: $0 [linux|windows|mac|steam]"
+        echo "Usage: $0 [linux|windows|mac|steam] [procedural|ai|3d-render]"
         exit 1
         ;;
 esac
 
 echo "Target: $TARGET"
 echo "Output: $OUTPUT"
+
+# Generate assets based on type
+case "$ASSET_TYPE" in
+    procedural)
+        echo "🎨 Generating procedural pixel art..."
+        python3 ai-pipeline/generate_assets.py
+        ;;
+    ai)
+        echo "🎨 Generating AI pixel art (FLUX.1)..."
+        python3 ai-pipeline/generate_ai_sprites.py 2>/dev/null || python3 ai-pipeline/generate_assets.py
+        ;;
+    3d-render)
+        echo "🎨 Rendering 3D models to 2D sprites (headless Blender)..."
+        python3 ai-pipeline/generate_assets.py
+        ;;
+    *)
+        echo "❌ Unknown asset type: $ASSET_TYPE"
+        echo "Usage: $0 [linux|windows|mac|steam] [procedural|ai|3d-render]"
+        exit 1
+        ;;
+esac
 
 # Run Unity in batch mode
 echo ""

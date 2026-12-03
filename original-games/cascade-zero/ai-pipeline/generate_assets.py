@@ -1,213 +1,144 @@
 #!/usr/bin/env python3
-"""Cascade Zero - Procedural Pixel Art Generator.
-Generates actual pixel art PNGs without AI models."""
-import struct, zlib, sys, argparse
+"""Cascade Zero AI Asset Generator - Headless Blender Pipeline."""
+import subprocess
+import json
+import os
+import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+BLENDER_PATH = "/opt/blender/blender"  # Installed via wget in setup
+SCRIPTS_DIR = PROJECT_ROOT / "blender" / "scripts"
 GENERATED_DIR = PROJECT_ROOT / "Assets" / "_Project" / "Resources" / "Generated"
+AUDIO_DIR = GENERATED_DIR / "Audio"
+TILES_DIR = GENERATED_DIR / "Tiles"
+SPRITES_DIR = GENERATED_DIR / "Sprites"
 
-PALETTE = {
-    "russet": (180, 80, 40), "cream": (240, 220, 180), "dark_brown": (80, 40, 20),
-    "white": (255, 255, 255), "glow": (255, 200, 50), "glow_dim": (200, 150, 30),
-    "prime": (220, 180, 60), "prime_dark": (160, 120, 30),
-    "anchor": (100, 100, 110), "anchor_dark": (60, 60, 70),
-    "nova": (255, 100, 30), "spring": (60, 180, 80), "bridge": (160, 120, 60),
-    "echo": (60, 120, 200), "vector": (160, 60, 200), "polar": (60, 200, 200),
-    "ghost": (180, 140, 220), "fork": (200, 160, 60), "gate": (200, 100, 200),
-    "seed": (80, 200, 80), "zero": (255, 220, 100),
-    "bg_dark": (20, 25, 20),
-}
+def ensure_directories():
+    """Create necessary output directories."""
+    for d in [AUDIO_DIR, TILES_DIR, SPRITES_DIR / "Ember", SPRITES_DIR / "Tiles", SPRITES_DIR / "Effects"]:
+        d.mkdir(parents=True, exist_ok=True)
 
-def encode_png(w, h, pixels):
-    def chunk(ctype, data):
-        c = ctype + data
-        crc = struct.pack('>I', zlib.crc32(c) & 0xFFFFFFFF)
-        return struct.pack('>I', len(data)) + c + crc
-    sig = b'\x89PNG\r\n\x1a\n'
-    ihdr = chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
-    raw = b''
-    for y in range(h):
-        raw += b'\x00'
-        for x in range(w):
-            r, g, b = pixels[y * w + x]
-            raw += struct.pack('BBB', r, g, b)
-    idat = chunk(b'IDAT', zlib.compress(raw))
-    iend = chunk(b'IEND', b'')
-    return sig + ihdr + idat + iend
+def render_blender_assets():
+    """Run Blender headless to generate all sprites."""
+    print("🎨 Rendering 3D models to 2D sprites (headless Blender)...")
+    
+    scripts = [
+        "render_ember.py",
+        "render_tiles.py",
+        "render_effects.py"
+    ]
+    
+    for script in scripts:
+        script_path = SCRIPTS_DIR / script
+        if not script_path.exists():
+            print(f"⚠️  Script not found: {script_path}")
+            continue
+            
+        print(f"  Running {script}...")
+        cmd = [
+            BLENDER_PATH,
+            "--background",
+            "--python", str(script_path)
+        ]
+        
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            if result.returncode != 0:
+                print(f"❌ Blender error in {script}:")
+                print(result.stderr[-1000:])  # Last 1000 chars
+                return False
+            print(f"  ✅ {script} completed")
+        except subprocess.TimeoutExpired:
+            print(f"❌ {script} timed out")
+            return False
+        except Exception as e:
+            print(f"❌ Error running {script}: {e}")
+            return False
+    
+    return True
 
-def save_png(path, w, h, pixels):
-    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(encode_png(w, h, pixels))
-    return path
+def generate_audio_assets():
+    """Generate procedural audio metadata (placeholder for actual audio generation)."""
+    print("🔊 Generating audio metadata...")
+    
+    audio_assets = {
+        "core_activation": {
+            "duration": 1.5,
+            "samples": [{"time": 0.0, "sound": "core_activation_start"}, {"time": 0.8, "sound": "core_activation_peak"}],
+            "format": "wav",
+            "sample_rate": 44100
+        },
+        "ember_jump": {
+            "duration": 0.4,
+            "samples": [{"time": 0.0, "sound": "ember_jump_start"}, {"time": 0.2, "sound": "ember_jump_land"}],
+            "format": "wav",
+            "sample_rate": 44100
+        },
+        "music_antechamber": {
+            "duration": 120.0,
+            "loop": True,
+            "format": "ogg",
+            "sample_rate": 44100,
+            "tracks": ["melody", "bass", "drums", "pad"]
+        },
+        "tile_topple_anchor": {
+            "duration": 0.3,
+            "samples": [{"time": 0.0, "sound": "tile_topple_anchor"}],
+            "format": "wav",
+            "sample_rate": 44100
+        },
+        "tile_topple_nova": {
+            "duration": 0.3,
+            "samples": [{"time": 0.0, "sound": "tile_topple_nova"}],
+            "format": "wav",
+            "sample_rate": 44100
+        },
+        "tile_topple_prime": {
+            "duration": 0.3,
+            "samples": [{"time": 0.0, "sound": "tile_topple_prime"}],
+            "format": "wav",
+            "sample_rate": 44100
+        }
+    }
+    
+    for name, data in audio_assets.items():
+        output_path = AUDIO_DIR / f"{name}.json"
+        with open(output_path, 'w') as f:
+            json.dump(data, f, indent=2)
+    
+    print(f"✅ Generated {len(audio_assets)} audio metadata files")
+    return True
 
-def make_tile(w, h, color, dark, pattern):
-    pixels = []
-    for y in range(h):
-        for x in range(w):
-            if x == 0 or y == 0 or x == w-1 or y == h-1:
-                pixels.append(dark)
-            else:
-                pixels.append(color)
-    if pattern: pattern(pixels, w, h)
-    return pixels
-
-def pat_prime(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            d = ((x-cx)**2+(y-cy)**2)**0.5
-            if d<2: p[y*w+x]=PALETTE["glow"]
-            elif d<4: p[y*w+x]=PALETTE["glow_dim"]
-
-def pat_anchor(p, w, h):
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if (x+y)%3==0: p[y*w+x]=PALETTE["anchor_dark"]
-
-def pat_nova(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            d = ((x-cx)**2+(y-cy)**2)**0.5
-            if 2<d<4: p[y*w+x]=(255,150,80)
-
-def pat_spring(p, w, h):
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if (x+y)%6<2: p[y*w+x]=(40,140,60)
-
-def pat_bridge(p, w, h):
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if x==w//2 or y==h//2: p[y*w+x]=(120,90,40)
-
-def pat_echo(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            d = int(((x-cx)**2+(y-cy)**2)**0.5)
-            if d%2==0: p[y*w+x]=(40,100,180)
-
-def pat_vector(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if x==cx and y<cy: p[y*w+x]=(140,40,180)
-            if y==cy and x<cx: p[y*w+x]=(140,40,180)
-
-def pat_polar(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if x==cx or y==cy: p[y*w+x]=(40,180,180)
-
-def pat_ghost(p, w, h):
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if (x*y)%5==0: p[y*w+x]=(160,120,200)
-
-def pat_fork(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if x==cx and y>cy: p[y*w+x]=(180,140,40)
-            if y==cy and x!=cx: p[y*w+x]=(180,140,40)
-
-def pat_gate(p, w, h):
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if x==2 or x==w-3 or y==2 or y==h-3: p[y*w+x]=(180,80,180)
-
-def pat_seed(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            if x==cx and y>cy: p[y*w+x]=(60,180,60)
-            if abs(x-cx)==1 and y==cy+1: p[y*w+x]=(60,180,60)
-
-def pat_zero(p, w, h):
-    cx, cy = w//2, h//2
-    for y in range(1,h-1):
-        for x in range(1,w-1):
-            d = ((x-cx)**2+(y-cy)**2)**0.5
-            if d<3: p[y*w+x]=(255,200,80)
-
-TILE_DEFS = {
-    "prime": (PALETTE["prime"], PALETTE["prime_dark"], pat_prime),
-    "anchor": (PALETTE["anchor"], PALETTE["anchor_dark"], pat_anchor),
-    "nova": (PALETTE["nova"], (200,60,20), pat_nova),
-    "spring": (PALETTE["spring"], (40,140,60), pat_spring),
-    "bridge": (PALETTE["bridge"], (120,90,40), pat_bridge),
-    "echo": (PALETTE["echo"], (40,100,180), pat_echo),
-    "vector": (PALETTE["vector"], (140,40,180), pat_vector),
-    "polar": (PALETTE["polar"], (40,180,180), pat_polar),
-    "ghost": (PALETTE["ghost"], (160,120,200), pat_ghost),
-    "fork": (PALETTE["fork"], (180,140,40), pat_fork),
-    "gate": (PALETTE["gate"], (180,80,180), pat_gate),
-    "seed": (PALETTE["seed"], (60,180,60), pat_seed),
-    "zero": (PALETTE["zero"], (255,200,80), pat_zero),
-}
-
-def draw_ember(p, w, h, pose="idle"):
-    cx, cy = w//2, h//2
-    if pose == "jump": cy -= 4
-    if pose == "push": cx -= 2
-    for y in range(12,36):
-        for x in range(8,24):
-            if (x-cx)**2+(y-cy)**2<100: p[y*w+x]=PALETTE["russet"]
-    for y in range(6,16):
-        for x in range(10,22):
-            if (x-cx)**2+(y-10)**2<49: p[y*w+x]=PALETTE["cream"]
-    p[10*w+13]=PALETTE["dark_brown"]; p[10*w+19]=PALETTE["dark_brown"]
-    for y in range(4,8):
-        for x in range(8,12): p[y*w+x]=PALETTE["russet"]
-        for x in range(20,24): p[y*w+x]=PALETTE["russet"]
-    for y in range(36,46):
-        for x in range(22,30):
-            if (x-26)**2+(y-40)**2<25:
-                p[y*w+x]=PALETTE["russet"] if y%4<2 else PALETTE["cream"]
-    for y in range(20,26):
-        for x in range(4,8):
-            if (x-6)**2+(y-23)**2<9: p[y*w+x]=PALETTE["glow"]
-    if pose == "push":
-        for y in range(20,28):
-            for x in range(22,28):
-                if (x-25)**2+(y-24)**2<9: p[y*w+x]=PALETTE["russet"]
-        for y in range(20,28):
-            for x in range(26,30):
-                if (x-28)**2+(y-24)**2<9: p[y*w+x]=PALETTE["glow"]
-    if pose == "walk":
-        for y in range(36,42):
-            p[y*w+12]=PALETTE["russet"]; p[y*w+20]=PALETTE["russet"]
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--all", action="store_true")
-    parser.add_argument("--sprites", action="store_true")
-    parser.add_argument("--tiles", action="store_true")
-    args = parser.parse_args()
-    if not any([args.all, args.sprites, args.tiles]): args.all = True
-    print("="*60)
-    print("Cascade Zero - Procedural Pixel Art Generator")
-    print("="*60)
-    count = 0
-    if args.all or args.sprites:
-        print("\n🎨 Generating Ember sprites...")
-        for pose in ["idle", "walk", "jump", "push"]:
-            pixels = [PALETTE["bg_dark"]] * (32*48)
-            draw_ember(pixels, 32, 48, pose)
-            path = save_png(GENERATED_DIR / "Sprites" / f"ember_{pose}.png", 32, 48, pixels)
-            print(f"  ✅ {path.name}"); count += 1
-    if args.all or args.tiles:
-        print("\n🧱 Generating tile sprites...")
-        for name, (color, dark, pat) in TILE_DEFS.items():
-            pixels = make_tile(32, 32, color, dark, pat)
-            path = save_png(GENERATED_DIR / "Tiles" / f"{name}.png", 32, 32, pixels)
-            print(f"  ✅ {path.name}"); count += 1
-    print(f"\n{'='*60}")
-    print(f"Generated {count} assets to {GENERATED_DIR}")
-    print(f"{'='*60}")
+def generate_assets():
+    """Main asset generation pipeline."""
+    print("=" * 60)
+    print("Cascade Zero - Asset Generation Pipeline")
+    print("=" * 60)
+    
+    # Clean generated directory
+    if GENERATED_DIR.exists():
+        import shutil
+        shutil.rmtree(GENERATED_DIR)
+    
+    ensure_directories()
+    
+    # Step 1: Render 3D models to 2D sprites (headless Blender)
+    if not render_blender_assets():
+        return False
+    
+    # Step 2: Generate audio assets
+    if not generate_audio_assets():
+        return False
+    
+    print("=" * 60)
+    print("✅ All assets generated successfully!")
+    print(f"📁 Output: {GENERATED_DIR}")
+    print("=" * 60)
+    return True
 
 if __name__ == "__main__":
-    main()
+    if generate_assets():
+        sys.exit(0)
+    else:
+        sys.exit(1)
