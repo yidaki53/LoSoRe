@@ -6140,6 +6140,103 @@ a relative `cwd=` combined with a relative executable raises
 `FileNotFoundError`. This latent bug was worked around during the sweep (absolute
 paths were passed) and is not yet fixed in the engine.
 
+## Recovery-frontier blocker (2026-12-11): ML path OOM + synthesizer capability ceiling
+
+After reconciling the ledger to 40 verified, an attempt to advance the frontier
+hit a hard resource blocker on the ML path and a capability ceiling on the
+model-free path. Both are recorded here before any strategy change.
+
+### ML path blocked (CUDA out of memory)
+
+The frozen benchmark model `"losore-llm4decompile-22b-v2:Q4_K_M"` (13 GB on
+disk) cannot load. The session runtime (qengine, Qwen4-35B-A3B) holds 11.6 GB of
+the 12 GB RTX 4080 Laptop VRAM (269 MiB free) and 14.7 GB of 31 GB RAM. Ollama
+returns `"cudaMalloc failed: out of memory"` / `"graph_reserve: failed to
+allocate compute buffers"` and `ollama ps` shows nothing resident. Colibri's
+Qwen3.6-35B-A3B would be larger still. CPU-only fallback does not fit either
+(~10 GiB RAM available vs ~13 GB of weights) and would be impractically slow for
+56-case oracle replay across the frontier. Prerequisite to unblock: ~13 GB free
+VRAM or RAM — a second GPU/machine, or restarting qengine with a reduced
+model/context. qengine cannot be unloaded without ending the session. The frozen
+benchmark measurement is therefore **BLOCKED, not passed**; no pass is claimed.
+
+### Model-free path at ~0% yield (below the 25% floor)
+
+The autonomous synthesis path (`"engine/target_packet.py"` ->
+`"engine/generic_synthesizer.py"` -> `"engine/oracle_gate.py"`, model-free under
+the default `routine-trace-parity`) was run bounded (5 iterations,
+`python3 -m engine.recovery_loop --target liero --oracle routine-trace-parity
+--max-iterations 5`). It synthesized 2 candidates but promoted 0 — verified
+stayed 40 (e.g. `FUN_24dd_04f4` failed). Capability gaps dominate the frontier:
+`unsupported-control-flow` (125 routines), `absolute-memory` (122),
+`far-transfer` (121). The synthesizer lacks the capabilities most unresolved
+routines need, so its ceiling on the current frontier is far below the 25% yield
+floor. Per the method, expansion stops here and the blocker is recorded rather
+than the gate lowered or stubs counted.
+
+### Implication
+
+Substantial frontier progress requires either the ML path (to handle
+control-flow / absolute-memory / far-transfer routines), which is OOM-blocked,
+or a synthesizer capability expansion (tooling development, not recovery
+output). Both are scope decisions that need an owner call before proceeding.
+
+### Fixture gate is the true bottleneck (survey 2026-12-11)
+
+A blocker-triage survey (`"engine/large_routine_plan.py"` `analyze`) over the
+218 eligible routines shows the synthesizer is *not* the binding constraint —
+fixture availability is:
+
+- Only **15 of 218** eligible routines are fixture-supported
+  (`"engine/oracle_gate.py"` `routine_trace_supported`); **203 are
+  fixture-unsupported** and are skipped *before* target-packet synthesis and
+  before terminal evaluation. No synthesizer expansion (and no ML path, whose
+  candidates also need a fixture to verify) can reach them.
+- The 15 fixture-supported are largely the 2026-12-11 strict-oracle demotions
+  (`FUN_1ec2_0dc8`, `FUN_1ec2_0e06`, `FUN_24dd_02cb`, `FUN_24dd_3eaf`,
+  `FUN_24dd_3ed3`, `FUN_24dd_3f14`, `FUN_24dd_40ec`) plus complex routines
+  (`FUN_24dd_04f4`, `FUN_24dd_0530`, `FUN_24dd_23ef`, `FUN_24dd_3eaf`,
+  `FUN_24dd_4654`, `FUN_1ec2_*`).
+- The most-tractable callee-resolved routines (`FUN_235c_091d`, `FUN_235c_0aad`,
+  `FUN_24dd_31a6`) are all fixture-unsupported: frame pointers + absolute
+  memory (`[BP+0x4]`, `[0x6854]`, `[0x6e60]`), and `FUN_24dd_31a6` uses FPU
+  `WAIT/FXAM/FSTSW` with far branches. None can be promoted without a fixture.
+
+Conclusion: the current system (safe-leaf fixtures + simple-shape
+synthesizer + `routine-trace-parity`) has hit its ceiling. The remaining
+frontier is blocked by three simultaneous constraints — missing fixtures,
+unresolved external-transfer targets (callee-first), and synthesizer
+capability. The only path that reaches the 203 unsupported routines is
+**fixture expansion**: deriving contracts + traces for complex routines beyond
+safe-leaf. That is sustained reverse-engineering and still hits callee-first
+dependencies, and it is a scope decision requiring an owner call.
+
+### Fixture expansion is NOT systematic — measured 2026-12-11
+
+Two candidate fixture-expansion mechanisms were measured and both are
+exhausted on the current frontier:
+
+- **`routine_contract.derived_declaration()`** (the automatic signature
+  derivator behind `"engine/fixture_candidates.py"` `_declared_for`, active
+  because `"targets/liero/config/routine_contracts.json"` exists) derives a
+  signature for only **10 of 218** eligible routines, and **all 10 are already
+  fixture-supported** (0 newly reachable). They are the strict-oracle demotions
+  and complex routines. It rejects the other 208 because they contain calls,
+  device instructions, unbounded/external control flow, unsafe absolute memory,
+  or multiple returns — the exact features the frontier is made of.
+- **`composed_trace.compose()`** (the callee-first path) is available for only
+  **5** eligible routines, and **0 of those 5 pass the composed evidence gate**
+  (`"engine/target_packet.py"` `_evidence_gate` via `evidence_for_routine`). The
+  callee-first chain dead-ends: callers still carry memory operands / control
+  flow the gate rejects.
+
+Therefore the model-free autonomous path is **structurally exhausted at 40/295
+(coverage 0.1356)** — not merely fixture-limited. No bounded synthesizer or
+declaration expansion changes this. Reaching the remaining ~255 requires the ML
+path (llm4decompile, OOM-blocked), manual contract derivation, or manual
+oracle-gated recovery. All three are scope/resource decisions requiring an owner
+call; none may be substituted implicitly (no model switch, no gate lowering).
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
