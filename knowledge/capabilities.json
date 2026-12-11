@@ -8,9 +8,9 @@
         "control:call"
       ],
       "outcomes": {
-        "failed": 4,
+        "failed": 43,
         "skipped": 5,
-        "verified": 3
+        "verified": 9
       },
       "provenance": [
         {
@@ -71,6 +71,231 @@
         {
           "outcome": "verified",
           "routine": "FUN_24dd_00b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0530",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0530",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f14",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_24dd_3c03",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3ed3",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_1ec2_0e4a",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e06",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_12ad",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_40ec",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_235c_04f3",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_1ea2_01f0",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_235c_135f",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0530",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f14",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3ed3",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e06",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_12ad",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_40ec",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f14",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3ed3",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e06",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_12ad",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3639",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e4a",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3639",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e4a",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3639",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_24dd_3117",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f86",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f86",
           "target": "liero"
         }
       ],
@@ -182,6 +407,118 @@
             "op:RET",
             "op:XOR"
           ]
+        },
+        {
+          "features": [
+            "control:branch-internal",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "b6470f893b0b349c9ab019a7969aef6081995707863d3eb25e30f15265b21cd9",
+          "operations": [
+            "CMP",
+            "JZ",
+            "MOV",
+            "RET"
+          ],
+          "tokens": [
+            "control:branch-internal",
+            "mem:absolute",
+            "mem:bracket",
+            "op:CMP",
+            "op:JZ",
+            "op:MOV",
+            "op:RET"
+          ]
+        },
+        {
+          "features": [
+            "control:branch-internal",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "de693ef6e238f235b0bcccc28ce78e2dacf25e0470d833e58b9771d0c2ffaee5",
+          "operations": [
+            "ADD",
+            "CMP",
+            "JA",
+            "JC",
+            "JG",
+            "JL",
+            "LEAVE",
+            "LES",
+            "MOV",
+            "PUSH",
+            "RETF",
+            "SHL"
+          ],
+          "tokens": [
+            "control:branch-internal",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:ADD",
+            "op:CMP",
+            "op:JA",
+            "op:JC",
+            "op:JG",
+            "op:JL",
+            "op:LEAVE",
+            "op:LES",
+            "op:MOV",
+            "op:PUSH",
+            "op:RETF",
+            "op:SHL"
+          ]
+        },
+        {
+          "features": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "115ce6d4746e3139706849e37aa103e97a39b12cc2e001925870554c60ff2b4d",
+          "operations": [
+            "LEAVE",
+            "MOV",
+            "PUSH",
+            "RETF"
+          ],
+          "tokens": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:LEAVE",
+            "op:MOV",
+            "op:PUSH",
+            "op:RETF"
+          ]
+        },
+        {
+          "features": [
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "9bd7f5a5d111c205a75ad1b0401d64bb3935695cdb8b90077b5df2cf7a5464ad",
+          "operations": [
+            "LDS",
+            "NOP",
+            "POP",
+            "PUSH",
+            "RET",
+            "WAIT"
+          ],
+          "tokens": [
+            "mem:absolute",
+            "mem:bracket",
+            "op:LDS",
+            "op:NOP",
+            "op:POP",
+            "op:PUSH",
+            "op:RET",
+            "op:WAIT"
+          ]
         }
       ],
       "status": "verified"
@@ -195,9 +532,9 @@
         "control:call"
       ],
       "outcomes": {
-        "failed": 4,
+        "failed": 23,
         "skipped": 4,
-        "verified": 3
+        "verified": 5
       },
       "provenance": [
         {
@@ -253,6 +590,111 @@
         {
           "outcome": "verified",
           "routine": "FUN_24dd_0582",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f14",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_24dd_3c03",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3ed3",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_1ec2_0e4a",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e06",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_12ad",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f14",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3ed3",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e06",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_12ad",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f14",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3ed3",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e06",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_12ad",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e4a",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_1ec2_0e4a",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f86",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f86",
           "target": "liero"
         }
       ],
@@ -366,6 +808,70 @@
             "op:SUB",
             "op:XCHG"
           ]
+        },
+        {
+          "features": [
+            "control:branch-internal",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "b6470f893b0b349c9ab019a7969aef6081995707863d3eb25e30f15265b21cd9",
+          "operations": [
+            "CMP",
+            "JZ",
+            "MOV",
+            "RET"
+          ],
+          "tokens": [
+            "control:branch-internal",
+            "mem:absolute",
+            "mem:bracket",
+            "op:CMP",
+            "op:JZ",
+            "op:MOV",
+            "op:RET"
+          ]
+        },
+        {
+          "features": [
+            "control:branch-internal",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "de693ef6e238f235b0bcccc28ce78e2dacf25e0470d833e58b9771d0c2ffaee5",
+          "operations": [
+            "ADD",
+            "CMP",
+            "JA",
+            "JC",
+            "JG",
+            "JL",
+            "LEAVE",
+            "LES",
+            "MOV",
+            "PUSH",
+            "RETF",
+            "SHL"
+          ],
+          "tokens": [
+            "control:branch-internal",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:ADD",
+            "op:CMP",
+            "op:JA",
+            "op:JC",
+            "op:JG",
+            "op:JL",
+            "op:LEAVE",
+            "op:LES",
+            "op:MOV",
+            "op:PUSH",
+            "op:RETF",
+            "op:SHL"
+          ]
         }
       ],
       "status": "verified"
@@ -375,11 +881,37 @@
       "gap_count": 2,
       "gap_hash": "198c6c8ab67e2e136f809134e70d4e5cd149967aefdb2976228e242c612c4e22",
       "outcomes": {
+        "failed": 5,
         "skipped": 1
       },
       "provenance": [
         {
           "outcome": "skipped",
+          "routine": "FUN_24dd_3f86",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3eaf",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_3f86",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
           "routine": "FUN_24dd_3f86",
           "target": "liero"
         }
@@ -441,12 +973,28 @@
       "features_none": [],
       "generalized": false,
       "outcomes": {
+        "failed": 3,
         "verified": 1
       },
       "provenance": [
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
@@ -519,12 +1067,28 @@
       "features_none": [],
       "generalized": false,
       "outcomes": {
+        "failed": 3,
         "verified": 1
       },
       "provenance": [
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
@@ -597,12 +1161,28 @@
       "features_none": [],
       "generalized": false,
       "outcomes": {
+        "failed": 3,
         "verified": 1
       },
       "provenance": [
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
@@ -669,12 +1249,28 @@
       "features_none": [],
       "generalized": false,
       "outcomes": {
+        "failed": 3,
         "verified": 1
       },
       "provenance": [
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
@@ -769,7 +1365,7 @@
       "features_none": [],
       "generalized": false,
       "outcomes": {
-        "failed": 1,
+        "failed": 4,
         "skipped": 1,
         "verified": 1
       },
@@ -787,6 +1383,21 @@
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
@@ -834,10 +1445,100 @@
       "source": "rule-proposal",
       "status": "candidate"
     },
+    "rule-code-memory-and-dos-state-06443eb4480d": {
+      "features_any": [],
+      "features_none": [],
+      "outcomes": {
+        "failed": 3
+      },
+      "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        }
+      ],
+      "renderer": "asm-emulation-v1",
+      "rules": [
+        {
+          "id": "external-exit",
+          "kind": "external_exit",
+          "match": "^J[A-Z]+(?:\\s+[A-Z]+)?\\s+[0-9A-F]{1,4}:[0-9A-F]{1,4}$"
+        },
+        {
+          "address": "address",
+          "id": "memory-read-absolute-6410",
+          "kind": "memory_read",
+          "match": "^MOV\\s+(?P<target>(?:AX|BX|CX|DX|SI|DI|BP|SP)),\\s*(?:WORD PTR\\s+)?\\[0X(?P<address>6410)\\]$",
+          "target": "target",
+          "variable": "emuAbsState0"
+        }
+      ],
+      "signatures": [
+        {
+          "features": [
+            "control:branch-external",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "3e81669234af803e4d574ce699798265f1fa34a07dcfcbe5a3db5e7bb140489f",
+          "operations": [
+            "CMP",
+            "JMP",
+            "JNZ",
+            "MOV",
+            "RETF"
+          ],
+          "tokens": [
+            "control:branch-external",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:CMP",
+            "op:JMP",
+            "op:JNZ",
+            "op:MOV",
+            "op:RETF"
+          ]
+        }
+      ],
+      "source": "rule-proposal",
+      "status": "candidate"
+    },
     "rule-code-memory-and-dos-state-1ffbe9f382b5": {
       "features_any": [],
       "features_none": [],
-      "outcomes": {},
+      "outcomes": {
+        "failed": 3
+      },
+      "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        }
+      ],
       "renderer": "asm-emulation-v1",
       "rules": [
         {
@@ -920,6 +1621,77 @@
       "source": "rule-proposal",
       "status": "candidate"
     },
+    "rule-code-memory-and-dos-state-295f15371b71": {
+      "features_any": [],
+      "features_none": [],
+      "outcomes": {
+        "failed": 3
+      },
+      "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0530",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0530",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0530",
+          "target": "liero"
+        }
+      ],
+      "renderer": "asm-emulation-v1",
+      "rules": [
+        {
+          "id": "external-exit",
+          "kind": "external_exit",
+          "match": "^J[A-Z]+(?:\\s+[A-Z]+)?\\s+[0-9A-F]{1,4}:[0-9A-F]{1,4}$"
+        }
+      ],
+      "signatures": [
+        {
+          "features": [
+            "control:branch-external",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "5567e79e87eab9b62a9665cfd50771de50be7224a7bbf80bcc0deb9bf38dd374",
+          "operations": [
+            "ADD",
+            "CMP",
+            "JC",
+            "JMP",
+            "JNC",
+            "MOV",
+            "NEG",
+            "RETF",
+            "SUB"
+          ],
+          "tokens": [
+            "control:branch-external",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:ADD",
+            "op:CMP",
+            "op:JC",
+            "op:JMP",
+            "op:JNC",
+            "op:MOV",
+            "op:NEG",
+            "op:RETF",
+            "op:SUB"
+          ]
+        }
+      ],
+      "source": "rule-proposal",
+      "status": "candidate"
+    },
     "rule-code-memory-and-dos-state-2dcd965a62a6": {
       "features_any": [],
       "features_none": [],
@@ -980,6 +1752,93 @@
             "op:PUSHF",
             "op:RET",
             "op:XOR"
+          ]
+        }
+      ],
+      "source": "rule-proposal",
+      "status": "candidate"
+    },
+    "rule-code-memory-and-dos-state-372285404481": {
+      "features_any": [],
+      "features_none": [],
+      "outcomes": {
+        "failed": 6
+      },
+      "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        }
+      ],
+      "renderer": "asm-emulation-v1",
+      "rules": [
+        {
+          "address": "address",
+          "id": "memory-read-absolute-63EE",
+          "kind": "memory_read",
+          "match": "^MOV\\s+(?P<target>(?:AX|BX|CX|DX|SI|DI|BP|SP)),\\s*(?:WORD PTR\\s+)?\\[0X(?P<address>63EE)\\]$",
+          "target": "target",
+          "variable": "emuAbsState0"
+        },
+        {
+          "address": "address",
+          "id": "memory-read-absolute-63F0",
+          "kind": "memory_read",
+          "match": "^MOV\\s+(?P<target>(?:AX|BX|CX|DX|SI|DI|BP|SP)),\\s*(?:WORD PTR\\s+)?\\[0X(?P<address>63F0)\\]$",
+          "target": "target",
+          "variable": "emuAbsState1"
+        }
+      ],
+      "signatures": [
+        {
+          "features": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "2004f4c3692ab63674dc75fba0a2aae68d0217406ee01d24fb96d4d877da0b42",
+          "operations": [
+            "CLD",
+            "LES",
+            "MOV",
+            "RETF",
+            "STOSW"
+          ],
+          "tokens": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:CLD",
+            "op:LES",
+            "op:MOV",
+            "op:RETF",
+            "op:STOSW"
           ]
         }
       ],
@@ -1074,7 +1933,16 @@
     "rule-code-memory-and-dos-state-4a25a5595e23": {
       "features_any": [],
       "features_none": [],
-      "outcomes": {},
+      "outcomes": {
+        "failed": 1
+      },
+      "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_0353",
+          "target": "liero"
+        }
+      ],
       "renderer": "asm-emulation-v1",
       "rules": [
         {
@@ -1184,6 +2052,190 @@
       "source": "rule-proposal",
       "status": "candidate"
     },
+    "rule-code-memory-and-dos-state-5671eaa0c044": {
+      "features_any": [],
+      "features_none": [],
+      "generalized": true,
+      "outcomes": {
+        "failed": 6,
+        "verified": 3
+      },
+      "provenance": [
+        {
+          "outcome": "verified",
+          "routine": "FUN_235c_04f3",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_1ea2_01f0",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "verified",
+          "routine": "FUN_235c_135f",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02b9",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_02cb",
+          "target": "liero"
+        }
+      ],
+      "renderer": "asm-emulation-v1",
+      "rules": [
+        {
+          "address": "address",
+          "id": "memory-write-absolute-63EE",
+          "kind": "memory_write",
+          "match": "^MOV\\s+(?:WORD PTR\\s+)?\\[0X(?P<address>63EE)\\],\\s*(?P<target>(?:AX|BX|CX|DX|SI|DI|BP|SP))$",
+          "target": "target",
+          "variable": "emuAbsState0"
+        },
+        {
+          "address": "address",
+          "id": "memory-write-absolute-63F6",
+          "kind": "memory_write",
+          "match": "^MOV\\s+(?:WORD PTR\\s+)?\\[0X(?P<address>63F6)\\],\\s*(?P<target>(?:AX|BX|CX|DX|SI|DI|BP|SP))$",
+          "target": "target",
+          "variable": "emuAbsState1"
+        }
+      ],
+      "signatures": [
+        {
+          "features": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "97d283d950a520a72a1fedeab933372b93ba52cf0113898e3027971554505a85",
+          "operations": [
+            "LES",
+            "MOV",
+            "RETF"
+          ],
+          "tokens": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:LES",
+            "op:MOV",
+            "op:RETF"
+          ]
+        },
+        {
+          "features": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "115ce6d4746e3139706849e37aa103e97a39b12cc2e001925870554c60ff2b4d",
+          "operations": [
+            "LEAVE",
+            "MOV",
+            "PUSH",
+            "RETF"
+          ],
+          "tokens": [
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:LEAVE",
+            "op:MOV",
+            "op:PUSH",
+            "op:RETF"
+          ]
+        }
+      ],
+      "source": "rule-proposal",
+      "status": "verified"
+    },
+    "rule-code-memory-and-dos-state-caf8c6d4f496": {
+      "features_any": [],
+      "features_none": [],
+      "outcomes": {},
+      "renderer": "asm-emulation-v1",
+      "rules": [
+        {
+          "address": "address",
+          "id": "memory-write-absolute-6410",
+          "kind": "memory_write",
+          "match": "^MOV\\s+(?:WORD PTR\\s+)?\\[0X(?P<address>6410)\\],\\s*(?P<target>(?:AX|BX|CX|DX|SI|DI|BP|SP))$",
+          "target": "target",
+          "variable": "emuAbsState0"
+        }
+      ],
+      "signatures": [
+        {
+          "features": [
+            "control:branch-internal",
+            "control:call",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket"
+          ],
+          "hash": "c7ae603ce6314cedf7e5c69d3799673df90daef2901d7b4d4a3ff2115df0225e",
+          "operations": [
+            "CALL",
+            "CMP",
+            "INT",
+            "JBE",
+            "JNC",
+            "JNZ",
+            "JZ",
+            "LES",
+            "MOV",
+            "RET",
+            "RETF"
+          ],
+          "tokens": [
+            "control:branch-internal",
+            "control:call",
+            "control:far-return",
+            "mem:absolute",
+            "mem:bracket",
+            "op:CALL",
+            "op:CMP",
+            "op:INT",
+            "op:JBE",
+            "op:JNC",
+            "op:JNZ",
+            "op:JZ",
+            "op:LES",
+            "op:MOV",
+            "op:RET",
+            "op:RETF"
+          ]
+        }
+      ],
+      "source": "rule-proposal",
+      "status": "candidate"
+    },
     "rule-code-memory-and-dos-state-f57ef8d20de3": {
       "features_any": [],
       "features_none": [],
@@ -1258,7 +2310,26 @@
     "rule-code-memory-and-state-1ffbe9f382b5": {
       "features_any": [],
       "features_none": [],
-      "outcomes": {},
+      "outcomes": {
+        "failed": 3
+      },
+      "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        }
+      ],
       "renderer": "asm-emulation-v1",
       "rules": [
         {
@@ -1346,12 +2417,28 @@
       "features_none": [],
       "generalized": false,
       "outcomes": {
+        "failed": 3,
         "verified": 1
       },
       "provenance": [
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
@@ -1446,7 +2533,7 @@
         "control:call"
       ],
       "outcomes": {
-        "failed": 1,
+        "failed": 4,
         "skipped": 1,
         "verified": 1
       },
@@ -1464,6 +2551,21 @@
         {
           "outcome": "verified",
           "routine": "FUN_24dd_46b1",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_4654",
           "target": "liero"
         }
       ],
