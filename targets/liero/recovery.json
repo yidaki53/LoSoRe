@@ -1001,28 +1001,46 @@
       }
     },
     "FUN_1ea2_01f0": {
-      "assembly_sha256": "",
+      "assembly_sha256": "80f8ab547ed589ea45e607e4b8820e11888bacac962bb0bac98f06307c2e7a91",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_1ea2_01f0.s"
+        ],
+        "control_flow": [
+          "asm/FUN_1ea2_01f0.s"
+        ],
+        "data_references": [
+          "asm/FUN_1ea2_01f0.s",
+          "trials/autonomous/liero/FUN_1ea2_01f0/193bb5dd80d7433dadec09f964d98310/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_1ea2_01f0/193bb5dd80d7433dadec09f964d98310/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_1ea2_01f0",
+          "asm/FUN_1ea2_01f0.s"
+        ],
+        "state_and_memory_effects": [
+          "trials/autonomous/liero/FUN_1ea2_01f0/193bb5dd80d7433dadec09f964d98310/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_1ea2_01f0/193bb5dd80d7433dadec09f964d98310/arm.json",
+          "asm/FUN_1ea2_01f0.s"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_1ea2_01f0.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 10c16ee573812eb709fd8195a7a860a2b10311824dc22955d10e94042eb2346e. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
+      "source_file": "src/FUN_1ea2_01f0.inc",
+      "source_sha256": "10c16ee573812eb709fd8195a7a860a2b10311824dc22955d10e94042eb2346e",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "trials/autonomous/liero/FUN_1ea2_01f0/193bb5dd80d7433dadec09f964d98310/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_1ea2_01f0/193bb5dd80d7433dadec09f964d98310/arm.json"
+        ],
+        "host_test_status": "passed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 10c16ee573812eb709fd8195a7a860a2b10311824dc22955d10e94042eb2346e. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_1ec2_0000": {
@@ -1543,7 +1561,7 @@
           "Excluded offset-wrap control at offset15139,row157,column157: original writes offset0; linear Pascal writes65536. This is a preserved counterexample, not a passing parity case. config/routine_contracts.json publishes the limited checked contract."
         ]
       },
-      "review_notes": "Partial source review2026-11-02 of historical manually reconstructed body, not generated recovery. Complete original-byte path review supports nonwrapping memory-effects projection. Max displacement50397; sufficient offset<=15138, physical base+50397<1MiB and proven writable nonaliasing bounds.53 scoped arena cases pass; one excluded far-offset-wrap counterexample demonstrates why full recovery is not attested. Original-only BP/SP/DF/DS/SS observations are not host ABI equivalence. Actual caller0895 buffer provenance/random-state contract remain blocked. Session files/liero-draw-reviewed-20261102/test_actual_draw_source_and_or0 retain exact source/method freezes and original/Pascal outputs.",
+      "review_notes": "Partial source review2026-11-02 of historical manually reconstructed body, not generated recovery. Complete original-byte path review supports nonwrapping memory-effects projection. Max displacement50397; sufficient offset<=15138, physical base+50397<1MiB and proven writable nonaliasing bounds.53 scoped arena cases pass; one excluded far-offset-wrap counterexample demonstrates why full recovery is not attested. Original-only BP/SP/DF/DS/SS observations are not host ABI equivalence. Actual caller0895 buffer provenance/random-state contract remain blocked. Session files/liero-draw-reviewed-20261102/test_actual_draw_source_and_or0 retain exact source/method freezes and original/Pascal outputs. NOT oracle-verified 2026-12-11: was incorrectly listed in knowledge verified set without an example; fails strict parity (BX/CX/flags). Removed from verified.",
       "reviewer": "Copilot scoped source review",
       "source_file": "src/FUN_1ec2_0dc8.inc",
       "source_sha256": "5491e4c9572928dfd94ab4de6473f90d2c0fadcb25fe6e9d9e8416eb08685601",
@@ -1572,7 +1590,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "NOT oracle-verified 2026-12-11: unmatched draft skeleton, fails to compile (declaration mismatch); was incorrectly listed in knowledge verified set. Removed from verified.",
       "reviewer": "",
       "source_file": "FUN_1ec2_0e06.inc",
       "source_sha256": "",
@@ -1589,28 +1607,46 @@
       }
     },
     "FUN_1ec2_0e4a": {
-      "assembly_sha256": "",
+      "assembly_sha256": "5a34a6fb72e5d0acc87fc8a33368388c2f5b5acf90d54216803876a73a59a970",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_1ec2_0e4a.s"
+        ],
+        "control_flow": [
+          "asm/FUN_1ec2_0e4a.s"
+        ],
+        "data_references": [
+          "asm/FUN_1ec2_0e4a.s",
+          "trials/direct/liero/FUN_1ec2_0e4a/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_1ec2_0e4a/eval/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_1ec2_0e4a",
+          "asm/FUN_1ec2_0e4a.s"
+        ],
+        "state_and_memory_effects": [
+          "asm/FUN_1ec2_0e4a.s",
+          "trials/direct/liero/FUN_1ec2_0e4a/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_1ec2_0e4a/eval/arm.json"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_1ec2_0e4a.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a8ac67daff52c687475f026a5ed76eef6305eb10bda54db6ef0d85c0d6bcb7be. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
+      "source_file": "src/FUN_1ec2_0e4a.inc",
+      "source_sha256": "a8ac67daff52c687475f026a5ed76eef6305eb10bda54db6ef0d85c0d6bcb7be",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "trials/direct/liero/FUN_1ec2_0e4a/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_1ec2_0e4a/eval/arm.json"
+        ],
+        "host_test_status": "passed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a8ac67daff52c687475f026a5ed76eef6305eb10bda54db6ef0d85c0d6bcb7be. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_1ec2_0e8f": {
@@ -2848,30 +2884,38 @@
           "asm/FUN_235c_04f3.s"
         ],
         "data_references": [
-          "asm/FUN_235c_04f3.s"
+          "asm/FUN_235c_04f3.s",
+          "targets/liero/tests/test_liero_runtime.pas",
+          "trials/autonomous/liero/FUN_235c_04f3/cc3a9736268a4a12a3ed341570b17e9e/terminal"
         ],
         "signature_and_abi": [
-          "functions.json#FUN_235c_04f3"
+          "functions.json#FUN_235c_04f3",
+          "asm/FUN_235c_04f3.s"
         ],
         "state_and_memory_effects": [
           "asm/FUN_235c_04f3.s",
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/autonomous/liero/FUN_235c_04f3/cc3a9736268a4a12a3ed341570b17e9e/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_235c_04f3/cc3a9736268a4a12a3ed341570b17e9e/arm.json",
+          "targets/liero/tests/test_liero_runtime.pas"
         ]
       },
-      "review_notes": "PUSH BP/MOV BP establishes the frame, the body writes zero to DS offsets 0x7690 and 0x7692 only, and LEAVE restores BP before RETF. There are no calls. The guarded host test verifies the two writes and adjacent-byte preservation.",
-      "reviewer": "Copilot manual assembly review",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 c5d04fb5b3f0cbea0c851afcf6b78302978e9c616ab1b5053f24e5de8313ebdc. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_235c_04f3.inc",
-      "source_sha256": "4dcd6089a97745128cefa98ee624ee35f8060a6c46a3e50a4363f3525bc77142",
+      "source_sha256": "c5d04fb5b3f0cbea0c851afcf6b78302978e9c616ab1b5053f24e5de8313ebdc",
       "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "targets/liero/tests/test_liero_runtime.pas"
+          "targets/liero/tests/test_liero_runtime.pas",
+          "trials/autonomous/liero/FUN_235c_04f3/cc3a9736268a4a12a3ed341570b17e9e/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_235c_04f3/cc3a9736268a4a12a3ed341570b17e9e/arm.json"
         ],
         "host_test_status": "passed",
-        "notes": "Host runtime test initializes both target bytes and neighboring bytes, verifies the two target bytes become zero, and confirms neighboring bytes are unchanged.",
-        "original_binary_reason": "The routine writes only two DS-relative bytes and has no DOS, BIOS, hardware, overlay, or external I/O dependency; the guarded host test verifies the exact writes.",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 c5d04fb5b3f0cbea0c851afcf6b78302978e9c616ab1b5053f24e5de8313ebdc. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
         "original_binary_status": "not_required"
       }
@@ -3586,31 +3630,39 @@
         ],
         "data_references": [
           "asm/FUN_235c_135f.s",
-          "src/FUN_235c_135f.inc"
+          "src/FUN_235c_135f.inc",
+          "targets/liero/tests/test_liero_runtime.pas",
+          "trials/autonomous/liero/FUN_235c_135f/a4952f9fd98546918b2e678a861b23c2/terminal"
         ],
         "signature_and_abi": [
           "asm/FUN_235c_135f.s",
-          "src/FUN_235c_135f.inc"
+          "src/FUN_235c_135f.inc",
+          "functions.json#FUN_235c_135f"
         ],
         "state_and_memory_effects": [
           "asm/FUN_235c_135f.s",
-          "src/FUN_235c_135f.inc"
+          "src/FUN_235c_135f.inc",
+          "trials/autonomous/liero/FUN_235c_135f/a4952f9fd98546918b2e678a861b23c2/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_235c_135f/a4952f9fd98546918b2e678a861b23c2/arm.json",
+          "targets/liero/tests/test_liero_runtime.pas"
         ]
       },
-      "review_notes": "The assembly clears exactly three DS-relative state bytes at 0x67fa, 0x7688, and 0x7690. The host test verifies those writes and guards neighboring bytes.",
-      "reviewer": "Copilot",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 f1c5cf2eba597ec8d8afd8b96bcd4cb62a8249dee6d10e588c725adf726ae38b. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_235c_135f.inc",
-      "source_sha256": "ac32891ea30dcb87e691b1cb33ea9ba9fefdea17fc0b651399e6f838b02319d5",
+      "source_sha256": "f1c5cf2eba597ec8d8afd8b96bcd4cb62a8249dee6d10e588c725adf726ae38b",
       "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "targets/liero/tests/test_liero_runtime.pas"
+          "targets/liero/tests/test_liero_runtime.pas",
+          "trials/autonomous/liero/FUN_235c_135f/a4952f9fd98546918b2e678a861b23c2/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_235c_135f/a4952f9fd98546918b2e678a861b23c2/arm.json"
         ],
         "host_test_status": "passed",
-        "notes": "The focused Pascal harness passed with neighboring-byte guards; original-binary parity was not tested.",
-        "original_binary_reason": "The routine only clears three DS-relative state bytes and performs no external operations.",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 f1c5cf2eba597ec8d8afd8b96bcd4cb62a8249dee6d10e588c725adf726ae38b. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
         "original_binary_status": "not_required"
       }
@@ -4522,53 +4574,95 @@
       }
     },
     "FUN_24dd_02b9": {
-      "assembly_sha256": "",
+      "assembly_sha256": "253e25e86f6103e76637aee998d135303afe9254a342ec51990de0ff746988aa",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_24dd_02b9.s"
+        ],
+        "control_flow": [
+          "asm/FUN_24dd_02b9.s"
+        ],
+        "data_references": [
+          "asm/FUN_24dd_02b9.s",
+          "trials/autonomous/liero/FUN_24dd_02b9/gate/14cf68d35f59499b9458b2323c98a54a/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_02b9/gate/14cf68d35f59499b9458b2323c98a54a/arm.json",
+          "trials/autonomous/liero/FUN_24dd_02b9/gate/3134331a2b5b47df9eda3a5a53473bc3/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_02b9/gate/3134331a2b5b47df9eda3a5a53473bc3/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_24dd_02b9",
+          "asm/FUN_24dd_02b9.s"
+        ],
+        "state_and_memory_effects": [
+          "asm/FUN_24dd_02b9.s",
+          "trials/autonomous/liero/FUN_24dd_02b9/gate/14cf68d35f59499b9458b2323c98a54a/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_02b9/gate/14cf68d35f59499b9458b2323c98a54a/arm.json",
+          "trials/autonomous/liero/FUN_24dd_02b9/gate/3134331a2b5b47df9eda3a5a53473bc3/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_02b9/gate/3134331a2b5b47df9eda3a5a53473bc3/arm.json"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_24dd_02b9.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 b816c3124425050f0d15e03ee12d5bd5ea9f76d2400b11de3f23bb6519213de1. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
+      "source_file": "src/FUN_24dd_02b9.inc",
+      "source_sha256": "b816c3124425050f0d15e03ee12d5bd5ea9f76d2400b11de3f23bb6519213de1",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "trials/autonomous/liero/FUN_24dd_02b9/gate/14cf68d35f59499b9458b2323c98a54a/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_02b9/gate/14cf68d35f59499b9458b2323c98a54a/arm.json",
+          "trials/autonomous/liero/FUN_24dd_02b9/gate/3134331a2b5b47df9eda3a5a53473bc3/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_02b9/gate/3134331a2b5b47df9eda3a5a53473bc3/arm.json"
+        ],
+        "host_test_status": "passed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 b816c3124425050f0d15e03ee12d5bd5ea9f76d2400b11de3f23bb6519213de1. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_02cb": {
-      "assembly_sha256": "",
+      "assembly_sha256": "9ea749e6fce44e1e1f9c5993caf6e64ae625c139673df41d417211869f546abc",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_24dd_02cb.s"
+        ],
+        "control_flow": [
+          "asm/FUN_24dd_02cb.s"
+        ],
+        "data_references": [
+          "asm/FUN_24dd_02cb.s",
+          "trials/direct/liero/FUN_24dd_02cb/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_02cb/eval/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_24dd_02cb",
+          "asm/FUN_24dd_02cb.s"
+        ],
+        "state_and_memory_effects": [
+          "asm/FUN_24dd_02cb.s",
+          "trials/direct/liero/FUN_24dd_02cb/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_02cb/eval/arm.json"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_24dd_02cb.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_02cb.",
+      "reviewer": "generic-ir-v1",
+      "source_file": "src/FUN_24dd_02cb.inc",
+      "source_sha256": "a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27",
+      "status": "partially_recoverable",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "trials/direct/liero/FUN_24dd_02cb/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_02cb/eval/arm.json"
+        ],
+        "host_test_status": "failed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_0303": {
@@ -5579,28 +5673,46 @@
       }
     },
     "FUN_24dd_3117": {
-      "assembly_sha256": "",
+      "assembly_sha256": "9110a7f3fe7f2f8c3d57faa8513fc1faa7d9d5a27b5d46cbc820b6b028d074b9",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_24dd_3117.s"
+        ],
+        "control_flow": [
+          "asm/FUN_24dd_3117.s"
+        ],
+        "data_references": [
+          "asm/FUN_24dd_3117.s",
+          "trials/autonomous/liero/FUN_24dd_3117/0c65591f5cec48b4abb76acfde977d31/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_3117/0c65591f5cec48b4abb76acfde977d31/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_24dd_3117",
+          "asm/FUN_24dd_3117.s"
+        ],
+        "state_and_memory_effects": [
+          "asm/FUN_24dd_3117.s",
+          "trials/autonomous/liero/FUN_24dd_3117/0c65591f5cec48b4abb76acfde977d31/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_3117/0c65591f5cec48b4abb76acfde977d31/arm.json"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_24dd_3117.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 02c862c6644b047e24aab5c707cd6b2699f6ef98f3cd5ba7fb5a6611ebf7850f. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
+      "source_file": "src/FUN_24dd_3117.inc",
+      "source_sha256": "02c862c6644b047e24aab5c707cd6b2699f6ef98f3cd5ba7fb5a6611ebf7850f",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "trials/autonomous/liero/FUN_24dd_3117/0c65591f5cec48b4abb76acfde977d31/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_3117/0c65591f5cec48b4abb76acfde977d31/arm.json"
+        ],
+        "host_test_status": "passed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 02c862c6644b047e24aab5c707cd6b2699f6ef98f3cd5ba7fb5a6611ebf7850f. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_31a6": {
@@ -6454,28 +6566,46 @@
       }
     },
     "FUN_24dd_3c03": {
-      "assembly_sha256": "",
+      "assembly_sha256": "7d2da6515cfc2180bb5a1febb3e008fb531406cbe10c843d6b9701d77abd263b",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_24dd_3c03.s"
+        ],
+        "control_flow": [
+          "asm/FUN_24dd_3c03.s"
+        ],
+        "data_references": [
+          "asm/FUN_24dd_3c03.s",
+          "trials/autonomous/liero/FUN_24dd_3c03/44e14397677b439b8f0cd9c6a734d8a4/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_3c03/44e14397677b439b8f0cd9c6a734d8a4/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_24dd_3c03",
+          "asm/FUN_24dd_3c03.s"
+        ],
+        "state_and_memory_effects": [
+          "trials/autonomous/liero/FUN_24dd_3c03/44e14397677b439b8f0cd9c6a734d8a4/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_3c03/44e14397677b439b8f0cd9c6a734d8a4/arm.json",
+          "asm/FUN_24dd_3c03.s"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_24dd_3c03.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 68df2592e4ae72669797b96e2569da6a88d35edae11f049623db57eeba280894. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "generic-ir-v1",
+      "source_file": "src/FUN_24dd_3c03.inc",
+      "source_sha256": "68df2592e4ae72669797b96e2569da6a88d35edae11f049623db57eeba280894",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "trials/autonomous/liero/FUN_24dd_3c03/44e14397677b439b8f0cd9c6a734d8a4/terminal",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_3c03/44e14397677b439b8f0cd9c6a734d8a4/arm.json"
+        ],
+        "host_test_status": "passed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 68df2592e4ae72669797b96e2569da6a88d35edae11f049623db57eeba280894. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_3c48": {
@@ -6876,32 +7006,39 @@
         ],
         "data_references": [
           "asm/FUN_24dd_3eaf.s",
-          "decomp/FUN_24dd_3eaf.c"
+          "decomp/FUN_24dd_3eaf.c",
+          "trials/direct/liero/FUN_24dd_3eaf/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3eaf/eval/arm.json"
         ],
         "signature_and_abi": [
-          "functions.json#FUN_24dd_3eaf"
+          "functions.json#FUN_24dd_3eaf",
+          "asm/FUN_24dd_3eaf.s"
         ],
         "state_and_memory_effects": [
           "asm/FUN_24dd_3eaf.s",
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3eaf/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3eaf/eval/arm.json"
         ]
       },
-      "review_notes": "Assembly-reviewed implementation copies the length byte and min(source length, maximum) payload bytes in forward order. Focused host tests cover capped and uncapped paths with linear pointers; far-pointer wrapping and register/ABI effects remain unverified.",
-      "reviewer": "Copilot manual assembly review",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 2450c431b5893ff0d6b3dc3c4ff43cde993977953cfc9cfaa4144b852dfad830. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3eaf.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_3eaf.inc",
-      "source_sha256": "b4880bedc93c150b72181e8dbbf80dd1b1714e54c999b6e77539ebc740198df4",
-      "status": "source_recovered",
+      "source_sha256": "2450c431b5893ff0d6b3dc3c4ff43cde993977953cfc9cfaa4144b852dfad830",
+      "status": "partially_recoverable",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3eaf/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3eaf/eval/arm.json"
         ],
-        "host_test_status": "passed",
-        "notes": "Host capped-copy tests pass; original-binary far-pointer and register/ABI comparison has not been run.",
-        "original_binary_reason": "",
+        "host_test_status": "failed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 2450c431b5893ff0d6b3dc3c4ff43cde993977953cfc9cfaa4144b852dfad830. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_3ed3": {
@@ -6915,32 +7052,39 @@
         ],
         "data_references": [
           "asm/FUN_24dd_3ed3.s",
-          "decomp/FUN_24dd_3ed3.c"
+          "decomp/FUN_24dd_3ed3.c",
+          "trials/direct/liero/FUN_24dd_3ed3/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json"
         ],
         "signature_and_abi": [
-          "functions.json#FUN_24dd_3ed3"
+          "functions.json#FUN_24dd_3ed3",
+          "asm/FUN_24dd_3ed3.s"
         ],
         "state_and_memory_effects": [
           "asm/FUN_24dd_3ed3.s",
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3ed3/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json"
         ]
       },
-      "review_notes": "Assembly-reviewed implementation clamps the start position to one, limits the copied length by available payload and signed maximum, writes the result length, then copies forward. Focused host tests cover ordinary, end, beyond-end, zero-position, and negative-maximum cases with linear pointers; far-pointer wrapping and register/ABI effects remain unverified.",
-      "reviewer": "Copilot manual assembly review",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3ed3.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_3ed3.inc",
-      "source_sha256": "b68929c637c38c7dfa42b81868c254f0a971551bc6b3d27da510d3d50852b48b",
-      "status": "source_recovered",
+      "source_sha256": "175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65",
+      "status": "partially_recoverable",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3ed3/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json"
         ],
-        "host_test_status": "passed",
-        "notes": "Host slice tests pass; original-binary far-pointer and register/ABI comparison has not been run.",
-        "original_binary_reason": "",
+        "host_test_status": "failed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_3f14": {
@@ -6954,32 +7098,39 @@
         ],
         "data_references": [
           "asm/FUN_24dd_3f14.s",
-          "decomp/FUN_24dd_3f14.c"
+          "decomp/FUN_24dd_3f14.c",
+          "trials/direct/liero/FUN_24dd_3f14/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f14/eval/arm.json"
         ],
         "signature_and_abi": [
-          "functions.json#FUN_24dd_3f14"
+          "functions.json#FUN_24dd_3f14",
+          "asm/FUN_24dd_3f14.s"
         ],
         "state_and_memory_effects": [
           "asm/FUN_24dd_3f14.s",
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3f14/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f14/eval/arm.json"
         ]
       },
-      "review_notes": "Assembly-reviewed implementation appends the source payload at the old destination length, increases the destination length, saturates at 255 on overflow, and copies only the remaining capacity. Host tests exercise ordinary append and saturation. Far-pointer and register/ABI effects remain unverified.",
-      "reviewer": "Copilot manual assembly review",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 547795543e8eeda3f24975681f046578f9092a5da0caf950259df32c75ca03cf. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3f14.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_3f14.inc",
-      "source_sha256": "2bc671ac3c2f8fd0a1e13b5c523cdb47e04119911c739dc95bd566cf1d9f3c81",
-      "status": "source_recovered",
+      "source_sha256": "547795543e8eeda3f24975681f046578f9092a5da0caf950259df32c75ca03cf",
+      "status": "partially_recoverable",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3f14/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f14/eval/arm.json"
         ],
-        "host_test_status": "passed",
-        "notes": "Host append and saturation tests pass; original-binary far-pointer and register/ABI comparison has not been run.",
-        "original_binary_reason": "",
+        "host_test_status": "failed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 547795543e8eeda3f24975681f046578f9092a5da0caf950259df32c75ca03cf. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_3f40": {
@@ -7030,32 +7181,40 @@
           "asm/FUN_24dd_3f86.s"
         ],
         "data_references": [
-          "decomp/FUN_24dd_3f86.c"
+          "decomp/FUN_24dd_3f86.c",
+          "asm/FUN_24dd_3f86.s",
+          "trials/direct/liero/FUN_24dd_3f86/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f86/eval/arm.json"
         ],
         "signature_and_abi": [
-          "functions.json#FUN_24dd_3f86"
+          "functions.json#FUN_24dd_3f86",
+          "asm/FUN_24dd_3f86.s"
         ],
         "state_and_memory_effects": [
           "asm/FUN_24dd_3f86.s",
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3f86/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f86/eval/arm.json"
         ]
       },
-      "review_notes": "Assembly compares length-prefixed strings through the shorter length. CMPSB sets mismatch flags from source minus destination; CMP AL,AH sets flags after an equal common prefix. Host model uses packed far pointers, wraps SI/DI offsets and 20-bit physical addresses, and mirrors ZF/CF. Host tests cover equal strings, both byte orderings, length ordering, empty input, and offset wrap. A separate nine-fixture original-byte differential passes for ZF/CF, stack balance, and tested memory preservation; this finite scope does not establish routine-wide behavior or other flags.",
-      "reviewer": "Copilot assembly review and scoped differential",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3f86.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_3f86.inc",
-      "source_sha256": "fbdc49e7b97348d15597ae83540a6a160beb3977acc6f9e2c3afde2db06ca863",
-      "status": "source_recovered",
+      "source_sha256": "6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c",
+      "status": "partially_recoverable",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_3f86/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f86/eval/arm.json"
         ],
-        "host_test_status": "passed",
-        "notes": "Host runtime tests pass with the source-minus-destination carry direction. A separate nine-fixture original-byte differential passes for defined ZF/CF, balanced far-call stack, and unchanged tested memory; see the scoped differential report. The finite fixture set does not establish routine-wide behavior.",
-        "original_binary_reason": "",
+        "host_test_status": "failed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_3fb1": {
@@ -7267,32 +7426,39 @@
         ],
         "data_references": [
           "asm/FUN_24dd_40ec.s",
-          "decomp/FUN_24dd_40ec.c"
+          "decomp/FUN_24dd_40ec.c",
+          "trials/direct/liero/FUN_24dd_40ec/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_40ec/eval/arm.json"
         ],
         "signature_and_abi": [
-          "functions.json#FUN_24dd_40ec"
+          "functions.json#FUN_24dd_40ec",
+          "asm/FUN_24dd_40ec.s"
         ],
         "state_and_memory_effects": [
           "asm/FUN_24dd_40ec.s",
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_40ec/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_40ec/eval/arm.json"
         ]
       },
-      "review_notes": "Assembly computes the byte index AL>>3, forms mask 1<<(AL&7), and ORs the mask into ES:[DI+byteIndex]. Host tests cover a nonzero segment physical address, bit offsets across two bytes, and 16-bit offset wrap. CPU flags and original-binary behavior remain unverified.",
-      "reviewer": "Copilot manual assembly review",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 7538c48406b405258fe2b13c8ba8cd42ea5b9a0ee05a7d53a522c53117e6a9cf. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_40ec.",
+      "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_40ec.inc",
-      "source_sha256": "4ff9ea7e764fca4ba7ac4f73f17c751ed0e7d97aab8d6fe49e20bc4107f3717c",
-      "status": "source_recovered",
+      "source_sha256": "7538c48406b405258fe2b13c8ba8cd42ea5b9a0ee05a7d53a522c53117e6a9cf",
+      "status": "partially_recoverable",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_runtime.pas"
+          "tests/test_liero_runtime.pas",
+          "trials/direct/liero/FUN_24dd_40ec/eval",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_40ec/eval/arm.json"
         ],
-        "host_test_status": "passed",
-        "notes": "Host tests pass for far segment, bit placement, and 16-bit offset wrap; CPU flags and original-binary comparison have not been tested.",
-        "original_binary_reason": "",
+        "host_test_status": "failed",
+        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 7538c48406b405258fe2b13c8ba8cd42ea5b9a0ee05a7d53a522c53117e6a9cf. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_24dd_4141": {

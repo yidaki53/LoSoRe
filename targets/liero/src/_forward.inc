@@ -170,7 +170,7 @@ procedure FUN_24dd_022a; forward;
 procedure FUN_24dd_0232(param_1: Word); forward;
 procedure FUN_24dd_028a; forward;
 procedure FUN_24dd_029f; forward;
-procedure FUN_24dd_02b9(param_1: Pointer); forward;
+procedure FUN_24dd_02b9(param_1: Word; param_2: Word); forward;
 procedure FUN_24dd_02cb(param_1: Pointer); forward;
 function FUN_24dd_0303: Integer; forward;
 procedure FUN_24dd_0353; forward;
