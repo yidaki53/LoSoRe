@@ -71,11 +71,42 @@ def test_harness_loads_arguments_from_current_case():
     assert "mov %ax, %ss:0xefee" in harness
 
 
+def test_harness_resets_segment_registers_for_each_case():
+    text = oracle.harness(oracle.fixture(REPO, "liero", "FUN_24dd_3f86"))
+    assert (
+        "next_case:\n"
+        "    push %cs\n"
+        "    pop %ds\n"
+        "    push %cs\n"
+        "    pop %es\n"
+    ) in text
+
+
 def test_program_assigns_arguments_before_stack_writes():
     text = oracle.program(oracle.fixture(REPO, "liero", "FUN_1ec2_086b"))
     assert text.index("arg_0 := ") < text.index(
         "RealModeMemory[(LongInt($191) shl 4) + entry"
     )
+
+
+def test_harness_restores_segments_before_arena_copy_out():
+    text = oracle.harness(oracle.fixture(REPO, "liero", "FUN_24dd_3f86"))
+    assert (
+        "    push %cs\n"
+        "    pop %ds\n"
+        "    push %cs\n"
+        "    pop %es\n"
+        "    cld\n"
+        "    mov $0x8000, %si\n"
+    ) in text
+
+
+def test_program_passes_longint_words_in_stack_order():
+    text = oracle.program(oracle.fixture(REPO, "liero", "FUN_24dd_3f86"))
+    assert (
+        "FUN_24dd_3f86(LongInt((LongInt(arg_1) shl 16) or arg_0), "
+        "LongInt((LongInt(arg_3) shl 16) or arg_2));"
+    ) in text
 
 
 def test_absolute_harness_maps_arena_into_data_segment():
@@ -86,9 +117,11 @@ def test_absolute_harness_maps_arena_into_data_segment():
         "cleanup": 0,
         "args_bytes": 0,
         "absolute_memory": True,
+        "absolute_memory_words": [0x6410],
     }
     text = oracle.harness(fixture)
     assert "mov $0x48, %ah" in text
+    assert f"mov $0x{oracle.ABSOLUTE_HOST_SEGMENT:x}, data_segment" in text
     assert "mov data_segment, %ax" in text
     assert "xor %di, %di" in text
     assert "mov $0x8000, %di" in text
@@ -99,6 +132,32 @@ def test_absolute_harness_maps_arena_into_data_segment():
 
 def test_unsafe_contract_routine_is_not_supported():
     assert oracle.supported(REPO, "liero", "FUN_24dd_010f") is False
+
+
+def test_reviewed_external_exit_fixture_is_supported(tmp_path, monkeypatch):
+    target = tmp_path / "targets" / "demo"
+    (target / "config").mkdir(parents=True)
+    (target / "asm").mkdir()
+    (target / "decomp").mkdir()
+    (target / "config" / "routine_contracts.json").write_text(
+        '{"schema_version": 1, "functions": {"FN": {"declaration": "procedure FN;"}}}'
+    )
+    (target / "decomp" / "FN.c").write_text("void FN(void) {}\n")
+    (target / "asm" / "FN.s").write_text(
+        "1000:0000  CMP AX,0X1\n"
+        "1000:0003  JZ 0X2000:0010\n"
+        "1000:0005  RET\n"
+    )
+    monkeypatch.setattr(
+        target_packet,
+        "evidence_for_routine",
+        lambda *_args, **_kwargs: {"bytes": {"hex": "3d01007502c3"}},
+    )
+
+    fixture = oracle.fixture(tmp_path, "demo", "FN")
+
+    assert fixture["declaration_source"] == "reviewed"
+    assert oracle.supported(tmp_path, "demo", "FN") is True
 
 
 def test_cases_are_frozen_and_bounded():
@@ -320,6 +379,34 @@ def test_evaluate_routine_uses_contract_oracle_for_supported_routines(
     assert result["terminal"] == terminal
 
 
+def test_derived_declaration_allows_high_data_segment_globals(tmp_path):
+    target = tmp_path / "targets" / "liero"
+    asm_dir = target / "asm"
+    asm_dir.mkdir(parents=True)
+    path = asm_dir / "FN.s"
+    path.write_text(
+        "1000:0000  MOV AX,[0X6412]\n"
+        "1000:0004  MOV [0X6414],AX\n"
+        "1000:0008  RET\n"
+    )
+
+    assert routine_contract.derived_declaration(target, "FN") == "procedure FN;"
+
+
+def test_derived_declaration_allows_conditional_external_exit(tmp_path):
+    target = tmp_path / "targets" / "liero"
+    asm_dir = target / "asm"
+    asm_dir.mkdir(parents=True)
+    path = asm_dir / "FN.s"
+    path.write_text(
+        "1000:0000  CMP AX,0X1\n"
+        "1000:0003  JZ 0X2000:0010\n"
+        "1000:0005  RET\n"
+    )
+
+    assert routine_contract.derived_declaration(target, "FN") == "procedure FN;"
+
+
 def test_derived_declaration_uses_stack_cleanup_and_rejects_large_rep(tmp_path):
     target = tmp_path / "targets" / "liero"
     asm_dir = target / "asm"
@@ -336,7 +423,7 @@ def test_derived_declaration_uses_stack_cleanup_and_rejects_large_rep(tmp_path):
     path.write_text("1000:0000  MOV BYTE PTR [0X05EE],0X0\n1000:0005  RETF\n")
     assert routine_contract.derived_declaration(target, "FN") == "procedure FN;"
     path.write_text("1000:0000  MOV BYTE PTR [0X65EE],0X0\n1000:0005  RETF\n")
-    assert routine_contract.derived_declaration(target, "FN") is None
+    assert routine_contract.derived_declaration(target, "FN") == "procedure FN;"
     path.write_text("1000:0000  MOV DI,AX\n1000:0002  MOV BYTE PTR [DI+0X67FC],0X0\n1000:0007  RET\n")
     assert routine_contract.derived_declaration(target, "FN") is None
     path.write_text("1000:0000  MOV AX,CS:[0X1234]\n1000:0004  RET\n")
@@ -398,6 +485,17 @@ def test_high_absolute_memory_word_fixture_is_supported():
     assert fixture["declaration"] == "function FUN_24dd_04ed: Word;"
     assert fixture["absolute_memory"] is True
     assert oracle.supported(REPO, "liero", "FUN_24dd_04ed") is True
+
+
+def test_high_absolute_memory_words_are_initialized_in_both_harnesses():
+    fixture = oracle.fixture(REPO, "liero", "FUN_24dd_02b9")
+    assert fixture["absolute_memory_words"] == [0x63EE, 0x63F0]
+    harness = oracle.harness(fixture)
+    assert "mov %ax, %es:0x63ee" in harness
+    assert "mov %ax, %es:0x63f0" in harness
+    program = oracle.program(fixture)
+    assert "RealModeMemory[(LongInt($2000) shl 4) + $63ee]" in program
+    assert "RealModeMemory[(LongInt($2000) shl 4) + $63f0]" in program
 
 
 def test_composed_fixture_inlines_verified_callee():

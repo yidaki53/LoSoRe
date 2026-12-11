@@ -98,20 +98,27 @@ def test_dat_round_trip_does_not_write_knowledge(tmp_path, monkeypatch):
 
 
 def test_authoritative_status_reflects_only_oracle_backed_promotion():
+    from engine import knowledge
+
     report = json.loads((REPO / "recovery_results.json").read_text())
+    data = knowledge.load(REPO / "knowledge" / "knowledge.json")
+    verified: set[str] = set()
+    for names in data.get("targets", {}).get("liero", {}).get("verified", {}).values():
+        verified.update(names)
+    matrix_names = {row["name"] for row in matrix.build("liero", data)}
+
     assert report["schema_version"] == 2
-    assert set(report["verified_functions"]) == {
-        "FUN_24dd_3d68",
-        "FUN_24dd_4141",
-        "FUN_24dd_455e",
-        "FUN_249c_0013",
-        "FUN_24dd_40d6",
-        "FUN_24dd_48e1",
-        "FUN_24dd_04dc",
-    }
-    assert report["counts"]["oracle_verified"] == 7
+    # The report must mirror the canonical ledger's oracle-backed promotions,
+    # restricted to routines present in the function inventory: no inflation and
+    # no compile-only or format-check leakage into the verified set.
+    assert set(report["verified_functions"]) == (verified & matrix_names)
+    assert report["counts"]["oracle_verified"] == len(verified & matrix_names)
     assert report["total"] == 295
-    assert "no source promotion" in report["verification"]["reason"]
+    # Truthfulness: a wholesale report cannot have run a per-routine oracle, so
+    # it must never claim a vacuous "verified" with zero checks performed.
+    verification = report["verification"]
+    assert verification["status"] != "verified" or verification["checked"] > 0
+    assert "only matching oracle relpaths promote source" in report["promotion_policy"]
 
 
 def test_generic_recovery_uses_one_gate_for_promotion_rl_and_dl(tmp_path, monkeypatch):

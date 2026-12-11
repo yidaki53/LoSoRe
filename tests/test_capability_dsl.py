@@ -96,6 +96,9 @@ def test_memory_rules_model_persistent_absolute_state(tmp_path):
     assert capability_dsl.apply(
         compiled, "MOV AX,WORD PTR [0X6412]", evidence
     ) == ["RegisterAX := LEmuMemW(RegisterDS, $6412);"]
+    absolute_source = asm_emulator.translate(evidence)
+    assert "emuAbsState0: LongInt;" not in absolute_source
+    assert "emuAbsState0Mirror: LongInt;" not in absolute_source
 
 
 def test_flags_rule_preserves_zero_flag_for_adc_zero(tmp_path):
@@ -131,6 +134,14 @@ def test_far_procedure_source_binds_parameters_after_far_frame(tmp_path):
     source = asm_emulator.translate(evidence)
     assert "LEmuSetW(RegisterSS, ((RegisterSP + 4) and $ffff), Word(param_1));" in source
     assert "LEmuSetW(RegisterSS, ((RegisterSP + 6) and $ffff), Word(param_2));" in source
+
+
+def test_final_far_return_preserves_harness_frame_pointer(tmp_path):
+    evidence = _evidence(tmp_path, ["RETF 0X8"])
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    source = asm_emulator.translate(evidence)
+    assert "RegisterSP := (RegisterSP + 12) and $ffff;" not in source
+
 
 
 def test_hardware_flags_rule_uses_full_flags_word(tmp_path):
@@ -234,6 +245,79 @@ def test_rule_capability_needs_two_verified_routines(tmp_path):
     assert entry["generalized"] is True
 
 
+def test_emulator_uses_raw_opcode_for_segment_moves(tmp_path):
+    evidence = _evidence(
+        tmp_path, ["MOV DX,DS", "MOV DX,DS", "RET"]
+    )
+    evidence["bytes"] = {"hex": "8cda8edac3"}
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    evidence["static_evidence"]["raw_byte_facts"] = {
+        "instructions": [
+            {"offset": 0, "bytes_hex": "8cda", "relocation_offset": None},
+            {"offset": 2, "bytes_hex": "8eda", "relocation_offset": None},
+            {"offset": 4, "bytes_hex": "c3", "relocation_offset": None},
+        ]
+    }
+    source = asm_emulator.translate(evidence)
+    assert "RegisterDX := RegisterDS;" in source
+    assert "RegisterDS := RegisterDX;" in source
+
+
+def test_emulator_infers_raw_offsets_when_byte_facts_are_partial(tmp_path):
+    evidence = _evidence(
+        tmp_path, ["MOV DX,DS", "MOV DX,DS", "RET"]
+    )
+    evidence["bytes"] = {"hex": "8cda8edac3"}
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    evidence["static_evidence"]["assembly"]["addresses"] = [0, 2, 4]
+    evidence["static_evidence"]["raw_byte_facts"] = {
+        "instructions": [
+            {"offset": 0, "bytes_hex": "8cda", "relocation_offset": None}
+        ]
+    }
+    source = asm_emulator.translate(evidence)
+    assert "RegisterDX := RegisterDS;" in source
+    assert "RegisterDS := RegisterDX;" in source
+
+
+def test_emulator_writes_longint_parameters_as_two_stack_words(tmp_path):
+    evidence = _evidence(tmp_path, ["RETF 0X8"])
+    evidence["oracle_contract"] = {
+        "declaration": "procedure FN(first, second: Longint);"
+    }
+    source = asm_emulator.translate(evidence)
+    assert "((RegisterSP + 4) and $ffff), Word(first));" in source
+    assert "((RegisterSP + 6) and $ffff), Word(first shr 16));" in source
+    assert "((RegisterSP + 8) and $ffff), Word(second));" in source
+    assert "((RegisterSP + 10) and $ffff), Word(second shr 16));" in source
+
+
+def test_emulator_supports_multiple_external_exits(tmp_path):
+    evidence = _evidence(tmp_path, ["JZ 0X2000:0010", "JNZ 0X2000:0020", "RET"])
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    evidence["capability_rules"] = [{
+        "id": "external-exit",
+        "kind": "external_exit",
+        "match": r"^J[A-Z]+(?:\s+[A-Z]+)?\s+[0-9A-F]{1,4}:[0-9A-F]{1,4}$",
+    }]
+    source = asm_emulator.translate(evidence)
+    assert "if RegisterZeroFlag then goto emuExit;" in source
+    assert "if not RegisterZeroFlag then goto emuExit;" in source
+    assert "emuExit:" in source
+
+
+def test_emulator_models_bounded_loop_instruction(tmp_path):
+    evidence = _evidence(
+        tmp_path,
+        ["MOV CX,0X2", "LOOP 0X0", "MOV AX,BX", "RET"],
+    )
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    source = asm_emulator.translate(evidence)
+
+    assert "Dec(RegisterCX);" in source
+    assert "if RegisterCX <> 0 then goto emuL0;" in source
+
+
 def test_emulator_executes_inlined_call_before_caller_epilogue(tmp_path):
     instructions = [
         "PUSH BP",
@@ -263,6 +347,45 @@ def test_emulator_executes_inlined_call_before_caller_epilogue(tmp_path):
     }
     translator = asm_emulator._Translator(evidence)
     assert translator._execution_order() == [0, 1, 2, 5, 6, 3, 4]
+
+
+def test_emulator_far_pointer_load_uses_learned_memory_rule(tmp_path):
+    evidence = _evidence(
+        tmp_path,
+        ["LDS SI,WORD PTR CS:[0X0020]", "RET"],
+    )
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    evidence["capability_rules"] = [{
+        "id": "rewrite-lds-word",
+        "kind": "rewrite",
+        "match": (
+            r"^LDS\s+(?P<dest>SI|DI|BX),\s*WORD PTR\s+"
+            r"(?P<segment>CS):\[0X(?P<address>[0-9A-F]{1,8})\]$"
+        ),
+        "template": "LDS {dest},WORD PTR {value}",
+        "source": "code_memory",
+        "segment": "segment",
+        "address": "address",
+    }]
+    source = asm_emulator.translate(evidence)
+
+    assert "RegisterSI := " in source
+    assert "RegisterDS := " in source
+    assert "CodeMemory[$20]" in source
+    assert "CodeMemory[$22]" in source
+
+
+def test_emulator_accepts_repeat_prefix_before_string_operation(tmp_path):
+    evidence = _evidence(
+        tmp_path,
+        ["CLD", "MOV CX,0X4", "REPE CMPSB ES:DI,SI", "RET"],
+    )
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    source = asm_emulator.translate(evidence)
+
+    assert "LEmuMemB(RegisterDS, RegisterSI)" in source
+    assert "LEmuMemB(RegisterES, RegisterDI)" in source
+    assert "RegisterZeroFlag := " in source
 
 
 def test_emulator_models_repeat_compare_and_scan(tmp_path):

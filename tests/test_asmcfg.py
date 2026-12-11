@@ -1,4 +1,5 @@
 from tools.asmcfg import (
+    bounded_branch_paths,
     branch_target,
     build_blocks,
     is_branch,
@@ -52,6 +53,26 @@ def test_cfg_uses_wrapped_near_target_to_create_branch_edge():
 
     assert cfg["nblocks"] == 2
     assert cfg["succ"][0] == {1}
+
+
+def test_bounded_branch_paths_keeps_resolved_external_exit_as_terminal():
+    parsed = parse_ghidra_asm(
+        "1000:0000  CMP AX,0X1\n"
+        "1000:0003  JZ 0X2000:0010\n"
+        "1000:0005  RET\n"
+    )
+
+    assert bounded_branch_paths(parsed, allow_external=True) == [
+        ["CMP AX,0X1", "JZ 0X2000:0010"],
+        ["CMP AX,0X1", "RET"],
+    ]
+    assert bounded_branch_paths(parsed) == []
+
+    indirect = parse_ghidra_asm(
+        "1000:0000  JZ [BX]\n"
+        "1000:0004  RET\n"
+    )
+    assert bounded_branch_paths(indirect, allow_external=True) == []
 
 
 def test_conditional_loop_mnemonics_are_recognized_without_prefix_matches():

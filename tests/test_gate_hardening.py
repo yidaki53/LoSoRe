@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from engine import knowledge, oracle_gate, target_packet
@@ -26,6 +27,12 @@ def test_routine_trace_blocker_reports_fixture_failure(monkeypatch, tmp_path):
     def fail(*_args, **_kwargs):
         raise ValueError("unsupported control flow")
 
+    config = tmp_path / "targets" / "demo" / "config"
+    config.mkdir(parents=True)
+    (config / "routine_contracts.json").write_text(json.dumps({
+        "schema_version": 1,
+        "functions": {"FUN_1000_0000": {"declaration": "procedure FUN_1000_0000;"}},
+    }))
     monkeypatch.setattr(oracle_gate.contract_oracle, "fixture", fail)
 
     assert oracle_gate.routine_trace_blocker(
@@ -81,3 +88,109 @@ def test_non_promoting_oracle_never_unblocks_dl():
     assert oracle_gate.decide("dat-parity", decision)["status"] == "scoped"
     assert oracle_gate.decide("dat-parity", decision)["promotion_eligible"] is False
     assert oracle_gate.decide("constructor-parity", decision)["status"] == "scoped"
+
+
+def test_installable_source_drops_generated_forward():
+    source = (
+        "{$IFNDEF LEMU_GENERATED_FORWARDS}\n"
+        "procedure FUN_1000_0000; forward;\n"
+        "{$ENDIF}\n"
+        "{$IFNDEF LEMU_RUNTIME_HELPERS}\n"
+        "function LEmuMemB(segmentWord, offsetWord: Word): Byte; forward;\n"
+        "{$ENDIF}\n"
+        "procedure FUN_1000_0000;\n"
+        "begin\n"
+        "end;\n"
+        "{$IFNDEF LEMU_RUNTIME_HELPERS}\n"
+        "function LEmuMemB(segmentWord, offsetWord: Word): Byte;\n"
+        "begin\n"
+        "end;\n"
+        "{$ENDIF}\n"
+    )
+
+    assert oracle_gate.installable_source(source) == (
+        "procedure FUN_1000_0000;\nbegin\nend;\n"
+        "{$IFNDEF LEMU_RUNTIME_HELPERS}\n"
+        "function LEmuMemB(segmentWord, offsetWord: Word): Byte;\nbegin\nend;\n"
+        "{$ENDIF}\n"
+    )
+
+
+def test_promote_records_complete_recovery_evidence(tmp_path):
+    routine = "FUN_1000_0000"
+    target = tmp_path / "targets" / "demo"
+    (target / "config").mkdir(parents=True)
+    (target / "asm").mkdir()
+    (target / "asm" / f"{routine}.s").write_text("; assembly\n")
+    (target / "config" / "toolchain.yaml").write_text(
+        "language: pascal\ncompiler: turbo-pascal-7\nplatform: x86_64\n"
+    )
+    (target / "recovery.json").write_text(json.dumps({
+        "schema_version": 1,
+        "target": "demo",
+        "functions": {routine: {"status": "unreviewed", "evidence": {}}},
+    }))
+    store = tmp_path / "knowledge.json"
+    store.write_text("{}")
+    candidate = tmp_path / "candidate.inc"
+    candidate.write_text(f"procedure {routine};\nbegin\nend;\n")
+    eval_dir = tmp_path / "eval"
+    eval_dir.mkdir()
+    archive = tmp_path / "arm.json"
+    archive.write_text("{}")
+    gate = {"status": "verified", "promotion_eligible": True}
+
+    result = oracle_gate.promote(
+        tmp_path, "demo", routine, "generic-ir-v1", candidate, eval_dir,
+        str(archive), gate=gate, store=store,
+    )
+
+    assert result["status"] == "promoted"
+    record = json.loads((target / "recovery.json").read_text())["functions"][routine]
+    assert set(record["evidence"]) == {
+        "signature_and_abi", "control_flow", "call_targets",
+        "state_and_memory_effects", "data_references",
+    }
+    assert all(record["evidence"].values())
+    verification = record["verification"]
+    assert verification["has_external_effects"] is False
+    assert verification["original_binary_status"] == "not_required"
+
+
+def test_promote_refuses_forward_declaration_mismatch(tmp_path):
+    routine = "FUN_1000_0000"
+    target = tmp_path / "targets" / "demo"
+    (target / "config").mkdir(parents=True)
+    (target / "src").mkdir()
+    (target / "asm").mkdir()
+    (target / "asm" / f"{routine}.s").write_text("; assembly\n")
+    (target / "config" / "toolchain.yaml").write_text(
+        "language: pascal\ncompiler: turbo-pascal-7\nplatform: x86_64\n"
+    )
+    (target / "src" / "_forward.inc").write_text(
+        f"procedure {routine}(param_1: Longint); forward;\n"
+    )
+    (target / "recovery.json").write_text(json.dumps({
+        "schema_version": 1,
+        "target": "demo",
+        "functions": {routine: {"status": "unreviewed", "evidence": {}}},
+    }))
+    store = tmp_path / "knowledge.json"
+    store.write_text("{}")
+    candidate = tmp_path / "candidate.inc"
+    candidate.write_text(
+        f"procedure {routine}(param_1: Word);\nbegin\nend;\n"
+    )
+    eval_dir = tmp_path / "eval"
+    eval_dir.mkdir()
+    archive = tmp_path / "arm.json"
+    archive.write_text("{}")
+    gate = {"status": "verified", "promotion_eligible": True}
+
+    result = oracle_gate.promote(
+        tmp_path, "demo", routine, "generic-ir-v1", candidate, eval_dir,
+        str(archive), gate=gate, store=store,
+    )
+
+    assert result["status"] == "promotion-signature-conflict"
+    assert not (target / "src" / f"{routine}.inc").exists()
