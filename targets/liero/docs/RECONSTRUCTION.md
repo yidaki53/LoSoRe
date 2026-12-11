@@ -6077,6 +6077,69 @@ Pascal emulator reads zero. It is recorded as `failed`, not promoted. Expanding
 this routine needs binary-derived evidence that defines those memory locations,
 not a routine-specific source patch.
 
+## Strict-oracle reconciliation (2026-12-11)
+
+The 15 routines promoted into `"knowledge/knowledge.json"` on 2026-11-29 were
+re-attested under the restored strict `routine-trace-parity` comparison. The
+uncommitted worktree `compare()` had been weakened to an AX-only check (with
+zero-byte leniency) plus arena, ignoring internal registers, flags and the
+contract `flag_mask` that `run_candidate` propagates; that was an undocumented
+regression which broke the pinned `test_compare_honors_scoped_flag_mask`. The
+strict comparison (offsets 0,2,4,6,8,10,12,14,24,26,28 plus `flag_mask`, default
+`0x441`) and the `"engine/oracle_gate.py"` `promote()` setdefault write-back were
+restored; `make lint` and `make typecheck` are green.
+
+Re-attestation evidence: `"trials/strict-sweep-20261211/results.jsonl"` (local
+and gitignored — see the dangling-refs note below). Byte offsets in the table
+are 0=AX, 2=BX, 4=CX, 8=SI, 10=DI, 24+=flags.
+
+- **7 pass** strict 56/56 training and terminal parity and stay verified:
+  `FUN_1ea2_01f0`, `FUN_1ec2_0e4a`, `FUN_235c_04f3`, `FUN_235c_135f`,
+  `FUN_24dd_02b9`, `FUN_24dd_3117`, `FUN_24dd_3c03`.
+- **8 fail** and are demoted:
+
+  | Routine | Matches | First differences | Disposition |
+  | --- | --- | --- | --- |
+  | `FUN_1ec2_0dc8` | 0/56 | BX, CX, flags | no promotion record; removed from verified |
+  | `FUN_1ec2_0e06` | n/a | compile failure (draft skeleton) | no promotion record; removed from verified |
+  | `FUN_24dd_02cb` | 54/56 | DI | demoted; example removed |
+  | `FUN_24dd_3eaf` | 51/56 | AX, SI, DI | demoted; example removed |
+  | `FUN_24dd_3ed3` | 0/56 | AX, SI, DI | demoted; example removed |
+  | `FUN_24dd_3f14` | 0/56 | AX, SI, DI | demoted; example removed |
+  | `FUN_24dd_3f86` | 0/56 | AX, CX, SI, DI, flags | demoted; example removed |
+  | `FUN_24dd_40ec` | 0/56 | DI | demoted; example removed |
+
+The six routines that had examples were demoted to `partially_recoverable`
+(`host_test_status: failed`) in `"targets/liero/recovery.json"`; their `.inc`
+sources stay on disk as candidate residue, not verified source. `FUN_1ec2_0dc8`
+and `FUN_1ec2_0e06` had been listed in the verified set with no example and no
+promotion record (`FUN_1ec2_0e06` history: `attempts: 0`, `last_result: failed`);
+they are annotated and removed. The ledger is now **40 verified** (the 33 from
+`"HEAD"` plus the 7 re-attested), coverage 0.1356, and `"recovery_results.json"`
+is regenerated to match.
+
+`FUN_24dd_3117` passes strict 56/56 even though `"docs/RECOVERY_TODO.md"` records
+"FWAIT/FPU effects block 3117" and `"tests/test_liero_frontier.py"` classifies it
+`blocked-control-or-external`. It stays verified at routine scope only — the
+caveat is that this is not full-game or DOSBox visual parity; the tension is
+recorded here rather than silently dropping or silently upgrading the routine.
+
+### Dangling evidence references
+
+The 2026-11-29 gate notes in `"targets/liero/recovery.json"` and the demotion
+notes added here cite `"trials/..."` evidence paths. `"trials/"` is gitignored,
+so those citations are local-only and dangle for a fresh clone. The sweep is
+re-runnable (`"engine/oracle_gate.py"` `evaluate_routine` over each routine
+`.inc`), but the byte-level dumps are not committed, per the no-traces-in-stores
+guardrail.
+
+### `"contract_oracle.run()"` relative-path trap
+
+`"engine/contract_oracle.py"` `run()` must be called with absolute output paths:
+a relative `cwd=` combined with a relative executable raises
+`FileNotFoundError`. This latent bug was worked around during the sweep (absolute
+paths were passed) and is not yet fixed in the engine.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has

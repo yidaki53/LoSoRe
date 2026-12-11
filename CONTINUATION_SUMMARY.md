@@ -4,7 +4,31 @@ Scope correction (2026-11-22): Liero must reach 100% before any Stickman
 transfer. Packet/static-evidence work is parked; do not run Stickman inference
 or source promotion until the Liero frontier is closed.
 
-## Latest: contract-derived autonomous routine promoted (2026-11-23)
+## Latest: strict-oracle reconciliation (2026-12-11)
+
+- Restored the strict `routine-trace-parity` comparison in
+  `"engine/contract_oracle.py"` (the uncommitted worktree had weakened it to an
+  AX-only check, ignoring internal registers, flags and the contract `flag_mask`)
+  and the `"engine/oracle_gate.py"` `promote()` setdefault write-back. Both are
+  committed; `make lint`/`make typecheck` green.
+- Re-attested the 15 routines added 2026-11-29 under the strict oracle (evidence:
+  `"trials/strict-sweep-20261211/results.jsonl"`, local/gitignored): **7 pass**
+  56/56 and stay verified; **8 fail** (register/flag mismatch or compile failure)
+  and are demoted.
+- Ledger reconciled to **40 verified** (the 33 from HEAD + 7):
+  `"knowledge/knowledge.json"` verified set 48→40 with six examples removed and
+  two no-record anomalies (`FUN_1ec2_0dc8`, `FUN_1ec2_0e06`) removed;
+  `"targets/liero/recovery.json"` demotions annotated (history preserved);
+  `"recovery_results.json"` regenerated (40 oracle_verified).
+- Committed the 2026-11-29 fixture/bundle discovery system that HEAD's
+  `"tools/build_bundle.py"` already imported, and re-pinned the authoritative
+  status test to derive from the canonical ledger instead of a stale snapshot.
+- Full detail in `"targets/liero/docs/RECONSTRUCTION.md"` § "Strict-oracle
+  reconciliation (2026-12-11)". Cascade Zero (`"original-games/"`) and the
+  optional content-addressed bundle are intentionally not part of these Liero
+  commits.
+
+## Previous: contract-derived autonomous routine promoted (2026-11-23)
 
 - `engine/contract_oracle.py` registers safely bounded leaves from checked
   declarations in `targets/liero/config/routine_contracts.json` plus decomp

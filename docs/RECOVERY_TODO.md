@@ -1,6 +1,9 @@
 # Recovery TODOs
 
-Checkpoint: 2026-11-22. This is the persistent recovery backlog, not an
+Checkpoint: 2026-12-11 — strict-oracle reconciliation complete; the ledger is
+at 40 oracle-verified bodies (see
+`targets/liero/docs/RECONSTRUCTION.md` § "Strict-oracle reconciliation"). This
+is the persistent recovery backlog, not an
 instruction to execute every future task. Session SQL tracks execution;
 these IDs and acceptance gates make the next batch understandable without
 that session. See [current handoff](../CONTINUATION_SUMMARY.md),
@@ -29,6 +32,7 @@ that session. See [current handoff](../CONTINUATION_SUMMARY.md),
 | Done | Arithmetic routine promotion | `bootstrap-arithmetic-v1` produced an unsupported classification; `trials/arithmetic-oracle-249c-20261122` promoted `FUN_249c_0013` from deterministic local rendering after compile and 56/56 training plus 56/56 terminal parity |
 | Done | Initializer routine promotion | `FUN_24dd_40d6` was promoted from byte-derived `oracle-init-v1` lowering after compile and 56/56 training plus 56/56 terminal parity; the prior answer-shaped body was preserved |
 | Done | Contract-derived autonomous recovery | `engine/contract_oracle.py` registers safe checked-contract leaves, the routine-agnostic synthesizer recognizes the register-shift-mask ASM shape, and `FUN_24dd_04dc` promoted after compile and 56/56 training plus 56/56 terminal original-trace parity |
+| Done | Strict-oracle reconciliation (2026-12-11) | Re-attested the 15 routines promoted 2026-11-29 under the restored strict comparison (`trials/strict-sweep-20261211`, local/gitignored): 7 stay verified at 56/56, 8 demoted on register/flag mismatch or compile failure; ledger reconciled to 40 verified; `recovery_results.json` regenerated; the weakened AX-only `compare()` regression is not carried forward |
 
 Most generated trials did not install source or demonstrate continual weight
 learning. The exceptions are the routine-oracle and packed-copy bridges, the
