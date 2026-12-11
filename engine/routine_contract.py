@@ -44,13 +44,9 @@ _DERIVED_IMMEDIATE_LOAD = re.compile(
     r"^MOV\s+(?:WORD PTR\s+)?(?:SI|DI),\s*(?:0X)?[0-9A-F]+$", re.I
 )
 _DERIVED_BRACKET = re.compile(r"\[([^\]]+)\]")
+_DERIVED_LITERAL_BRACKET = re.compile(r"\s*(?:0X)?[0-9A-F]{1,4}\s*", re.I)
 _DERIVED_HEX_NUMBER = re.compile(r"(?:0X)?([0-9A-F]+)", re.I)
 DERIVED_REP_LIMIT = 4096
-
-
-def _safe_high_absolute_xchg(instruction: str) -> bool:
-    upper = instruction.strip().upper()
-    return upper.startswith("XCHG") and "WORD PTR" in upper
 
 
 def unsafe_absolute_memory(
@@ -94,15 +90,16 @@ def unsafe_absolute_memory(
             if destination in {"DS", "ES"} and destination not in pending_segments:
                 return True
             continue
-        allow_high_literal = allow_data_segment and _safe_high_absolute_xchg(
-            instruction
-        )
+        allow_high_literal = allow_data_segment
         for match in _DERIVED_LITERAL_OFFSET.finditer(instruction):
             if int(match.group(1), 16) > 0x0FFF and not allow_high_literal:
                 return True
         for bracket in _DERIVED_BRACKET.findall(instruction):
+            safe_literal = allow_high_literal and (
+                _DERIVED_LITERAL_BRACKET.fullmatch(bracket) is not None
+            )
             for token in _DERIVED_HEX_NUMBER.findall(bracket):
-                if int(token, 16) > 0x0FFF and not allow_high_literal:
+                if int(token, 16) > 0x0FFF and not safe_literal:
                     return True
     return bool(pending_segments)
 
@@ -311,7 +308,7 @@ def derived_declaration(
     instructions = parsed["insts"]
     if not instructions:
         return None
-    if not asmcfg.bounded_branch_paths(parsed):
+    if not asmcfg.bounded_branch_paths(parsed, allow_external=True):
         return None
     if any(
         asmcfg.is_call(inst) or _DERIVED_DEVICE.match(inst)

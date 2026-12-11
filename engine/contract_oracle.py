@@ -15,14 +15,22 @@ from typing import Any
 from engine import asm_emulator, routine_contract, target_packet
 from tools import asmcfg
 from tools import liero_four_routine_pilot as pilot
-from tools import liero_source_trial as trial
 from tools.liero_file_probe import assemble_probe, run_dosbox
 
 ARENA = 4096
 HOST_SEGMENT = 0x191
+ABSOLUTE_HOST_SEGMENT = 0x2000
+
 CASE_BYTES = 8 + ARENA
 RECORD_BYTES = 32 + ARENA
 FIXTURE_BP = 0x6789
+
+
+def _fixture_host_segment(fixture_data: dict[str, Any]) -> int:
+    if fixture_data.get("absolute_memory_words"):
+        return ABSOLUTE_HOST_SEGMENT
+    return HOST_SEGMENT
+
 _UNSAFE = re.compile(r"\b(CALLF?|INT|INTO|IN|OUT|LOOP\w*|IRET)\b", re.I)
 _ABSOLUTE = re.compile(
     r"(?:(?:DS|ES)\s*:\s*)?\[\s*(?:0X)?[0-9A-F]{1,4}\s*\]", re.I
@@ -47,9 +55,37 @@ _SIZES = {
 _POINTERS = {"pointer", "pbyte"}
 
 
+def _adapter_available(root: pathlib.Path, target: str) -> None:
+    config = root / "targets" / target / "config"
+    values: dict[str, str] = {}
+    profile_path = config / "profile.json"
+    if profile_path.is_file():
+        profile = json.loads(profile_path.read_text(errors="replace"))
+        toolchain = profile.get("toolchain", {}) if isinstance(profile, dict) else {}
+        values = {
+            "language": str(toolchain.get("language", "unknown")),
+            "compiler": str(toolchain.get("compiler", "unknown")),
+        }
+    else:
+        for key in ("language", "compiler"):
+            path = config / "toolchain.yaml"
+            if path.is_file():
+                for line in path.read_text(errors="replace").splitlines():
+                    if line.startswith(key + ":"):
+                        values[key] = line.split(":", 1)[1].strip() or "unknown"
+    language = values.get("language", "unknown").lower()
+    compiler = values.get("compiler", "unknown").lower()
+    if language not in ("unknown", "pascal", "turbo-pascal", "object-pascal"):
+        raise ValueError("contract oracle adapter requires a pascal toolchain")
+    if compiler not in (
+        "unknown", "pascal", "turbo-pascal", "turbo-pascal-7", "borland",
+        "borland-rtl", "fpc", "free-pascal",
+    ) and "pascal" not in compiler and "borland" not in compiler:
+        raise ValueError("contract oracle adapter does not support this compiler")
+
+
 def _contract(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
-    if target != "liero":
-        raise ValueError("contract oracle supports only liero")
+    _adapter_available(root, target)
     path = root / "targets" / target / "config" / "routine_contracts.json"
     data = json.loads(path.read_text())
     contract = data.get("functions", {}).get(routine)
@@ -75,8 +111,6 @@ def _declaration(root: pathlib.Path, target: str, routine: str) -> str:
 def _fixture_declaration(
     root: pathlib.Path, target: str, routine: str
 ) -> tuple[dict[str, Any] | None, str, str]:
-    if target != "liero":
-        raise ValueError("contract oracle supports only liero")
     try:
         contract = _contract(root, target, routine)
         return contract, _declaration(root, target, routine), "reviewed"
@@ -128,6 +162,17 @@ def _derived_absolute_memory_words(instructions: list[str]) -> dict[str, str]:
         if match is not None:
             result[hex(int(match.group(1), 16))] = "0x8000"
     return result
+
+
+def _derived_high_absolute_memory_words(instructions: list[str]) -> list[int]:
+    pattern = re.compile(r"\[\s*(?:0X)?([0-9A-F]{1,4})\s*\]", re.I)
+    addresses: set[int] = set()
+    for instruction in instructions:
+        for text in pattern.findall(instruction):
+            address = int(text, 16)
+            if ARENA < address <= 0xFFFF and not 0xEFF0 <= address <= 0xEFF3:
+                addresses.add(address)
+    return sorted(addresses)
 
 
 def _derived_memory_register_masks(instructions: list[str]) -> dict[str, tuple[str, str]]:
@@ -211,6 +256,7 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
     from engine import capability_proposer
 
     root = pathlib.Path(root)
+    _adapter_available(root, target)
     evidence = target_packet.evidence_for_routine(root, target, routine)
     composed = evidence.get("composed")
     if composed is not None:
@@ -237,7 +283,7 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
         raw_asm = None
         if (
             _UNSAFE.search(asm)
-            or not asmcfg.bounded_branch_paths(parsed_asm)
+            or not asmcfg.bounded_branch_paths(parsed_asm, allow_external=True)
             or (
                 declaration_source in {"derived", "derived-composed"}
                 and routine_contract.unsafe_absolute_memory(
@@ -301,9 +347,11 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
     register_masks = dict(contract_fields.get("register_masks", {}))
     register_bases = dict(contract_fields.get("register_bases", {}))
     memory_words = dict(contract_fields.get("memory_words", {}))
+    absolute_memory_words = list(contract_fields.get("absolute_memory_words", []))
     if absolute_memory and declaration_source in {"derived", "derived-composed"}:
         for offset, value in _derived_absolute_memory_words(insts).items():
             memory_words.setdefault(offset, value)
+        absolute_memory_words = _derived_high_absolute_memory_words(insts)
     nonzero_low_bytes = declaration_source in {"derived", "derived-composed"} and any(
         inst.upper().startswith("DIV") for inst in insts
     )
@@ -341,6 +389,7 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
         "raw_asm": raw_asm,
         "code_memory_windows": code_memory_windows,
         "absolute_memory": absolute_memory,
+        "absolute_memory_words": absolute_memory_words,
         "near": near,
         "cleanup": cleanup,
         "flag_mask": contract_fields.get(
@@ -484,6 +533,13 @@ def harness(fixture_data: dict[str, Any]) -> str:
     )
     ax_source = register_sources["AX"]
     absolute = bool(fixture_data.get("absolute_memory"))
+    host_segment = _fixture_host_segment(fixture_data)
+    segment_reset = (
+        "    push %cs\n"
+        "    pop %ds\n"
+        "    push %cs\n"
+        "    pop %es\n"
+    )
     data_segment_setup = (
         "    mov $0x1000, %bx\n"
         "    mov $0x4a, %ah\n"
@@ -493,8 +549,17 @@ def harness(fixture_data: dict[str, Any]) -> str:
         "    mov $0x48, %ah\n"
         "    int $0x21\n"
         "    jc failed\n"
-        "    mov %ax, data_segment\n"
+        f"    mov $0x{host_segment:x}, data_segment\n"
     ) if absolute else ""
+    absolute_memory_setup = "".join(
+        "    mov data_segment, %ax\n"
+        "    mov %ax, %es\n"
+        f"    mov input+{2 * (index % 8)}, %ax\n"
+        f"    mov %ax, %es:{address:#x}\n"
+        for index, address in enumerate(
+            fixture_data.get("absolute_memory_words", []) if absolute else []
+        )
+    )
     code_memory_setup = "".join(
         "    push %ds\n"
         "    push %es\n"
@@ -547,6 +612,10 @@ def harness(fixture_data: dict[str, Any]) -> str:
         "    push %cs\n"
         "    pop %ds\n"
     ) if absolute else (
+        "    push %cs\n"
+        "    pop %ds\n"
+        "    push %cs\n"
+        "    pop %es\n"
         "    cld\n"
         "    mov $0x8000, %si\n"
         "    mov $snapshot+32, %di\n"
@@ -578,7 +647,7 @@ _start:
     jc failed
     mov %ax, output_handle
 {data_segment_setup}next_case:
-    cld
+{segment_reset}    cld
     mov $0xeff0, %sp
     mov input_handle, %bx
     mov $input, %dx
@@ -596,7 +665,7 @@ _start:
     rep movsb
     movw $0x1357, %ss:0xeff0
     movw $0x2468, %ss:0xeff2
-{code_memory_setup}{_assembly_stack_setup(fixture_data)}
+{code_memory_setup}{absolute_memory_setup}{_assembly_stack_setup(fixture_data)}
     mov %sp, %ax
     sub ${return_bytes}, %ax
     mov %ax, snapshot+14
@@ -724,7 +793,7 @@ def _assembly_stack_setup(fixture_data: dict[str, Any]) -> str:
     for word_index, (source, mask, segment) in enumerate(memory_words):
         address = stack_base + word_index * 2
         if segment:
-            lines.append(f"    movw ${HOST_SEGMENT}, %ss:0x{address:x}")
+            lines.append(f"    movw ${_fixture_host_segment(fixture_data)}, %ss:0x{address:x}")
             continue
         assert source is not None
         if source < 4:
@@ -745,7 +814,7 @@ def _symbolic_stack_words(fixture_data: dict[str, Any]) -> list[str]:
     for arg in reversed(fixture_data["params"]):
         type_name = arg["type"]
         if type_name in _POINTERS:
-            pushed.extend((str(HOST_SEGMENT), expressions[param_index + 1]))
+            pushed.extend((str(_fixture_host_segment(fixture_data)), expressions[param_index + 1]))
             param_index += 2
         elif type_name == "longint":
             pushed.extend((expressions[param_index], expressions[param_index + 1]))
@@ -757,6 +826,7 @@ def _symbolic_stack_words(fixture_data: dict[str, Any]) -> list[str]:
 
 
 def program(fixture_data: dict[str, Any]) -> str:
+    host_segment = _fixture_host_segment(fixture_data)
     word_expressions = _symbolic_argument_words(fixture_data)
     arg_vars = "\n".join(
         f"  arg_{index}: Word;" for index in range(len(word_expressions))
@@ -774,7 +844,7 @@ def program(fixture_data: dict[str, Any]) -> str:
             word_index += 2
         elif type_name == "longint":
             call_expressions.append(
-                f"LongInt((LongInt(arg_{word_index}) shl 16) or arg_{word_index + 1})"
+                f"LongInt((LongInt(arg_{word_index + 1}) shl 16) or arg_{word_index})"
             )
             word_index += 2
         else:
@@ -794,16 +864,23 @@ def program(fixture_data: dict[str, Any]) -> str:
     arena_base = "$0" if fixture_data.get("absolute_memory") else "$8000"
     words = _symbolic_stack_words(fixture_data)
     stack_writes = "\n".join(
-        f"  RealModeMemory[(LongInt(${HOST_SEGMENT:x}) shl 4) + entry + {return_bytes} + {offset * 2}] := Byte(arg_{offset});\n"
-        f"  RealModeMemory[(LongInt(${HOST_SEGMENT:x}) shl 4) + entry + {return_bytes} + {offset * 2} + 1] := Byte(arg_{offset} shr 8);"
+        f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + entry + {return_bytes} + {offset * 2}] := Byte(arg_{offset});\n"
+        f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + entry + {return_bytes} + {offset * 2} + 1] := Byte(arg_{offset} shr 8);"
         for offset, _ in enumerate(words)
     )
     code_memory_writes = "\n".join(
         f"  for i := 0 to {window['byte_count'] - 1} do\n"
-        f"    RealModeMemory[(LongInt(${HOST_SEGMENT:x}) shl 4) + "
+        f"    RealModeMemory[(LongInt(${host_segment:x}) shl 4) + "
         f"{window['code_offset']} + i] := arena[{window['arena_offset']} + i];"
         for window in fixture_data.get("code_memory_windows", [])
     )
+    absolute_memory_setup = "\n".join(
+        f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + ${address:x}] := Byte(input[{index % 8}]);\n"
+        f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + ${address:x} + 1] := Byte(input[{index % 8}] shr 8);"
+        for index, address in enumerate(fixture_data.get("absolute_memory_words", []))
+    )
+    if absolute_memory_setup:
+        absolute_memory_setup += "\n"
     if code_memory_writes:
         code_memory_writes += "\n"
     if stack_writes:
@@ -832,10 +909,10 @@ begin
     RegisterFlagsWord := flagsWord or $202;
     RegisterParityFlag := (RegisterFlagsWord and $4) <> 0;
     RegisterSP := entry; RegisterBP := ${FIXTURE_BP:x};
-    RegisterDS := ${HOST_SEGMENT:x}; RegisterES := ${HOST_SEGMENT:x}; RegisterSS := ${HOST_SEGMENT:x};
+    RegisterDS := ${host_segment:x}; RegisterES := ${host_segment:x}; RegisterSS := ${host_segment:x};
     for i := 0 to 4095 do
-      RealModeMemory[(LongInt(${HOST_SEGMENT:x}) shl 4) + {arena_base} + i] := arena[i];
-{arg_assignments}{code_memory_writes}{stack_writes}
+      RealModeMemory[(LongInt(${host_segment:x}) shl 4) + {arena_base} + i] := arena[i];
+{arg_assignments}{code_memory_writes}{absolute_memory_setup}{stack_writes}
     flagsWord := Word(arena[0]) or (Word(arena[1]) shl 8);
     RegisterCarryFlag := (flagsWord and 1) <> 0;
     RegisterZeroFlag := (flagsWord and $40) <> 0;
@@ -844,14 +921,14 @@ begin
     RegisterOverflowFlag := (flagsWord and $800) <> 0;
     {call}
     for i := 0 to 4095 do
-      arena[i] := RealModeMemory[(LongInt(${HOST_SEGMENT:x}) shl 4) + {arena_base} + i];
+      arena[i] := RealModeMemory[(LongInt(${host_segment:x}) shl 4) + {arena_base} + i];
     row[0] := RegisterAX; row[1] := RegisterBX; row[2] := RegisterCX;
     row[3] := RegisterDX; row[4] := RegisterSI; row[5] := RegisterDI;
     row[6] := RegisterBP; row[7] := entry; row[8] := RegisterSP;
     row[9] := RegisterDS; row[10] := RegisterES; row[11] := RegisterSS;
     row[12] := Word(RegisterCarryFlag) + Word(RegisterZeroFlag) * $40 +
       Word(RegisterDirectionFlag) * $400;
-    row[13] := $1357; row[14] := $2468; row[15] := ${HOST_SEGMENT:x};
+    row[13] := $1357; row[14] := $2468; row[15] := ${host_segment:x};
     BlockWrite(outputFile, row, 32, transferred);
     if transferred <> 32 then Halt(4);
     BlockWrite(outputFile, arena, 4096, transferred);

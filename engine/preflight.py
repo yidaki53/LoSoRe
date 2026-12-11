@@ -15,6 +15,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import backend_registry
 import ingest
 
 DEFAULT_LOCAL_MODEL = "qwen2.5-coder:14b-instruct-q4_K_M"
@@ -154,6 +155,29 @@ def preflight(target: str, workspace: pathlib.Path) -> dict:
             checks.append(
                 _check("toolchain", "blocked", f"{key} is missing or unresolved")
             )
+
+    profile_path = target_root / "config" / "profile.json"
+    if profile_path.is_file():
+        try:
+            profile = json.loads(profile_path.read_text(errors="replace"))
+            backend_plan = backend_registry.plan(profile, root)
+            if backend_plan["sufficient"]:
+                checks.append(_check("profile", "ready", f"generated profile: {profile_path}"))
+            else:
+                checks.append(_check(
+                    "profile",
+                    "blocked",
+                    "missing required dependencies: "
+                    + ", ".join(backend_plan["missing_required_dependencies"]),
+                ))
+        except (OSError, ValueError, TypeError) as exc:
+            checks.append(_check("profile", "blocked", f"invalid generated profile: {exc}"))
+    else:
+        checks.append(_check(
+            "profile",
+            "warning",
+            f"no generated profile at {profile_path}; run build-bundle first",
+        ))
 
     configured_slug = _yaml_value(target_config, "slug")
     if configured_slug and configured_slug != target:

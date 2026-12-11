@@ -102,17 +102,32 @@ def _validate_candidate(root: pathlib.Path, fn: str, run_compile_gate: bool,
     }
 
 
-def _toolchain_key(root: pathlib.Path, target: str,
-                   knowledge_module: Any) -> str:
-    path = root / "targets" / target / "config" / "toolchain.yaml"
+def _toolchain_values(root: pathlib.Path, target: str) -> tuple[str, str]:
+    config = root / "targets" / target / "config"
     compiler = "unknown"
     platform = "unknown"
+    profile_path = config / "profile.json"
+    if profile_path.is_file():
+        try:
+            profile = json.loads(profile_path.read_text(errors="replace"))
+            toolchain = profile.get("toolchain", {}) if isinstance(profile, dict) else {}
+            compiler = str(toolchain.get("compiler", compiler))
+            platform = str(toolchain.get("platform", platform))
+        except (OSError, ValueError, TypeError):
+            pass
+    path = config / "toolchain.yaml"
     if path.is_file():
         for line in path.read_text(errors="replace").splitlines():
             if line.startswith("compiler:"):
                 compiler = line.split(":", 1)[1].strip() or compiler
             elif line.startswith("platform:"):
                 platform = line.split(":", 1)[1].strip() or platform
+    return compiler, platform
+
+
+def _toolchain_key(root: pathlib.Path, target: str,
+                   knowledge_module: Any) -> str:
+    compiler, platform = _toolchain_values(root, target)
     return knowledge_module.compiler_key(compiler, platform)
 
 
@@ -143,8 +158,8 @@ def run_recovery(
         capability_learner,
         capability_proposer,
         capability_registry,
-        contract_oracle,
         draft,
+        fixture_candidates,
         generic_synthesizer,
         knowledge,
         large_routine_plan,
@@ -164,8 +179,9 @@ def run_recovery(
     data = knowledge.load(store)
     _merge_legacy_rl_state(data, store.parent)
     data["current_target"] = target
-    lang_key = rl_engine.rl_lang_key(target)
+    lang_key = rl_engine.rl_lang_key(target, repo_root)
     toolchain = _toolchain_key(repo_root, target, knowledge)
+    compiler, platform = _toolchain_values(repo_root, target)
     target_data = data.setdefault("targets", {}).setdefault(target, {})
     target_data.setdefault("verified", {})
     target_data.setdefault("candidates", {})
@@ -212,7 +228,7 @@ def run_recovery(
             callee_resolved=not row["unverified_callees"],
             blocker="callees" if row["unverified_callees"] else None,
             verified_examples=verified_examples,
-            example_quality=knowledge.recipe_for(data, "turbo-pascal-7", "dos"),
+            example_quality=knowledge.recipe_for(data, compiler, platform),
             gap_priority=gap_priority,
         )
         action = rl_engine.select_recovery_action(
@@ -246,8 +262,8 @@ def run_recovery(
             if not oracle_gate.routine_trace_supported(target, fn, root=repo_root):
                 blocker = (
                     oracle_gate.routine_trace_blocker(target, fn, root=repo_root)
-                    if target == "liero" else None
-                ) or "no routine-trace fixture for target routine"
+                    or "no routine-trace fixture for target routine"
+                )
                 target_data.setdefault("blockers", {})[fn] = blocker
                 fixture_gate = {
                     "oracle": oracle,
@@ -277,8 +293,9 @@ def run_recovery(
                 try:
                     evidence = target_packet.evidence_for_routine(repo_root, target, fn)
                     fixture_data = (
-                        contract_oracle.fixture(repo_root, target, fn)
-                        if target == "liero" else {}
+                        fixture_candidates.fixture(repo_root, target, fn)
+                        if fixture_candidates.adapter_for(repo_root, target, fn)
+                        == "contract_oracle" else {}
                     )
                     evidence["absolute_memory"] = bool(fixture_data.get("absolute_memory"))
                     evidence["code_memory_windows"] = fixture_data.get("code_memory_windows", [])
@@ -474,6 +491,7 @@ def run_recovery(
                 verified_examples=len(
                     data.get("verified_pascal_examples", {}).get(toolchain, [])
                 ),
+                example_quality=knowledge.recipe_for(data, compiler, platform),
             )
             gate = {
                 "oracle": oracle,

@@ -197,13 +197,25 @@ def _write_run_record(
     return manifest_path
 
 
-def ingest(target: str, processor: str | None = None, timeout: int = 1800) -> int:
+def ingest(
+    target: str,
+    processor: str | None = None,
+    timeout: int = 1800,
+    binary_path: pathlib.Path | str | None = None,
+    root: pathlib.Path | str | None = None,
+) -> int:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", target):
         print(f"[ingest:{target}] FAIL invalid target slug")
         return 1
-    root = pathlib.Path("targets") / target
-    src = pathlib.Path("extracted") / target
-    if not src.exists():
+    workspace = pathlib.Path(root) if root is not None else pathlib.Path.cwd()
+    root = workspace / "targets" / target
+    src = workspace / "extracted" / target
+    binary = pathlib.Path(binary_path).resolve() if binary_path is not None else None
+    if binary is not None:
+        if not binary.is_file():
+            print(f"[ingest:{target}] FAIL binary not found: {binary}")
+            return 1
+    elif not src.exists():
         print(f"[ingest:{target}] SKIP no BYOD (disc-gated) at {src}")
         return 0
 
@@ -217,7 +229,8 @@ def ingest(target: str, processor: str | None = None, timeout: int = 1800) -> in
               f"(set LSR_GHIDRA to your ghidra install)")
         return 0
 
-    binary = pick_binary(src)
+    if binary is None:
+        binary = pick_binary(src)
     if not binary:
         print(f"[ingest:{target}] SKIP no executable found in {src}")
         return 0
@@ -376,5 +389,13 @@ if __name__ == "__main__":
     ap.add_argument("--target", required=True)
     ap.add_argument("--processor", default=None, help="e.g. 'x86:LE:16:Real Mode'")
     ap.add_argument("--timeout", type=int, default=1800)
+    ap.add_argument("--binary", default=None)
+    ap.add_argument("--root", default=None)
     a = ap.parse_args()
-    sys.exit(ingest(a.target, a.processor, a.timeout))
+    sys.exit(ingest(
+        a.target,
+        a.processor,
+        a.timeout,
+        binary_path=pathlib.Path(a.binary) if a.binary else None,
+        root=pathlib.Path(a.root) if a.root else None,
+    ))

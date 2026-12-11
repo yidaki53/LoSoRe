@@ -7,7 +7,7 @@ import json
 import pathlib
 import re
 
-from engine import instruction_facts, knowledge, matrix, routine_contract
+from engine import fixture_candidates, instruction_facts, knowledge, matrix, routine_contract
 from tools import asmcfg, binary_census
 
 SCHEMA_VERSION = 3
@@ -222,7 +222,7 @@ def evidence_for_routine(
 ) -> dict:
     """Return binary-derived evidence for one routine without writing a packet."""
     evidence, _ = _packet_evidence(pathlib.Path(root), target, routine)
-    if compose and target == "liero":
+    if compose and fixture_candidates.composition_available(root, target, routine):
         from engine import composed_trace
 
         try:

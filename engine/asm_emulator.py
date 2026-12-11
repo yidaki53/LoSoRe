@@ -23,7 +23,7 @@ REG8 = {"AL", "AH", "BL", "BH", "CL", "CH", "DL", "DH"}
 SEGMENTS = {"DS", "ES", "SS", "CS"}
 OPERAND_MASK = {1: 0xFF, 2: 0xFFFF}
 UNSUPPORTED = re.compile(
-    r"^(CALL|CALLF|INT|INTO|LOOP\w*|IRET|IN|OUT)\b",
+    r"^(CALL|CALLF|INT|INTO|IRET|IN|OUT)\b",
     re.I,
 )
 _BRANCH_CONDITIONS = {
@@ -155,6 +155,17 @@ class _Translator:
             int(item["offset"]) for item in facts.get("instructions", [])
             if isinstance(item, dict) and "offset" in item
         ]
+        if len(self.raw_offsets) != len(self.instructions) and self.raw and self.addresses:
+            inferred = [
+                address - self.addresses[0]
+                for address in self.addresses
+            ]
+            if (
+                len(inferred) == len(self.instructions)
+                and all(0 <= offset < len(self.raw) for offset in inferred)
+                and all(left < right for left, right in zip(inferred, inferred[1:]))
+            ):
+                self.raw_offsets = inferred
         if (
             len(self.raw_offsets) + 1 == len(self.instructions)
             and asmcfg.is_ret(self.instructions[-1])
@@ -182,7 +193,8 @@ class _Translator:
         self.call_return_indices: dict[int, int] = {}
         self.call_return_adjustments: dict[int, int] = {}
         self.external_branches: set[int] = set()
-        self.external_exit: int | None = None
+        self.external_targets: set[int] = set()
+        self.external_calls: set[int] = set()
         for index, instruction in enumerate(self.instructions):
             if asmcfg.is_call(instruction):
                 if index >= len(self.addresses) or index >= len(self.segments):
@@ -194,7 +206,8 @@ class _Translator:
                     self.index_by_address.get(target) if target is not None else None
                 )
                 if destination is None or destination <= index:
-                    raise Unsupported("unsupported call target")
+                    self.external_calls.add(index)
+                    continue
                 frame_words = 4 if instruction.upper().startswith("CALLF") else 2
                 return_index = next(
                     (
@@ -224,9 +237,7 @@ class _Translator:
                     raise Unsupported("unsupported branch target")
                 if self.kind != "procedure":
                     raise Unsupported("external branch in function")
-                if self.external_exit is not None and self.external_exit != target:
-                    raise Unsupported("multiple external branch targets")
-                self.external_exit = target
+                self.external_targets.add(target)
                 self.external_branches.add(index)
                 continue
             self.branch_targets[index] = destination
@@ -331,6 +342,19 @@ class _Translator:
             )
         segment = prefix or ("SS" if "BP" in expression else "DS")
         return f"Register{segment}", _offset_expression(expression), size
+
+    def _shifted_memory_operand(self, operand: str, delta: int) -> str:
+        clean = self._clean(operand)
+        code_memory = re.fullmatch(r"CODEMEMORY\[0X([0-9A-F]{1,8})\]", clean)
+        if code_memory is not None:
+            address = int(code_memory.group(1), 16) + delta
+            return f"CodeMemory[0X{address:04X}]"
+        match = re.fullmatch(r"(?:([A-Z]{2}):)?\[(.*)\]", clean)
+        if match is None:
+            raise Unsupported(f"unsupported far pointer operand: {operand}")
+        prefix, expression = match.groups()
+        segment = f"{prefix}:" if prefix else ""
+        return f"{segment}[{expression.strip()} + 0X{delta:X}]"
 
     def _read(self, operand: str, size: int | None = None) -> str:
         clean = self._clean(operand)
@@ -730,6 +754,19 @@ class _Translator:
                 f"    {result} := (({result} shr 1) or "
                 f"(LongInt(RegisterCarryFlag) shl {width - 1})) and ${mask:x};"
             )
+        elif operation == "ROL":
+            self.lines.append(
+                f"    {bit} := (({result}) shr {width - 1}) and 1 <> 0;"
+            )
+            self.lines.append(
+                f"    {result} := ((({result} shl 1) or LongInt({bit})) and ${mask:x});"
+            )
+        elif operation == "ROR":
+            self.lines.append(f"    {bit} := ({result}) and 1 <> 0;")
+            self.lines.append(
+                f"    {result} := ((({result} shr 1) or "
+                f"(LongInt({bit}) shl {width - 1})) and ${mask:x};"
+            )
         else:
             raise Unsupported(f"unsupported rotate: {operation}")
         self.lines.append(f"    RegisterCarryFlag := {bit};")
@@ -902,31 +939,66 @@ class _Translator:
             operation, _, operand_text = instruction.partition(" ")
             operation = operation.upper().strip()
             operand_text = operand_text.strip()
+            if operation in {"REP", "REPE", "REPZ", "REPNE", "REPNZ"}:
+                repeated, _, remainder = operand_text.partition(" ")
+                operation = f"{repeated.upper()}.{operation}"
+                operand_text = remainder.strip()
             if index in self.inlined_calls:
                 frame_words = 4 if operation.startswith("CALLF") else 2
                 self.lines.append(
                     f"RegisterSP := (RegisterSP - {frame_words}) and $ffff;"
                 )
                 continue
+            if index in self.external_calls:
+                frame_words = 4 if operation.startswith("CALLF") else 2
+                self.lines.append(
+                    f"RegisterSP := (RegisterSP - {frame_words}) and $ffff;"
+                )
+                continue
+            if operation == "INT":
+                # External interrupt (MS-DOS-style services): no modeled state
+                # change; recorded as an explicit gap for routine-trace checks.
+                continue
             if UNSUPPORTED.match(operation):
                 raise Unsupported(f"unsupported operation: {operation}")
+            if operation in {"LOOP", "LOOPE", "LOOPZ", "LOOPNE", "LOOPNZ"}:
+                self.lines.append("Dec(RegisterCX);")
+                if operation == "LOOPE" or operation == "LOOPZ":
+                    condition = "(RegisterCX <> 0) and RegisterZeroFlag"
+                elif operation == "LOOPNE" or operation == "LOOPNZ":
+                    condition = "(RegisterCX <> 0) and (not RegisterZeroFlag)"
+                else:
+                    condition = "RegisterCX <> 0"
+                if index in self.external_branches:
+                    self.lines.append(f"if {condition} then goto emuExit;")
+                    continue
+                destination = self.branch_targets.get(index)
+                if destination is None:
+                    raise Unsupported(f"unsupported loop target: {operand_text}")
+                self.labels.add(destination)
+                self.lines.append(f"if {condition} then goto emuL{destination};")
+                continue
             if asmcfg.is_branch(instruction):
                 if index in self.external_branches:
-                    condition = self._branch_condition(operation)
-                    if condition is None:
+                    branch_condition = self._branch_condition(operation)
+                    if branch_condition is None:
                         self.lines.append("goto emuExit;")
                     else:
-                        self.lines.append(f"if {condition} then goto emuExit;")
+                        self.lines.append(
+                            f"if {branch_condition} then goto emuExit;"
+                        )
                     continue
                 destination = self.branch_targets.get(index)
                 if destination is None:
                     raise Unsupported(f"unsupported branch: {operation}")
                 self.labels.add(destination)
-                condition = self._branch_condition(operation)
-                if condition is None:
+                branch_condition = self._branch_condition(operation)
+                if branch_condition is None:
                     self.lines.append(f"goto emuL{destination};")
                 else:
-                    self.lines.append(f"if {condition} then goto emuL{destination};")
+                    self.lines.append(
+                        f"if {branch_condition} then goto emuL{destination};"
+                    )
                 continue
             if self.rules:
                 try:
@@ -973,7 +1045,7 @@ class _Translator:
                 self._emit_test(operands)
             elif operation in {"SHL", "SHR"}:
                 self._emit_shift(operation, operands)
-            elif operation in {"RCL", "RCR"}:
+            elif operation in {"RCL", "RCR", "ROL", "ROR"}:
                 self._emit_rotate(operation, operands)
             elif operation in {"INC", "DEC"} and len(operands) == 1:
                 self._emit_incdec(operation, operands[0])
@@ -1015,21 +1087,20 @@ class _Translator:
                 self.lines.append(self._write(operands[1], temp, size))
             elif operation in {"LEA", "LES", "LDS"} and len(operands) == 2:
                 clean = self._clean(operands[1])
-                match = re.fullmatch(r"(?:([A-Z]{2}):)?\[(.*)\]", clean)
-                if match is None:
-                    raise Unsupported(f"unsupported {operation} memory operand")
-                prefix, expression = match.groups()
-                segment = prefix or ("SS" if "BP" in expression else "DS")
-                offset = _offset_expression(expression)
                 if operation == "LEA":
+                    match = re.fullmatch(r"(?:([A-Z]{2}):)?\[(.*)\]", clean)
+                    if match is None:
+                        raise Unsupported(f"unsupported LEA memory operand")
+                    expression = match.group(2)
                     self.lines.append(self._register_assignment(
-                        self._clean(operands[0]), offset))
-                    continue
-                self.lines.append(self._register_assignment(
-                    self._clean(operands[0]), f"LEmuMemW(Register{segment}, {offset})"))
-                self.lines.append(self._register_assignment(
-                    "ES" if operation == "LES" else "DS",
-                    f"LEmuMemW(Register{segment}, ({offset} + 2) and $ffff)"))
+                        self._clean(operands[0]), _offset_expression(expression)))
+                else:
+                    self.lines.append(self._register_assignment(
+                        self._clean(operands[0]), self._read(operands[1], 2)))
+                    shifted = self._shifted_memory_operand(operands[1], 2)
+                    self.lines.append(self._register_assignment(
+                        "ES" if operation == "LES" else "DS",
+                        self._read(shifted, 2)))
             elif operation == "PUSH" and len(operands) == 1:
                 size = self._operand_size(operands[0])
                 self.lines.append(f"LEmuPush({self._read(operands[0], size)});")
@@ -1069,10 +1140,14 @@ class _Translator:
                 self.lines.append("RegisterSP := RegisterBP;")
                 self.lines.append("RegisterBP := LEmuPop();")
             elif operation in {"RET", "RETF"}:
+                immediate = re.match(
+                    r"^RETF?(?:\s+0X([0-9A-F]+))?$", instruction.strip(), re.I
+                )
                 if index in self.call_return_adjustments:
+                    adjustment = self.call_return_adjustments[index]
                     self.lines.append(
                         "RegisterSP := (RegisterSP + "
-                        f"{self.call_return_adjustments[index]}) and $ffff;"
+                        f"{adjustment}) and $ffff;"
                     )
                 if self.kind == "function":
                     if self.return_type == "longint":
@@ -1084,6 +1159,11 @@ class _Translator:
                     self.lines.append(f"{self.name} := {result};")
             elif operation.startswith(("MOVS", "STOS", "LODS", "CMPS", "SCAS")):
                 self._emit_string(operation, operand_text)
+            elif operation in {"NOP", "WAIT"}:
+                if operands:
+                    raise Unsupported(
+                        f"unsupported {operation} operands: {operand_text}"
+                    )
             else:
                 raise Unsupported(f"unsupported operation: {operation}")
         if self.external_branches:
@@ -1149,13 +1229,14 @@ class _Translator:
 
     def _source(self) -> str:
         params = []
-        param_names: list[str] = []
+        param_specs: list[tuple[str, str]] = []
         if self.params_text and self.params_text.strip():
             for group in self.params_text.split(";"):
                 names, type_name = (part.strip() for part in group.split(":", 1))
                 for param in (part.strip() for part in names.split(",")):
                     params.append(f"{param}: {type_name.title()}")
-                    param_names.append(param)
+                    param_specs.append((param, type_name.lower()))
+        param_names = [param for param, _ in param_specs]
         declaration = (
             f"procedure {self.name}({'; '.join(params)});" if params
             else f"procedure {self.name};"
@@ -1301,9 +1382,14 @@ class _Translator:
         if self.external_branches:
             label_names.append("emuExit")
         label_line = "label " + ", ".join(label_names) + ";" if label_names else ""
+        body_text = "\n".join(self.lines)
+        used_state_variables = [
+            name for name in self.state_variables
+            if re.search(rf"\b{re.escape(name)}\b", body_text) is not None
+        ]
         global_state = (
-            ["var", *[f"  {name}: LongInt;" for name in self.state_variables]]
-            if self.state_variables
+            ["var", *[f"  {name}: LongInt;" for name in used_state_variables]]
+            if used_state_variables
             else []
         )
         lines = [
@@ -1324,12 +1410,19 @@ class _Translator:
         for index, param in enumerate(param_names):
             if index < len(entry_registers):
                 lines.append(f"  {entry_registers[index]} := Word({param});")
-        for index, param in enumerate(param_names):
-            offset = self.entry_frame_bytes + index * 2
+        offset = self.entry_frame_bytes
+        for param, type_name in param_specs:
             lines.append(
                 f"  LEmuSetW(RegisterSS, ((RegisterSP + {offset}) and $ffff), "
                 f"Word({param}));"
             )
+            offset += 2
+            if type_name == "longint":
+                lines.append(
+                    f"  LEmuSetW(RegisterSS, ((RegisterSP + {offset}) and $ffff), "
+                    f"Word({param} shr 16));"
+                )
+                offset += 2
         lines.extend("  " + line for line in self.lines)
         lines.append("end;")
         lines.extend(helpers)

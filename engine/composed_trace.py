@@ -133,9 +133,9 @@ def _patch_branch(raw: bytes, offset: int, length: int, label: str,
 
 
 def compose(root: pathlib.Path, target: str, routine: str) -> dict[str, Any] | None:
-    if target != "liero":
-        return None
     root = pathlib.Path(root)
+    if not (root / "targets" / target).is_dir():
+        return None
     caller = _parse(root, target, routine)
     if not caller["insts"]:
         return None

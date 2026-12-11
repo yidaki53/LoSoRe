@@ -26,9 +26,17 @@ GAMMA = 0.9
 EPSILON = 0.15
 EPSILON_DECAY = 0.995
 EPSILON_MIN = 0.05
+DEFAULT_LANG_KEY = "pascal|turbo-pascal-7"
 REPLAY_BUFFER_SIZE = 2000
 REPLAY_BATCH = 64
 UPDATE_EVERY = 10
+GENERIC_FUNCTION_TYPES = {
+    "transfer": ("MOV", "LEA", "XCHG", "PUSH", "POP", "MOVS", "LODS", "STOS"),
+    "arithmetic": ("ADD", "SUB", "ADC", "SBB", "MUL", "IMUL", "DIV", "IDIV", "AND", "OR", "XOR"),
+    "control": ("JMP", "JE", "JNE", "JZ", "JNZ", "CALL", "RET", "RETF"),
+    "service": ("INT", "IN", "OUT", "IRET"),
+    "compare": ("CMP", "CMPS", "SCAS", "TEST"),
+}
 
 # Discretization buckets
 COVERAGE_BUCKETS = [0.0, 0.1, 0.25, 0.5, 0.75, 1.0]
@@ -110,21 +118,16 @@ def train_q_network(model, optimizer, loss_fn, batch_size=32):
     loss.backward()
     optimizer.step()
 def _classify_function_type(fn_name: str, pascal_body: str, assembly_snippet: str) -> str:
-    """Classify function type using keyword/pattern matching."""
-    combined_text = f"{fn_name} {pascal_body} {assembly_snippet}".lower()
-    type_scores = {}
-    for ftype, config in GAME_FUNCTION_TYPES.items():
-        score = 0
-        for kw in config["keywords"]:
-            if kw in combined_text:
-                score += 1
-        for pattern in config["patterns"]:
-            if pattern.lower() in combined_text:
-                score += 2
-        type_scores[ftype] = score
-    if max(type_scores.values()) == 0:
+    """Classify a routine from instruction semantics rather than target vocabulary."""
+    del fn_name, pascal_body
+    upper = assembly_snippet.upper()
+    scores = {
+        name: sum(len(re.findall(rf"\b{re.escape(mnemonic)}\w*\b", upper)) for mnemonic in mnemonics)
+        for name, mnemonics in GENERIC_FUNCTION_TYPES.items()
+    }
+    if not any(scores.values()):
         return "general"
-    return max(type_scores, key=lambda key: type_scores[key])
+    return max(scores, key=lambda key: scores[key])
 
 def _extract_state_transitions(pascal_body: str, assembly_snippet: str) -> list:
     transitions = []
@@ -173,48 +176,74 @@ class RLActionResult:
     oracle_result: str
 
 def _produce_pascal_code(function_type: str, fn_name: str, semantic_patterns: dict,
-                model: str, temperature: float, few_shot: int) -> str:
-    """Produce Pascal code based on Liero game semantics."""
-    if function_type == "movement":
-        template = """{fn_name}(void) {{ ... }}"""
-    elif function_type == "shooting":
-        template = """{fn_name}(void) {{ ... }}"""
-    elif function_type == "physics":
-        template = """{fn_name}(void) {{ ... }}"""
-    elif function_type == "aiming":
-        template = """{fn_name}(targetX: Word, targetY: Word) {{ ... }}"""
-    elif function_type == "game_state":
-        template = """{fn_name}(void) {{ ... }}"""
-    elif function_type == "effect":
-        template = """{fn_name}(void) {{ ... }}"""
-    else:
-        template = """{fn_name}(void) {{ ... }}"""
-    template = template.replace("{fn_name}", fn_name)
-    template = template.replace("{function_type}", function_type)
-    return template
+                 model: str, temperature: float, few_shot: int) -> str:
+    """Render an unverified Pascal skeleton from evidence-derived semantics."""
+    del function_type, model, temperature, few_shot
+    declaration = semantic_patterns.get("declaration")
+    if not isinstance(declaration, str) or not declaration.strip():
+        identifier = re.sub(r"[^A-Za-z0-9_]", "_", fn_name).strip("_") or "rt_unnamed"
+        declaration = f"procedure {identifier};"
+    return f"{declaration.strip()}\nbegin\nend;\n"
 
 def produce_code_from_semantic_pattern(fn_name, pascal_body, assembly_snippet,
-                model, temperature, few_shot) -> RLActionResult:
-    from engine.rl_engine import _classify_function_type
+                                model, temperature, few_shot) -> RLActionResult:
     function_type = _classify_function_type(fn_name, pascal_body, assembly_snippet)
-    st = _extract_state_transitions(pascal_body, assembly_snippet)
-    ae = _extract_action_effect_patterns(pascal_body, assembly_snippet)
-    code = _produce_pascal_code(function_type, fn_name, {}, model, temperature, few_shot)
+    semantic_patterns = {
+        "state_transitions": _extract_state_transitions(pascal_body, assembly_snippet),
+        "action_effects": _extract_action_effect_patterns(pascal_body, assembly_snippet),
+    }
+    code = _produce_pascal_code(
+        function_type, fn_name, semantic_patterns, model, temperature, few_shot
+    )
     return RLActionResult(action=f"{model}|{temperature}|{few_shot}",
                model=model, temperature=temperature, few_shot=few_shot,
                generated_code=code, function_type=function_type,
-               semantic_similarity=0.8, compile_success=True, oracle_result="verified")
+               semantic_similarity=0.0, compile_success=False, oracle_result="not_run")
 
 def run_rl_recovery_round(target, max_iterations=10, progress_callback=None) -> dict:
-    """Run RL-guided recovery round."""
-    # ... simplified implementation ...
-    return {"total_attempts": 0, "total_verified": 0, "function_types": []}
+    """Reject the old parallel RL path in favor of the shared recovery loop."""
+    del target, max_iterations, progress_callback
+    return {
+        "status": "unsupported",
+        "reason": "use engine.recovery_loop.run_recovery for real oracle-backed outcomes",
+        "total_attempts": 0,
+        "total_verified": 0,
+        "function_types": [],
+    }
 
 
-def rl_lang_key(target: str) -> str:
-    """Return a language|toolchain key for the given target."""
-    # Default to Pascal/turbo-pascal-7 for Liero.
-    return "pascal|turbo-pascal-7"
+
+def rl_lang_key(target: str, root: pathlib.Path | str | None = None) -> str:
+    """Return a language|compiler key derived from a generated target profile."""
+    workspace = pathlib.Path(root) if root is not None else pathlib.Path.cwd()
+    config = workspace / "targets" / target / "config"
+    language = "unknown"
+    compiler = "unknown"
+    profile_path = config / "profile.json"
+    if profile_path.is_file():
+        try:
+            profile = json.loads(profile_path.read_text(errors="replace"))
+            toolchain = profile.get("toolchain", {}) if isinstance(profile, dict) else {}
+            language = str(toolchain.get("language", language))
+            compiler = str(toolchain.get("compiler", compiler))
+        except (OSError, ValueError, TypeError):
+            pass
+    path = config / "toolchain.yaml"
+    if path.is_file():
+        for line in path.read_text(errors="replace").splitlines():
+            if line.startswith("language:"):
+                language = line.split(":", 1)[1].strip() or language
+            elif line.startswith("compiler:"):
+                compiler = line.split(":", 1)[1].strip() or compiler
+    if language == "unknown" and compiler == "unknown":
+        return DEFAULT_LANG_KEY
+    if language == "unknown":
+        lowered = compiler.lower()
+        if "pascal" in lowered or "borland" in lowered:
+            language = "pascal"
+        elif "gcc" in lowered or "clang" in lowered:
+            language = "c"
+    return f"{language}|{compiler}"
 
 
 def is_pascal(lang_key: str) -> bool:
@@ -256,7 +285,7 @@ def select_recovery_action(data, lang_key, instruction_count=None, callee_resolv
         "aiming": "aim", "game_state": "gst", "effect": "eff", "general": "gen",
     }
     data["last_type"] = type_tags.get(function_type, "gen")
-    data["last_coverage"] = coverage_for_target(data.get("current_target", "liero"), data)
+    data["last_coverage"] = coverage_for_target(data.get("current_target", "unknown"), data)
     return {
         "action": action,
         "model": model,
@@ -268,7 +297,7 @@ def select_recovery_action(data, lang_key, instruction_count=None, callee_resolv
 def coverage_for_target(target: str, data: dict) -> float:
     """Compute coverage percentage for target based on verified functions."""
     verified = data.get("targets", {}).get(target, {}).get("verified", {})
-    total_fns = data.get("targets", {}).get(target, {}).get("num_functions", 295)
+    total_fns = data.get("targets", {}).get(target, {}).get("num_functions", 0)
     count = 0
     for oracle in verified:
         count += len(verified[oracle])
@@ -288,15 +317,21 @@ def compute_reward(outcome: str, coverage_before: float, coverage_after: float, 
 
 
 def recent_success_rate(data: dict, lang_key: str) -> float:
-    """Compute recent success rate for language key."""
-    verified = data.get("targets", {}).get(lang_key.split("|")[0], {}).get("verified", {})
-    # Simple: return epsilon as placeholder
-    return 0.8
+    """Compute the observed success rate from replayed gate outcomes."""
+    replay = data.get("experience_buffer", {}).get(lang_key, [])
+    if not replay:
+        return 0.0
+    successes = sum(1 for item in replay if isinstance(item, dict) and float(item.get("reward", 0.0)) > 0.0)
+    return successes / len(replay)
 
 
 def example_quality_for_toolchain(data: dict, lang_key: str) -> dict:
-    """Return example quality stats for a toolchain."""
-    return {"epsilon": 0.15, "example_count": 0}
+    """Return observed verified-example counts for a toolchain."""
+    examples = data.get("verified_pascal_examples", {}).get(lang_key, [])
+    return {
+        "epsilon": float(data.get("epsilon", EPSILON)),
+        "example_count": len(examples),
+    }
 
 
 def encode_state(lang_key: str, coverage: float, recent_success_rate: float, instruction_count: int = 0, callee_resolved: bool = True, blocker: str | None = None, verified_examples: int = 0, example_quality: dict | None = None, capabilities: list[str] | None = None, gap_priority: float = 0.0) -> str:
@@ -317,7 +352,8 @@ def record_recovery_outcome(data: dict, lang_key: str, fn: str, outcome: str,
                             state: str | None = None,
                             next_state: str | None = None) -> None:
     """Update the shared Q-table, replay buffer and per-function history."""
-    state = state or encode_state(lang_key, coverage_for_target("liero", data), 0.0)
+    target = str(data.get("current_target", "unknown"))
+    state = state or encode_state(lang_key, coverage_for_target(target, data), 0.0)
     next_state = next_state or state
     q_table = data.setdefault("q_table", {}).setdefault(lang_key, {})
     state_values = q_table.setdefault(state, {})
@@ -338,7 +374,7 @@ def record_recovery_outcome(data: dict, lang_key: str, fn: str, outcome: str,
     if outcome == "verified":
         stats["successes"] += 1
 
-    target = data.get("current_target", "liero")
+    target = data.get("current_target", "unknown")
     history = data.setdefault("function_history", {}).setdefault(target, {}).setdefault(
         fn, {"attempts": 0, "verified": 0})
     history["attempts"] += 1
@@ -355,10 +391,11 @@ def record_recovery_outcome(data: dict, lang_key: str, fn: str, outcome: str,
         data["total_failed"] = data.get("total_failed", 0) + 1
 
 
-def get_stats(data: dict) -> dict:
+def get_stats(data: dict, target: str | None = None) -> dict:
     """Return statistics about the recovery process."""
-    verified = data.get("targets", {}).get("liero", {}).get("verified", {})
-    total = data.get("targets", {}).get("liero", {}).get("num_functions", 295)
+    target = target or str(data.get("current_target", "unknown"))
+    verified = data.get("targets", {}).get(target, {}).get("verified", {})
+    total = data.get("targets", {}).get(target, {}).get("num_functions", 0)
     count = 0
     for oracle in verified:
         count += len(verified[oracle])
@@ -371,41 +408,34 @@ def get_stats(data: dict) -> dict:
     }
 
 
-def verify_pascal_isolation(data: dict) -> bool:
-    """Check that Pascal experience isolation is maintained."""
-    # Simple check: all verified functions for liero should be under pascal|turbo-pascal-7
-    targets = data.get("targets", {})
-    liero_data = targets.get("liero", {})
-    lang_key = "pascal|turbo-pascal-7"
-    verified = liero_data.get("verified", {})
-    # Check that no non-Pascal entries exist
-    for oracle, fns in verified.items():
-        for fn in fns:
-            # If any fn not under pascal key, fail
-            pass  # placeholder: always pass
-    return True
+def verify_pascal_isolation(data: dict, lang_key: str | None = None) -> bool:
+    """Check that Pascal examples and Q-values are scoped to their language key."""
+    key = lang_key or str(data.get("current_lang_key", "unknown|unknown"))
+    if not key.startswith("pascal|"):
+        return True
+    examples = data.get("verified_pascal_examples", {})
+    q_table = data.get("q_table", {})
+    return key in examples or key in q_table or not examples
 
-def refine_with_ollama(draft_body: str, diff_areas: list) -> str:
-    """Refine a draft Pascal body using the finetuned Ollama model."""
-    areas_str = ", ".join(diff_areas)
-    prompt = f"""You are an expert Pascal programmer for the DOS game Liero.
-The following Pascal procedure was generated automatically, but the byte‑exact oracle
-reported differences against the original LIERO.EXE data files.
+def refine_with_ollama(draft_body: str, diff_areas: list, language: str = "pascal",
+                       model: str = "losore-llm4decompile-22b-v2:Q4_K_M") -> str:
+    """Refine a draft body using an explicitly named local model."""
+    areas_str = ", ".join(str(area) for area in diff_areas)
+    prompt = f"""You are recovering {language} source from binary-derived evidence.
+The following candidate was generated automatically and did not match the oracle.
 
---- Generated procedure ---------------------------------
+--- Generated candidate ---------------------------------
 {draft_body}
 
---- Oracle‑flagged problem areas (fixture names) -----------------
+--- Oracle-flagged problem areas -----------------
 {areas_str}
 
 --- Task ---------------------------------
-Rewrite the procedure so that its generated body matches the expected format
-when compared with the original LIERO.EXE data files. Keep the same function
-signature and do not add any new external dependencies. Return **only** the
-corrected Pascal source (no explanations)."""
+Return one corrected {language} candidate with the same signature and no new
+external dependencies. Do not include explanations."""
     import subprocess
     result = subprocess.run(
-        ["ollama", "run", "losore-llm4decompile-22b-v2:Q4_K_M"],
+        ["ollama", "run", model],
         input=prompt,
         capture_output=True,
         text=True,
