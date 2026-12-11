@@ -8,7 +8,7 @@
         "control:call"
       ],
       "outcomes": {
-        "failed": 43,
+        "failed": 44,
         "skipped": 5,
         "verified": 9
       },
@@ -296,6 +296,11 @@
         {
           "outcome": "failed",
           "routine": "FUN_24dd_3f86",
+          "target": "liero"
+        },
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
           "target": "liero"
         }
       ],
@@ -1449,9 +1454,14 @@
       "features_any": [],
       "features_none": [],
       "outcomes": {
-        "failed": 3
+        "failed": 4
       },
       "provenance": [
+        {
+          "outcome": "failed",
+          "routine": "FUN_24dd_04f4",
+          "target": "liero"
+        },
         {
           "outcome": "failed",
           "routine": "FUN_24dd_04f4",

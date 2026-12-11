@@ -262,7 +262,7 @@
         "successes": 2
       },
       "qwen2.5-coder:14b-instruct-q4_K_M|0.2|3": {
-        "attempts": 14,
+        "attempts": 15,
         "successes": 3
       },
       "qwen2.5-coder:14b-instruct-q4_K_M|0.4|0": {
@@ -291,8 +291,8 @@
       ]
     }
   },
-  "cumulative_reward": 1.5,
-  "current_function": "FUN_24dd_3f86",
+  "cumulative_reward": 1.0,
+  "current_function": "FUN_24dd_04f4",
   "current_target": "liero",
   "epsilon": 0.05,
   "example_quality": {},
@@ -18095,6 +18095,444 @@
         "next_state": "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=0",
         "reward": 1.0,
         "state": "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=0"
+      },
+      {
+        "action": "qwen2.5-coder:14b-instruct-q4_K_M|0.2|3",
+        "done": false,
+        "gate_outcome": {
+          "decision": {
+            "oracle": "routine-trace-parity",
+            "promotion_eligible": false,
+            "reason": "training parity did not pass",
+            "status": "failed",
+            "terminal": {},
+            "training": {
+              "compile": {
+                "returncode": 0,
+                "status": "passed"
+              },
+              "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_04f4/4e5f716866ec4a6ca3b8ffd9105c10a1/candidate.inc",
+              "source_sha256": "f76777e7c4f10a709baa0ec8e381788ca9b30703c495f2b434716b6ed139430d",
+              "suites": {
+                "training": {
+                  "candidate": {
+                    "cases": 56,
+                    "failures": [
+                      {
+                        "case": 0,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 1,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 2,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 3,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 4,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 5,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 6,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 7,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 8,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 9,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 10,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 11,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 12,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 13,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 14,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 15,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 16,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 17,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 18,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 19,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 20,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 21,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 22,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 23,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 24,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 25,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 26,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 27,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 28,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 29,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 30,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 31,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 32,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 33,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 34,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 35,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 36,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 37,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 38,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 39,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 40,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 41,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 42,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 43,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 44,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 45,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 46,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 47,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 48,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 49,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 50,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 51,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 52,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 53,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 54,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      },
+                      {
+                        "case": 55,
+                        "first_different_bytes": [
+                          0,
+                          24
+                        ]
+                      }
+                    ],
+                    "matches": 0,
+                    "status": "failed"
+                  },
+                  "original": {
+                    "cases": 56,
+                    "status": "passed"
+                  }
+                }
+              }
+            }
+          },
+          "gate_status": "failed",
+          "method": "generic-ir-v1",
+          "oracle": "routine-trace-parity",
+          "outcome": "failed",
+          "promotion_eligible": false,
+          "reward": -0.5,
+          "verified": false
+        },
+        "next_state": "lang=pascal|turbo-pascal-7|coverage=0.14|recent_sr=0.24|inst=5|callee=True|blocker=None|ver=49",
+        "reward": -0.5,
+        "state": "lang=pascal|turbo-pascal-7|coverage=0.14|recent_sr=0.24|inst=5|callee=True|blocker=None|ver=49|exq={'targets': ['FUN_24dd_48e1', 'FUN_24dd_4141']}"
       }
     ]
   },
@@ -18321,7 +18759,7 @@
         "verified": 3
       },
       "FUN_24dd_04f4": {
-        "attempts": 0,
+        "attempts": 1,
         "last_result": "failed",
         "verified": 0
       },
@@ -18584,7 +19022,7 @@
       }
     }
   },
-  "last_coverage": 0.13220338983050847,
+  "last_coverage": 0.13559322033898305,
   "last_epsilon": 0.05,
   "last_type": "gen",
   "q_table": {
@@ -19169,6 +19607,9 @@
       },
       "lang=pascal|turbo-pascal-7|coverage=0.13|recent_sr=0.47|inst=8|callee=True|blocker=None|ver=46|exq={'targets': ['FUN_24dd_48e1', 'FUN_24dd_4141']}": {
         "losore-llm4decompile-22b-v2:Q4_K_M|0.2|1": -0.1
+      },
+      "lang=pascal|turbo-pascal-7|coverage=0.14|recent_sr=0.24|inst=5|callee=True|blocker=None|ver=49|exq={'targets': ['FUN_24dd_48e1', 'FUN_24dd_4141']}": {
+        "qwen2.5-coder:14b-instruct-q4_K_M|0.2|3": -0.1
       },
       "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=0": {
         "direct-synthesis": 0.58808
@@ -25193,8 +25634,8 @@
           "status": "skipped"
         },
         "FUN_24dd_04f4": {
-          "action": "losore-llm4decompile-22b-v2:Q4_K_M|0.4|3",
-          "attempts": 0,
+          "action": "qwen2.5-coder:14b-instruct-q4_K_M|0.2|3",
+          "attempts": 1,
           "detail": {
             "capabilities": [
               "arena-mapped-memory",
@@ -25242,7 +25683,7 @@
                     "returncode": 0,
                     "status": "passed"
                   },
-                  "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_04f4/4f32ad8d27374412a43c945f9981264b/candidate.inc",
+                  "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_04f4/4e5f716866ec4a6ca3b8ffd9105c10a1/candidate.inc",
                   "source_sha256": "f76777e7c4f10a709baa0ec8e381788ca9b30703c495f2b434716b6ed139430d",
                   "suites": {
                     "training": {
@@ -25707,7 +26148,7 @@
                     "returncode": 0,
                     "status": "passed"
                   },
-                  "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_04f4/4f32ad8d27374412a43c945f9981264b/candidate.inc",
+                  "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/autonomous/liero/FUN_24dd_04f4/4e5f716866ec4a6ca3b8ffd9105c10a1/candidate.inc",
                   "source_sha256": "f76777e7c4f10a709baa0ec8e381788ca9b30703c495f2b434716b6ed139430d",
                   "suites": {
                     "training": {
@@ -26124,7 +26565,7 @@
               "status": "failed"
             }
           },
-          "status": "unreviewed"
+          "status": "failed"
         },
         "FUN_24dd_0530": {
           "action": "qwen2.5-coder:14b-instruct-q4_K_M|0.2|3",
@@ -35449,8 +35890,8 @@
       "verified": {}
     }
   },
-  "total_attempts": 236,
-  "total_failed": 113,
+  "total_attempts": 237,
+  "total_failed": 114,
   "total_verified": 57,
   "updated": "2026-12-11",
   "verified_pascal_examples": {
