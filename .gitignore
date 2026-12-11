@@ -6,7 +6,7 @@ vendor/
 *.exe
 *.dll
 __pycache__/
-.venv/
+.venv
 build/
 .lsr/
 models/
@@ -17,7 +17,6 @@ reports/
 model_weights/
 corpus/
 trials/
-graphify/
 PAGE/
 kraft/
 rnl/
