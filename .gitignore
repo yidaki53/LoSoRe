@@ -36,6 +36,12 @@ targets/liero/core.*
 targets/liero/runs/
 targets/liero/ingest-runs/
 targets/liero/pipeline_report.json
+# content-addressed bundle build artifacts (regenerable; fixture system is
+# bundle-optional and falls back to derived_declaration)
+targets/liero/bundles/
+targets/liero/bundle.json
+# stray generated duplicate of the target tree (nested targets/liero/targets/)
+targets/liero/targets/
 targets/liero/tests/*.o
 targets/liero/tests/*.ppu
 targets/liero/tests/test_temp
