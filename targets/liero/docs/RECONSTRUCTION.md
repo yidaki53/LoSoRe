@@ -5201,8 +5201,19 @@ Original-executable parity remains unverified.
 
 `FUN_24dd_3f14` appends a length-prefixed source string to a length-prefixed
 destination, saturating the destination length at 255 and copying only the
-remaining capacity when the sum overflows. Host tests cover ordinary append and
-the saturation boundary; far-pointer and register/ABI effects remain unverified.
+remaining capacity when the sum overflows. It is oracle-verified under
+`routine-trace-parity` (56/56 training and 56/56 terminal; compile passed;
+original and candidate matched both frozen suites), promoted through
+`engine/oracle_gate.py`. ABI note from the raw bytes (`RETF 0x4`, two cleaned-up
+argument words): the two declared `Word` parameters form the **source** far
+pointer loaded by `LDS SI,[BX+4]` (offset in `param_1`, segment in `param_2`),
+while the **destination** far pointer is loaded by `LES DI,[BX+8]` from the stack
+words *above* the cleaned-up arguments. The frozen fixture does not model those
+destination words, so both the original and candidate traces observe the same
+values there and the append is exercised against a zero destination base. This
+is scoped routine-level evidence: it does not establish behaviour for arbitrary
+non-zero destination pointers, the full general TP7 ABI, or normal-program
+execution.
 
 `FUN_24dd_40ac` formats a 32-byte field as leading zero bytes, a source byte
 sequence, and trailing zero bytes based on the high and low bytes of its count
