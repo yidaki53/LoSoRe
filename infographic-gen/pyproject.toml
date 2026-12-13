@@ -1,0 +1,62 @@
+[project]
+name = "infographic-gen"
+version = "0.1.0"
+description = "Professional infographic generation from structured facts"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    {name = "Robin", email = "robin@example.com"}
+]
+dependencies = [
+    "pydantic>=2.8",
+    "pydantic-settings>=2.3",
+    "typer>=0.12",
+    "rich>=13.7",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+    "plotly>=5.22",
+    "kaleido>=0.2",
+    "manim>=0.18",
+    "pillow>=10.0",
+    "palette>=0.3",
+    "numpy>=1.26",
+    "svgwrite>=1.4",
+    "cairo-svg>=2.5",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "pytest-cov>=4",
+    "ruff>=0.9",
+    "mypy>=1.10",
+    "black>=24",
+    "isort>=5",
+    "pre-commit>=3",
+]
+docs = [
+    "mkdocs>=1.5",
+    "mkdocs-material>=9.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+select = ["E", "F", "W", "C90", "I"]
+ignore = ["E501", "E203", "W503"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+strict_optional = true
