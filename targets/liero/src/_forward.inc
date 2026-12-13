@@ -245,7 +245,7 @@ function FUN_24dd_3d80: Integer; forward;
 function FUN_24dd_3dbd: Integer; forward;
 function FUN_24dd_3e63: Word; forward;
 function FUN_24dd_3e7c: Integer; forward;
-procedure FUN_24dd_3eaf(param_1: Byte; param_2, param_3: Pointer); forward;
+procedure FUN_24dd_3eaf(param_1: Word; param_2: Word; param_3: Word; param_4: Word; param_5: Word); forward;
 procedure FUN_24dd_3ed3(param_1, param_2: Word; param_3, param_4: Pointer); forward;
 procedure FUN_24dd_3f14(param_1, param_2: Pointer); forward;
 function FUN_24dd_3f40(param_1, param_2: Longint): Word; forward;
