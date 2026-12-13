@@ -28,7 +28,7 @@ PALETTE = [
 def setup_render():
     """Configure Blender render settings for pixel art."""
     scene = bpy.context.scene
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.render.engine = 'BLENDER_EEVEE'
     scene.render.resolution_x = RESOLUTION
     scene.render.resolution_y = RESOLUTION
     scene.render.resolution_percentage = 100
@@ -145,6 +145,21 @@ def pixelate_image(img_path, size=32):
 
 def render_tiles():
     """Render all tile types."""
+    # Load the tiles.blend file
+    tiles_blend = PROJECT_ROOT / "blender" / "models" / "tiles.blend"
+    if not tiles_blend.exists():
+        print(f"❌ Tiles blend file not found: {tiles_blend}")
+        return False
+    
+    # Append objects from the blend file
+    with bpy.data.libraries.load(str(tiles_blend)) as (data_from, data_to):
+        data_to.objects = data_from.objects
+    
+    # Link objects to scene
+    for obj in data_to.objects:
+        if obj is not None:
+            bpy.context.collection.objects.link(obj)
+    
     setup_render()
     
     # Get all tile objects

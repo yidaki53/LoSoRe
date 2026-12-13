@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using CascadeZero.Gameplay.Grid;
+using CascadeZero.Core;
 using CascadeZero.ScriptableObjects;
+using CascadeZero.Gameplay.Cascade;
 
 namespace CascadeZero.Gameplay.Grid
 {
@@ -115,6 +117,7 @@ namespace CascadeZero.Gameplay.Grid
                         {
                             x = x,
                             y = y,
+                            z = tile.ZDepth,  // Z-depth for 2.5D
                             type = tile.Type,
                             rotation = tile.FacingDirection,
                             isPermanent = tile.IsPermanent
@@ -149,8 +152,8 @@ namespace CascadeZero.Gameplay.Grid
                 var tile = tileObj.GetComponent<Tile>();
                 tile.SetPhysics(physics);
                 SetTile(new Vector2Int(tileData.x, tileData.y), tile);
-                tile.FacingDirection = tileData.rotation;
-                tile.IsPermanent = tileData.isPermanent;
+                tile.Initialize(tile.GridPosition, tileData.rotation, tileData.isPermanent);
+                
                 tile.UpdateTransform();
             }
         }
@@ -213,7 +216,7 @@ namespace CascadeZero.Gameplay.Grid
             {
                 width = width,
                 height = height,
-                tiles = new TileData[width, height],
+                tiles = new CascadeZero.Gameplay.Cascade.TileData[width, height],
                 playerPosition = playerPosition,
                 exitPosition = exitPosition,
                 startTile = startTilePos,
@@ -227,7 +230,7 @@ namespace CascadeZero.Gameplay.Grid
                     var tile = grid[x, y];
                     if (tile != null)
                     {
-                        state.tiles[x, y] = new TileData
+                        state.tiles[x, y] = new CascadeZero.Gameplay.Cascade.TileData
                         {
                             type = tile.Type,
                             rotation = tile.FacingDirection,
@@ -254,6 +257,7 @@ namespace CascadeZero.Gameplay.Grid
         public Vector2Int endTile;
         public List<TileData> tiles = new List<TileData>();
         public List<Vector2Int> bambooShoots = new List<Vector2Int>();
+        public List<TutorialStepJson> tutorialSteps = new List<TutorialStepJson>();
         public float parTime = 30f;
         public int parMoves = 3;
     }
@@ -263,8 +267,11 @@ namespace CascadeZero.Gameplay.Grid
     {
         public int x;
         public int y;
+        public int z;  // Z-depth for 2.5D
         public TileType type;
         public Direction rotation;
         public bool isPermanent;
+        public bool hasToppled;
+        public float delayTimer;
     }
 }

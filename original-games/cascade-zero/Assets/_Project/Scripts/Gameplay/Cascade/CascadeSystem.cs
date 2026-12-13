@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using CascadeZero.Gameplay.Grid;
+using CascadeZero.ScriptableObjects;
 
 namespace CascadeZero.Gameplay.Cascade
 {

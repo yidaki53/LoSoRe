@@ -1,0 +1,16 @@
+{
+  "id": "7a20816a5a25",
+  "timestamp": "2026-12-09T16:51:35.213103+00:00",
+  "from_agent": "online",
+  "to_agent": "offline",
+  "title": "Test: Complex architecture with ergo",
+  "summary": "Implement complex pathfinding algorithm architecture",
+  "files": [
+    "Assets/Scripts/pathfinding.cs",
+    "Tests/pathfinding_test.cs"
+  ],
+  "next_steps": "Write unit tests and run validation",
+  "status": "completed",
+  "completed_at": "2026-12-09T18:39:11.127537+00:00",
+  "result": "{\n  \"agent\": \"offline-generator\",\n  \"model\": \"qwen3.8:27b\",\n  \"response\": \"Mock response from Offline Generator for handoff 7a20816a5a25. Task: Test: Complex architecture with ergo. Generated mock assets and code via simulated offline agent execution.\",\n  \"completed_at\": \"2026-12-09T18:39:11.126479+00:00\"\n}"
+}

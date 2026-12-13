@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using CascadeZero.Gameplay.Grid;
 using CascadeZero.Gameplay.Cascade;
+using CascadeZero.Gameplay.Player;
 
 namespace CascadeZero.Gameplay.Cascade
 {
@@ -23,8 +24,11 @@ namespace CascadeZero.Gameplay.Cascade
 
         [Header("Camera")]
         [SerializeField] private Camera mainCamera;
+        public Camera MainCamera { get => mainCamera; set => mainCamera = value; }
         [SerializeField] private float cameraFollowSpeed = 5f;
         [SerializeField] private Vector2 cameraBounds = new Vector2(10f, 7.5f);
+        [SerializeField] private float cameraTiltAngle = 45f;
+        [SerializeField] private Vector3 isometricOffset = new Vector3(-2f, 2f, -10f);
 
         private List<CascadeEvent> currentEvents;
         private int currentEventIndex;
@@ -40,7 +44,7 @@ namespace CascadeZero.Gameplay.Cascade
             currentEventIndex = 0;
             eventTimer = 0f;
             isPlaying = true;
-            cameraTarget = mainCamera.transform.position.xy;
+            cameraTarget = new Vector2(mainCamera.transform.position.x, mainCamera.transform.position.y);
 
             if (events.Count > 0)
             {
@@ -106,15 +110,26 @@ namespace CascadeZero.Gameplay.Cascade
         {
             if (mainCamera == null) return;
 
+            // 2.5D isometric follow with Z-depth
+            Vector3 currentPos = mainCamera.transform.position;
+            Vector3 targetPos = new Vector3(
+                cameraTarget.x,
+                cameraTarget.y,
+                isometricOffset.z
+            );
+
+            // Apply tilt for 2.5D effect (X offset based on tilt angle)
+            float tiltX = isometricOffset.x * Mathf.Sin(cameraTiltAngle * Mathf.Deg2Rad);
+            targetPos.x += tiltX;
+
             // Smooth follow
-            Vector2 currentPos = mainCamera.transform.position.xy;
-            Vector2 newPos = Vector2.Lerp(currentPos, cameraTarget, cameraFollowSpeed * Time.deltaTime);
+            Vector3 newPos = Vector3.Lerp(currentPos, targetPos, cameraFollowSpeed * Time.deltaTime);
 
             // Clamp to bounds
             newPos.x = Mathf.Clamp(newPos.x, -cameraBounds.x, cameraBounds.x);
             newPos.y = Mathf.Clamp(newPos.y, -cameraBounds.y, cameraBounds.y);
 
-            mainCamera.transform.position = new Vector3(newPos.x, newPos.y, mainCamera.transform.position.z);
+            mainCamera.transform.position = newPos;
         }
 
         private void OnCascadeComplete()

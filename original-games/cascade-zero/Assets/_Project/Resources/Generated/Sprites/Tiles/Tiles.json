@@ -1,0 +1,26 @@
+{
+  "resolution": 512,
+  "pixels_per_unit": 32,
+  "tiles": [
+    "anchor",
+    "bridge",
+    "echo",
+    "fork",
+    "gate",
+    "ghost",
+    "nova",
+    "polar",
+    "prime",
+    "seed",
+    "spring",
+    "vector",
+    "zero"
+  ],
+  "view_angles": [
+    "top",
+    "north",
+    "east",
+    "south",
+    "west"
+  ]
+}

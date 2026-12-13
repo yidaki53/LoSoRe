@@ -58,7 +58,7 @@ namespace CascadeZero.Core
             {
                 var emission = nullParticles.emission;
                 emission.rateOverTime = nullLevel * 50f;
-                nullParticles.emission = emission;
+                // nullParticles.emission is read-only, apply via module directly
             }
 
             // Update audio pitch and volume

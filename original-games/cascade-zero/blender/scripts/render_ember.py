@@ -35,7 +35,7 @@ PALETTE = [
 def setup_render():
     """Configure Blender render settings for pixel art."""
     scene = bpy.context.scene
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.render.engine = 'BLENDER_EEVEE'
     scene.render.resolution_x = RESOLUTION
     scene.render.resolution_y = RESOLUTION
     scene.render.resolution_percentage = 100
@@ -101,39 +101,87 @@ def setup_render():
     world_links.new(bg.outputs[0], world_nodes["World Output"].inputs[0])
 
 def pixelate_image(img_path, size=32):
-    """Convert high-res render to pixel art with palette quantization."""
-    from PIL import Image
-    img = Image.open(img_path)
+    """Convert high-res render to pixel art with palette quantization using Blender."""
+    # Load the rendered image
+    img = bpy.data.images.load(str(img_path))
     
-    # Resize with nearest neighbor (sharp)
-    img = img.resize((size, size), Image.NEAREST)
+    # Create a new image for the pixelated version
+    pixel_img = bpy.data.images.new(name=f"{img.name}_pixel", width=size, height=size, alpha=True)
     
-    # Quantize to APOC palette
-    palette_img = Image.new('P', (1, 1))
-    flat_palette = []
-    for rgb in PALETTE:
-        flat_palette.extend(rgb)
-    while len(flat_palette) < 768:
-        flat_palette.extend(flat_palette)
-    palette_img.putpalette(flat_palette)
-    img = img.convert('RGB').quantize(palette=palette_img, dither=Image.NONE)
-    img = img.convert('RGBA')
+    # Copy pixels with nearest neighbor scaling
+    for y in range(size):
+        for x in range(size):
+            # Calculate source coordinates (nearest neighbor)
+            src_x = int(x * img.size[0] / size)
+            src_y = int(y * img.size[1] / size)
+            
+            # Get source pixel
+            src_idx = (src_y * img.size[0] + src_x) * 4
+            if src_idx < len(img.pixels):
+                r, g, b, a = img.pixels[src_idx:src_idx+4]
+            else:
+                r, g, b, a = 0, 0, 0, 1
+            
+            # Quantize to palette (find closest color)
+            min_dist = float('inf')
+            closest_color = (0, 0, 0)
+            for pr, pg, pb in PALETTE:
+                dist = (r - pr/255)**2 + (g - pg/255)**2 + (b - pb/255)**2
+                if dist < min_dist:
+                    min_dist = dist
+                    closest_color = (pr, pg, pb)
+            
+            # Set destination pixel
+            dst_idx = (y * size + x) * 4
+            pixel_img.pixels[dst_idx] = closest_color[0]/255
+            pixel_img.pixels[dst_idx+1] = closest_color[1]/255
+            pixel_img.pixels[dst_idx+2] = closest_color[2]/255
+            pixel_img.pixels[dst_idx+3] = a
     
-    # Ensure clean outlines - add 1px black border
-    outlined = Image.new('RGBA', (size + 2, size + 2), (0, 0, 0, 255))
-    outlined.paste(img, (1, 1))
-    img = outlined.crop((0, 0, size, size))
+    # Save the pixelated image
+    pixel_img.save_render(str(img_path))
     
-    img.save(img_path)
+    # Clean up
+    bpy.data.images.remove(img)
+    bpy.data.images.remove(pixel_img)
     
-    return img
+    return True
 
 def render_ember_animation():
     """Render all Ember animations."""
+    # Load the ember.blend file
+    ember_blend = PROJECT_ROOT / "blender" / "models" / "ember.blend"
+    if not ember_blend.exists():
+        print(f"❌ Ember blend file not found: {ember_blend}")
+        return False
+    
+    # Append objects from the blend file
+    with bpy.data.libraries.load(str(ember_blend)) as (data_from, data_to):
+        data_to.objects = data_from.objects
+    
+    # Link objects to scene
+    for obj in data_to.objects:
+        if obj is not None:
+            bpy.context.collection.objects.link(obj)
+    
     setup_render()
     
-    ember = bpy.data.objects.get("Ember")
+    # Find the main body object or use armature as root
+    ember = bpy.data.objects.get("Ember") or bpy.data.objects.get("Ember_Body")
     armature = bpy.data.objects.get("Ember_Armature")
+    
+    if not ember:
+        # Try to find the main body from parts
+        body_parts = [obj for obj in bpy.data.objects if obj.name.startswith("Ember_") and obj.type == 'MESH']
+        if body_parts:
+            # Use the first body part as reference, or create an empty
+            ember = body_parts[0]
+            # Create an empty to serve as the root object for rotation
+            empty = bpy.data.objects.new("Ember_Root", None)
+            bpy.context.collection.objects.link(empty)
+            for obj in body_parts:
+                obj.parent = empty
+            ember = empty
     
     if not ember or not armature:
         print("❌ Ember or Armature not found in scene")

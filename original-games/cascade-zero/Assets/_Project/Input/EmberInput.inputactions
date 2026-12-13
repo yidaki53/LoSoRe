@@ -1,0 +1,210 @@
+{
+  "name": "EmberInput",
+  "maps": [
+    {
+      "name": "Player",
+      "actions": [
+        {
+          "name": "Move",
+          "type": "Value",
+          "expectedControlType": "Vector2",
+          "processors": "",
+          "interactions": "",
+          "composites": "Vector2(Up=w/Down=s/Left=a/Right=d, WASD)",
+          "bindings": [
+            {
+              "name": "WASD",
+              "id": "move",
+              "path": "<Gamepad>/leftStick",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "Move"
+            },
+            {
+              "name": "ArrowKeys",
+              "id": "move",
+              "path": "<Keyboard>/arrowKeys",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "Move"
+            }
+          ]
+        },
+        {
+          "name": "Jump",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "composites": "",
+          "bindings": [
+            {
+              "name": "Space",
+              "id": "jump",
+              "path": "<Keyboard>/space",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "Jump"
+            },
+            {
+              "name": "AButton",
+              "id": "jump",
+              "path": "<Gamepad>/buttonSouth",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "Jump"
+            }
+          ]
+        },
+        {
+          "name": "Sense",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "composites": "",
+          "bindings": [
+            {
+              "name": "Y",
+              "id": "sense",
+              "path": "<Keyboard>/y",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "Sense"
+            },
+            {
+              "name": "Triangle",
+              "id": "sense",
+              "path": "<Gamepad>/buttonWest",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "Sense"
+            }
+          ]
+        },
+        {
+          "name": "PhaseShift",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "composites": "",
+          "bindings": [
+            {
+              "name": "B",
+              "id": "phaseShift",
+              "path": "<Keyboard>/b",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "PhaseShift"
+            },
+            {
+              "name": "Circle",
+              "id": "phaseShift",
+              "path": "<Gamepad>/buttonEast",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "PhaseShift"
+            }
+          ]
+        },
+        {
+          "name": "BurstDash",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "composites": "",
+          "bindings": [
+            {
+              "name": "L2",
+              "id": "burstDash",
+              "path": "<Gamepad>/leftTrigger",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "BurstDash"
+            },
+            {
+              "name": "R2",
+              "id": "burstDash",
+              "path": "<Gamepad>/rightTrigger",
+              "isComposite": false,
+              "isPartOfComposite": false,
+              "processors": "",
+              "interactions": "",
+              "isOverride": false,
+              "isErasing": false,
+              "action": "BurstDash"
+            }
+          ]
+        }
+      ],
+      "bindings": []
+    }
+  ],
+  "controlSchemes": [
+    {
+      "name": "KeyboardMouse",
+      "bindingGroup": "KeyboardMouse",
+      "devices": [
+        {
+          "devicePath": "<Keyboard>",
+          "isOptional": false,
+          "isRequired": true
+        },
+        {
+          "devicePath": "<Mouse>",
+          "isOptional": false,
+          "isRequired": true
+        }
+      ]
+    },
+    {
+      "name": "Gamepad",
+      "bindingGroup": "Gamepad",
+      "devices": [
+        {
+          "devicePath": "<Gamepad>",
+          "isOptional": false,
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

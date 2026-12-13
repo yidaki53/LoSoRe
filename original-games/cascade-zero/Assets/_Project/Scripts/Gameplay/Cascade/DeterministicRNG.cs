@@ -80,25 +80,28 @@ namespace CascadeZero.Gameplay.Cascade
 
         public DeterministicRNG(uint seed)
         {
-            ulong z = seed + 0x9E3779B97F4A7C15;
-            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
-            z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
-            s0 = z ^ (z >> 31);
+            unchecked
+            {
+                ulong z = (ulong)seed + 0x9E3779B97F4A7C15;
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
+                s0 = z ^ (z >> 31);
 
-            z = seed + 0x9E3779B97F4A7C15 * 2;
-            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
-            z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
-            s1 = z ^ (z >> 31);
+                z = (ulong)seed + 0x9E3779B97F4A7C15 * 2;
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
+                s1 = z ^ (z >> 31);
 
-            z = seed + 0x9E3779B97F4A7C15 * 3;
-            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
-            z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
-            s2 = z ^ (z >> 31);
+                z = (ulong)seed + 0x9E3779B97F4A7C15 * 3;
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
+                s2 = z ^ (z >> 31);
 
-            z = seed + 0x9E3779B97F4A7C15 * 4;
-            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
-            z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
-            s3 = z ^ (z >> 31);
+                z = (ulong)seed + 0x9E3779B97F4A7C15 * 4;
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
+                s3 = z ^ (z >> 31);
+            }
         }
 
         public uint NextUInt()
@@ -130,4 +133,4 @@ namespace CascadeZero.Gameplay.Cascade
         {
             return (x << k) | (x >> (64 - k));
         }
-    }
+    }}

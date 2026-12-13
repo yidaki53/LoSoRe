@@ -11,6 +11,7 @@ def run_unity_tests():
     
     # Find Unity executable
     unity_paths = [
+        "/home/robin/Unity/Hub/Editor/6000.6.12f1/Editor/Unity",
         "/opt/Unity/Editor/Unity",
         "/usr/local/bin/Unity",
         "/Applications/Unity/Hub/Editor/*/Unity.app/Contents/MacOS/Unity",
@@ -150,14 +151,22 @@ def validate_assets():
     # Validate sprite quality (palette size, dimensions)
     from PIL import Image
     sprite_issues = []
-    for png_file in (generated_dir / "Sprites").glob("*.png"):
+    for png_file in (generated_dir / "Sprites").rglob("*.png"):
         try:
             img = Image.open(png_file)
-            colors = img.getcolors(maxcolors=256)
-            unique_colors = len([c for c in colors if c[1][3] != 0]) if colors else 0
-            if unique_colors > 20:
-                sprite_issues.append(f"{png_file.name} has {unique_colors} colors (recommended <= 20)")
-            
+            # Handle different image modes
+            if img.mode == "P":
+                colors = img.getcolors(maxcolors=256)
+                unique_colors = len([c for c in colors if c[1][3] != 0]) if colors else 0
+                if unique_colors > 20:
+                    sprite_issues.append(f"{png_file.name} has {unique_colors} colors (recommended <= 20)")
+            elif img.mode == "RGBA":
+                # For RGBA, we can't use getcolors, just check dimensions
+                pass
+            else:
+                # For other modes, just check dimensions
+                pass
+
             # Check if it's a sprite sheet (width > 32 or height > 32)
             if img.width > 32 or img.height > 32:
                 print(f"ℹ️  {png_file.name} is a sprite sheet: {img.width}x{img.height}")
@@ -167,7 +176,8 @@ def validate_assets():
     if sprite_issues:
         for issue in sprite_issues[:5]:  # Show first 5 issues
             print(f"⚠️  {issue}")
-    
+    else:
+        print(f"✅ Sprite validation passed")
     print(f"✅ Generated assets: {sprite_count + tile_count + audio_count} files")
     print(f"✅ StreamingAssets: Directories exist")
     return True

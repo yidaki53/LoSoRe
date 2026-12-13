@@ -48,6 +48,10 @@ namespace CascadeZero.Gameplay.Player
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            if (rb == null)
+            {
+                rb = gameObject.AddComponent<Rigidbody2D>();
+            }
             rb.bodyType = RigidbodyType2D.Kinematic;
             remainingPhaseShifts = phaseShiftUses;
             dashCooldown = 0f;
@@ -71,7 +75,7 @@ namespace CascadeZero.Gameplay.Player
             float moveX = Input.GetAxisRaw("Horizontal");
             float moveY = Input.GetAxisRaw("Vertical");
 
-            Vector2 velocity = new Vector2(moveX * moveSpeed, rb.velocity.y);
+            Vector2 velocity = new Vector2(moveX * moveSpeed, rb.linearVelocity.y);
 
             // Jump
             if (Input.GetButtonDown("Jump") && isGrounded)
@@ -82,12 +86,12 @@ namespace CascadeZero.Gameplay.Player
             // Apply gravity
             velocity.y -= gravity * Time.deltaTime;
 
-            rb.velocity = velocity;
+            rb.linearVelocity = velocity;
 
-            // Update grid position
+            // Update grid position (world coordinates: 1 unit = 1 tile)
             currentGridPos = new Vector2Int(
-                Mathf.RoundToInt(transform.position.x / 32f),
-                Mathf.RoundToInt(transform.position.y / 32f)
+                Mathf.RoundToInt(transform.position.x),
+                Mathf.RoundToInt(transform.position.y)
             );
 
             // Flip sprite based on direction
@@ -207,7 +211,7 @@ namespace CascadeZero.Gameplay.Player
             isDashing = true;
             dashCooldown = 5f;
             if (dashTrail != null) dashTrail.Play();
-            rb.velocity = new Vector2(dirX * moveSpeed * 3f, rb.velocity.y);
+            rb.linearVelocity = new Vector2(dirX * moveSpeed * 3f, rb.linearVelocity.y);
             Invoke(nameof(EndDash), 0.2f);
         }
 

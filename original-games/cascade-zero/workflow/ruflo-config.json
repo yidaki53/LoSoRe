@@ -1,0 +1,171 @@
+{
+  "name": "cascade-zero-workflow",
+  "version": "1.1.0",
+  "description": "Ruflo + MCPFS workflow for Cascade-Zero game development with ergo and qwen4 models",
+  "agents": {
+    "online-researcher": {
+      "name": "Online Researcher",
+      "description": "Cloud-based agent for research, design, and planning",
+      "model": "claude-sonnet-4-20250514",
+      "provider": "anthropic",
+      "tools": ["mcpfs-read", "web-search", "ai-memory"],
+      "capabilities": ["research", "design", "planning", "documentation"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "python3",
+          "args": ["workflow/mcpfs_server.py", "--read-only"],
+          "env": {
+            "PYTHONPATH": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/lib/python3.14/site-packages"
+          }
+        }
+      }
+    },
+    "offline-generator": {
+      "name": "Offline Generator",
+      "description": "Local agent using Ollama + Colibri for asset generation and testing",
+      "model": "qwen2.5-coder:1.5b",
+      "provider": "ollama",
+      "ollama_options": {
+        "host": "http://localhost:11434",
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "tools": ["mcpfs-full", "blender", "colibri", "unity-cli", "python"],
+      "capabilities": ["asset-generation", "sprite-rendering", "audio-gen", "testing", "building"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "python3",
+          "args": ["workflow/mcpfs_server.py"],
+          "env": {
+            "PYTHONPATH": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/lib/python3.14/site-packages"
+          }
+        }
+      },
+      "colibri": {
+        "models_path": "/mnt/ollama/colibri/models",
+        "available_models": {
+          "flux1-dev": "flux1-dev-Q4_0.gguf",
+          "flux1-schnell": "flux1-schnell-Q4_0.gguf",
+          "sdxl-base": "sdxl-base-Q4_K_M.gguf",
+          "controlnet-canny": "controlnet-canny-Q4_K_M.gguf",
+          "qwen36-35b": "qwen36-35b",
+          "qwen-image-2.1": "qwen-image-2.1"
+        }
+      }
+    },
+    "offline-coder": {
+      "name": "Offline Coder",
+      "description": "Local agent using Ollama for code generation and mechanics",
+      "model": "qwen2.5-coder:14b",
+      "provider": "ollama",
+      "ollama_options": {
+        "host": "http://localhost:11434",
+        "num_ctx": 16384,
+        "num_predict": 4096
+      },
+      "tools": ["mcpfs-full", "python", "unity-cli", "git"],
+      "capabilities": ["code-generation", "mechanics", "testing", "debugging"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "python3",
+          "args": ["workflow/mcpfs_server.py"],
+          "env": {
+            "PYTHONPATH": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/lib/python3.14/site-packages"
+          }
+        }
+      }
+    },
+    "offline-coder-ergo": {
+      "name": "Offline Coder (Ergo)",
+      "description": "Local agent using Amazon Ergo for advanced code generation and complex reasoning",
+      "model": "ergo:cloud",
+      "provider": "ollama",
+      "ollama_options": {
+        "host": "http://localhost:11434",
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "tools": ["mcpfs-full", "python", "unity-cli", "git"],
+      "capabilities": ["code-generation", "complex-reasoning", "architecture", "refactoring", "debugging"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "python3",
+          "args": ["workflow/mcpfs_server.py"],
+          "env": {
+            "PYTHONPATH": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/lib/python3.14/site-packages"
+          }
+        }
+      }
+    },
+    "offline-generator-qwen35b": {
+      "name": "Offline Generator (Qwen36-35B)",
+      "description": "Local agent using Qwen 3.0 35B via Colibri for high-quality asset generation and complex reasoning",
+      "model": "qwen36-35b",
+      "provider": "colibri",
+      "colibri_options": {
+        "host": "http://localhost:8000",
+        "model": "qwen36-35b",
+        "num_ctx": 32768,
+        "num_predict": 8192,
+        "temperature": 0.7
+      },
+      "tools": ["mcpfs-full", "blender", "colibri", "unity-cli", "python"],
+      "capabilities": ["asset-generation", "sprite-rendering", "complex-reasoning", "architecture", "audio-gen", "testing", "building"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "python3",
+          "args": ["workflow/mcpfs_server.py"],
+          "env": {
+            "PYTHONPATH": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/lib/python3.14/site-packages"
+          }
+        }
+      }
+    }
+  },
+  "swarm": {
+    "name": "cascade-zero-team",
+    "topology": "hub-spoke",
+    "hub": "online-researcher",
+    "spokes": ["offline-generator", "offline-coder", "offline-coder-ergo", "offline-generator-qwen35b"],
+    "coordination": {
+      "handoff_dir": "workflow/handoffs",
+      "log_file": "workflow/handoff_log.jsonl",
+      "sync_interval": "on-demand"
+    }
+  },
+  "memory": {
+    "provider": "ai-memory",
+    "workspace": "robin",
+    "project": "losore",
+    "config": ".ai-memory.toml"
+  },
+  "workflow": {
+    "online_to_offline": {
+      "trigger": "handoff_created",
+      "steps": [
+        "online-researcher creates handoff with task definition",
+        "offline-generator/offline-coder/offline-coder-ergo/offline-generator-qwen35b picks up handoff via MCPFS",
+        "offline agent executes task using local models",
+        "offline agent writes results via MCPFS",
+        "offline agent marks handoff complete",
+        "online-researcher reviews results"
+      ]
+    },
+    "offline_to_online": {
+      "trigger": "handoff_completed",
+      "steps": [
+        "offline agent completes task and marks handoff",
+        "online-researcher reviews results via MCPFS",
+        "online-researcher updates documentation and memory",
+        "online-researcher creates next handoff if needed"
+      ]
+    }
+  },
+  "project": {
+    "root": "/home/robin/OneDrive/sync/University and such/LoSoRe/original-games/cascade-zero",
+    "milestone": "M0: First Push (complete)",
+    "next_milestone": "M1: Graybox (5 chambers, all 13 tiles)",
+    "allowed_dirs": ["Assets", "blender", "ai-pipeline", "docs", "Tests", "Build", "shared", "workflow"],
+    "read_only_dirs": ["Library", "Packages", "ProjectSettings", "UserSettings", "Logs"]
+  }
+}

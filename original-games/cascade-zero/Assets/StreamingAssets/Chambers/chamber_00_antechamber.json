@@ -25,9 +25,9 @@
   "parMoves": 4,
   "nullLevel": 0.0,
   "tutorialSteps": [
-    {"step": 1, "message": "Welcome to the Verdant Spire, Ember. I'm Orio, your maintenance drone.", "position": {"x": 2, "y": 12}},
-    {"step": 2, "message": "These are Resonance Tiles. Push the first one to start a cascade.", "position": {"x": 5, "y": 10}},
-    {"step": 3, "message": "Watch how the chain reaction powers the Core!", "position": {"x": 17, "y": 10}},
-    {"step": 4, "message": "Beautiful! The Core is activating. Let's restore the Spire's memory.", "position": {"x": 17, "y": 10}}
+    {"step": 1, "message": "Welcome to the Verdant Spire, Ember. I'm Orio, your maintenance drone.", "x": 2, "y": 12},
+    {"step": 2, "message": "These are Resonance Tiles. Push the first one to start a cascade.", "x": 5, "y": 10},
+    {"step": 3, "message": "Watch how the chain reaction powers the Core!", "x": 17, "y": 10},
+    {"step": 4, "message": "Beautiful! The Core is activating. Let's restore the Spire's memory.", "x": 17, "y": 10}
   ]
 }

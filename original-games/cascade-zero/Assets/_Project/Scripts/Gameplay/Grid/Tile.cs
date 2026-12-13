@@ -19,6 +19,7 @@ namespace CascadeZero.Gameplay.Grid
         public bool HasToppled { get; private set; } = false;
         public bool IsPermanent { get; private set; } = false;
         public float DelayTimer { get; private set; } = 0f;
+        public int ZDepth { get; private set; } = 0;  // 0=surface, 1=deeper, 2=core
 
         // For magnetic tiles (Polar)
         public bool IsMetal => Type == TileType.Anchor || Type == TileType.Polar;
@@ -60,7 +61,10 @@ namespace CascadeZero.Gameplay.Grid
 
         public void UpdateTransform()
         {
-            transform.position = new Vector3(GridPosition.x, GridPosition.y, 0) * 32f * transform.lossyScale.x;
+            // 2.5D: use ZDepth for layering
+            int z = ZDepth;
+            // World coordinates: 1 unit = 1 tile (no pixel scaling)
+            transform.position = new Vector3(GridPosition.x, GridPosition.y, z);
             
             // Rotate sprite for directional tiles (Vector)
             if (physics?.directional == true)

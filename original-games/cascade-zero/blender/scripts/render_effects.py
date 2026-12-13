@@ -34,7 +34,7 @@ PALETTE = [
 def setup_render():
     """Configure Blender render settings for pixel art."""
     scene = bpy.context.scene
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.render.engine = 'BLENDER_EEVEE'
     scene.render.resolution_x = RESOLUTION
     scene.render.resolution_y = RESOLUTION
     scene.render.resolution_percentage = 100
@@ -151,6 +151,21 @@ def pixelate_image(img_path, size=32):
 
 def render_effects():
     """Render all effect animations."""
+    # Load the effects.blend file
+    effects_blend = PROJECT_ROOT / "blender" / "models" / "effects.blend"
+    if not effects_blend.exists():
+        print(f"❌ Effects blend file not found: {effects_blend}")
+        return False
+    
+    # Append objects from the blend file
+    with bpy.data.libraries.load(str(effects_blend)) as (data_from, data_to):
+        data_to.objects = data_from.objects
+    
+    # Link objects to scene
+    for obj in data_to.objects:
+        if obj is not None:
+            bpy.context.collection.objects.link(obj)
+    
     setup_render()
     
     # Get effect objects

@@ -1,8 +1,14 @@
+using System;
+using System.Linq;
+using CascadeZero.ScriptableObjects;
+using CascadeZero.Gameplay.Player;
+using CascadeZero.Gameplay.Cascade;
+using TMPro;
+using CascadeZero.Gameplay.Narrative;
 using UnityEngine;
 using System.Collections.Generic;
 using System.IO;
 using CascadeZero.Gameplay.Grid;
-using CascadeZero.Gameplay.Cascade;
 
 namespace CascadeZero.Core
 {
@@ -20,9 +26,11 @@ namespace CascadeZero.Core
         [SerializeField] private CoreActivator coreActivator;
         [SerializeField] private MemoryFragmentPlayer memoryPlayer;
         [SerializeField] private CascadeVisualizer cascadeVisualizer;
+        [SerializeField] private TutorialManager tutorialManager;
+        [SerializeField] private OrioDialogue orioDialogue;
 
         [Header("Current Chamber")]
-        [SerializeField] private string currentChamberId = "sector0_00";
+        [SerializeField] private string currentChamberId = "chamber_00_antechamber";
         [SerializeField] private bool chamberComplete = false;
 
         public static GameManager Instance { get; private set; }
@@ -34,6 +42,7 @@ namespace CascadeZero.Core
             {
                 Instance = this;
                 DontDestroyOnLoad(gameObject);
+                InitializeScene();
             }
             else
             {
@@ -45,6 +54,68 @@ namespace CascadeZero.Core
         private void Start()
         {
             LoadChamber(currentChamberId);
+        }
+
+        private void InitializeScene()
+        {
+            // Create TileGrid if not present
+            if (tileGrid == null)
+            {
+                var gridObj = new GameObject("TileGrid");
+                tileGrid = gridObj.AddComponent<TileGrid>();
+            }
+            
+            // Create CascadeSystem if not present
+            if (cascadeSystem == null)
+            {
+                var cascadeObj = new GameObject("CascadeSystem");
+                cascadeSystem = cascadeObj.AddComponent<CascadeSystem>();
+            }
+            
+            // Create EmberController if not present
+            if (emberController == null)
+            {
+                var emberObj = new GameObject("Ember");
+                emberObj.AddComponent<EmberController>();
+                emberController = emberObj.GetComponent<EmberController>();
+            }
+            
+            // Create CoreActivator if not present
+            if (coreActivator == null)
+            {
+                var coreObj = new GameObject("CoreActivator");
+                coreActivator = coreObj.AddComponent<CoreActivator>();
+            }
+            
+            // Create MemoryFragmentPlayer if not present
+            if (memoryPlayer == null)
+            {
+                var memoryObj = new GameObject("MemoryFragmentPlayer");
+                memoryPlayer = memoryObj.AddComponent<MemoryFragmentPlayer>();
+            }
+            
+            // Create CascadeVisualizer if not present
+            if (cascadeVisualizer == null)
+            {
+                var vizObj = new GameObject("CascadeVisualizer");
+                cascadeVisualizer = vizObj.AddComponent<CascadeVisualizer>();
+            }
+            
+            // Create TutorialManager if not present
+            if (tutorialManager == null)
+            {
+                var tutorialObj = new GameObject("TutorialManager");
+                tutorialManager = tutorialObj.AddComponent<TutorialManager>();
+            }
+            
+            // Create OrioDialogue if not present
+            if (orioDialogue == null)
+            {
+                var orioObj = new GameObject("OrioDialogue");
+                orioDialogue = orioObj.AddComponent<OrioDialogue>();
+            }
+            
+            Debug.Log("Scene initialized with all required components");
         }
 
         public void LoadChamber(string chamberId)
@@ -69,6 +140,12 @@ namespace CascadeZero.Core
                 if (coreActivator != null)
                     coreActivator.SetPosition(chamberData.exitPosition);
 
+                // Initialize tutorial if available
+                if (tutorialManager != null && chamberData.tutorialSteps != null && chamberData.tutorialSteps.Count > 0)
+                {
+                    tutorialManager.Initialize(chamberData.tutorialSteps.Select(ts => new TutorialStep { step = ts.stepId, message = ts.description, position = new Vector2Int(0, 0) }).ToList());
+                }
+
                 Debug.Log($"Loaded chamber: {chamberId}");
             }
             else Debug.LogError($"Failed to load chamber: {chamberId}");
@@ -91,6 +168,12 @@ namespace CascadeZero.Core
             var fragmentPath = Path.Combine(Application.streamingAssetsPath, "MemoryFragments",
                 $"fragment_{currentChamberId}_awakening.json");
             if (memoryPlayer != null) memoryPlayer.PlayFragment(fragmentPath);
+            
+            // Play Orio dialogue for completion
+            if (orioDialogue != null)
+            {
+                orioDialogue.ShowDialogue("Beautiful! The Core is activating. Let's restore the Spire's memory.");
+            }
 
             SaveManager.Instance?.SaveChamberComplete(currentChamberId);
             Debug.Log("Chamber complete! Core activated.");
@@ -103,7 +186,7 @@ namespace CascadeZero.Core
             {
                 var json = File.ReadAllText(path);
                 var chamberJson = JsonUtility.FromJson<ChamberJson>(json);
-                var data = new LevelData
+                var data = new CascadeZero.Gameplay.Grid.LevelData
                 {
                     gridWidth = chamberJson.gridWidth,
                     gridHeight = chamberJson.gridHeight,
@@ -113,12 +196,12 @@ namespace CascadeZero.Core
                     endTile = new Vector2Int(chamberJson.endTile.x, chamberJson.endTile.y),
                     parTime = chamberJson.parTime,
                     parMoves = chamberJson.parMoves,
-                    tiles = new List<TileData>()
+                    tiles = new List<CascadeZero.Gameplay.Grid.TileData>()
                 };
 
                 foreach (var tileJson in chamberJson.tiles)
                 {
-                    data.tiles.Add(new TileData
+                    data.tiles.Add(new CascadeZero.Gameplay.Grid.TileData
                     {
                         x = tileJson.x, y = tileJson.y,
                         type = ParseTileType(tileJson.type),
@@ -148,7 +231,7 @@ namespace CascadeZero.Core
         public float parTime, nullLevel;
         public TileJson[] tiles;
         public Vec2Json emberStart, corePosition, startTile, endTile;
+        public TutorialStepJson[] tutorialSteps;
     }
     [System.Serializable] public class TileJson { public int x, y, rotation; public string type; }
-    [System.Serializable] public class Vec2Json { public int x, y; }
 }
