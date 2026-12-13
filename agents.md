@@ -160,3 +160,16 @@ Unity -batchMode -nographics -projectPath . -runTests -testPlatform PlayMode -te
 - ✅ Build Script (headless, multi-platform)
 - ⏳ Blender rendering (pending Blender installation)
 - ⏳ Unity playtest (pending Unity Editor installation)
+
+### Ruflo + MCPFS Workflow (2026-12-08)
+- **Installed**: Ruflo v3.85.0, MCP Python SDK v2.3.0, MCP filesystem server
+- **MCPFS Bridge**: `original-games/cascade-zero/workflow/mcpfs_server.py` — exposes project filesystem via MCP
+- **Workflow Runner**: `original-games/cascade-zero/workflow/run_workflow.sh` — CLI for managing handoffs
+- **Ruflo Config**: `original-games/cascade-zero/workflow/ruflo-config.json` — 3 agents (online-researcher, offline-generator, offline-coder)
+- **Handoff Dir**: `original-games/cascade-zero/workflow/handoffs/` — structured handoff JSON files
+- **Handoff Log**: `original-games/cascade-zero/workflow/handoff_log.jsonl` — audit trail of all operations
+- **Usage**: `./workflow/run_workflow.sh {start|stop|status|handoff|test}`
+- **Online→Offline**: Create handoff with task definition → offline agent picks up via MCPFS → executes → marks complete
+- **Offline→Online**: Offline agent completes task → online agent reviews → updates memory → creates next handoff
+- **Security**: Read-only dirs (Library, Packages, ProjectSettings, UserSettings, Logs), all ops logged, file hashes tracked
+- **Next**: Start M1 (Graybox) using this workflow — 5 chambers, all 13 tiles, Blender rendering

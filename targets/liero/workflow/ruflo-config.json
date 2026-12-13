@@ -1,0 +1,144 @@
+{
+  "name": "liero-workflow",
+  "version": "1.0.0",
+  "description": "Ruflo + MCPFS workflow for the Liero Turbo Pascal 7 reverse-engineering target (adapts the Cascade-Zero online<->offline handoff pattern)",
+  "agents": {
+    "online-researcher": {
+      "name": "Online Researcher",
+      "description": "Cloud agent for recovery planning, contract analysis, handoff creation and result review",
+      "model": "claude-sonnet-4-20250514",
+      "provider": "anthropic",
+      "tools": ["mcpfs-read", "web-search", "ai-memory"],
+      "capabilities": ["planning", "contract-analysis", "handoff-creation", "review", "documentation"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/bin/python3",
+          "args": ["targets/liero/workflow/mcpfs_server.py", "--read-only"]
+        }
+      }
+    },
+    "offline-decompiler": {
+      "name": "Offline Decompiler",
+      "description": "Local llm4decompile model proposing Pascal candidates from asm/decomp references",
+      "model": "losore-llm4decompile-22b-v2:Q4_K_M",
+      "provider": "ollama",
+      "ollama_options": {
+        "host": "http://localhost:11434",
+        "num_ctx": 8192,
+        "num_predict": 4096
+      },
+      "tools": ["mcpfs-full", "python"],
+      "capabilities": ["decompilation", "candidate-proposal", "instruction-analysis"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/bin/python3",
+          "args": ["targets/liero/workflow/mcpfs_server.py"]
+        }
+      }
+    },
+    "offline-coder": {
+      "name": "Offline Coder",
+      "description": "Local qwen coder for structural Pascal reconstruction, ABI and call-graph resolution",
+      "model": "qwen2.5-coder:14b",
+      "provider": "ollama",
+      "ollama_options": {
+        "host": "http://localhost:11434",
+        "num_ctx": 16384,
+        "num_predict": 4096
+      },
+      "tools": ["mcpfs-full", "python", "git"],
+      "capabilities": ["pascal-reconstruction", "abi-resolution", "call-graph", "contract-writing"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/bin/python3",
+          "args": ["targets/liero/workflow/mcpfs_server.py"]
+        }
+      }
+    },
+    "offline-coder-ergo": {
+      "name": "Offline Coder (Ergo)",
+      "description": "Local ergo:cloud model for complex reasoning, architecture and dependency-group reconstruction",
+      "model": "ergo:cloud",
+      "provider": "ollama",
+      "ollama_options": {
+        "host": "http://localhost:11434",
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "tools": ["mcpfs-full", "python", "git"],
+      "capabilities": ["complex-reasoning", "architecture", "dependency-group-reconstruction", "refactoring"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/bin/python3",
+          "args": ["targets/liero/workflow/mcpfs_server.py"]
+        }
+      }
+    },
+    "offline-verifier": {
+      "name": "Offline Verifier",
+      "description": "Local deterministic checks: FPC -Mtp compile and binary-backed parity probes (no LLM generation)",
+      "model": "qwen2.5-coder:1.5b",
+      "provider": "ollama",
+      "verify_command": ["make", "-C", "targets/liero", "test-runtime"],
+      "tools": ["mcpfs-read", "make", "docker", "python"],
+      "capabilities": ["compile-check", "parity-probe", "oracle-check", "review-state-update"],
+      "mcp_servers": {
+        "mcpfs": {
+          "command": "/home/robin/OneDrive/sync/University and such/LoSoRe/.venv/bin/python3",
+          "args": ["targets/liero/workflow/mcpfs_server.py"]
+        }
+      }
+    }
+  },
+  "swarm": {
+    "name": "liero-recovery-team",
+    "topology": "hub-spoke",
+    "hub": "online-researcher",
+    "spokes": ["offline-decompiler", "offline-coder", "offline-coder-ergo", "offline-verifier"],
+    "coordination": {
+      "handoff_dir": "targets/liero/workflow/handoffs",
+      "log_file": "targets/liero/workflow/handoff_log.jsonl",
+      "sync_interval": "on-demand"
+    }
+  },
+  "memory": {
+    "provider": "ai-memory",
+    "workspace": "robin",
+    "project": "losore",
+    "config": ".ai-memory.toml"
+  },
+  "workflow": {
+    "online_to_offline": {
+      "trigger": "handoff_created",
+      "steps": [
+        "online-researcher selects the next routine batch from docs/RECOVERY_TODO.md and targets/liero/recovery.json",
+        "online-researcher creates a handoff naming the routine, its asm/decomp references, and the acceptance check",
+        "offline-decompiler/offline-coder/offline-coder-ergo proposes a Pascal candidate via MCPFS",
+        "candidate is written to workflow/proposals/ (NOT promoted into src/)",
+        "offline-verifier compiles and runs binary-backed parity checks",
+        "offline agent marks the handoff complete with measured results"
+      ]
+    },
+    "offline_to_online": {
+      "trigger": "handoff_completed",
+      "steps": [
+        "online-researcher reviews the proposal and measured parity results via MCPFS",
+        "online-researcher promotes only oracle-backed routines into src/ and updates recovery.json/knowledge.json",
+        "online-researcher persists decisions to ai-memory and docs/RECONSTRUCTION.md",
+        "online-researcher creates the next handoff if the batch is not done"
+      ]
+    }
+  },
+  "project": {
+    "root": "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero",
+    "repo_root": "/home/robin/OneDrive/sync/University and such/LoSoRe",
+    "kind": "reverse-engineering",
+    "compiler": "turbo-pascal-7",
+    "language": "pascal",
+    "platform": "dos",
+    "oracle": "dat-parity / routine-trace-parity",
+    "functions": 295,
+    "writable_dirs": ["targets/liero/src", "targets/liero/docs", "targets/liero/tests", "targets/liero/config", "targets/liero/pascal", "targets/liero/tools", "targets/liero/workflow"],
+    "read_only_dirs": ["targets/liero", "docs", "knowledge", "graphify", "graphify-out", "compilers", "tools", "engine", "extracted/liero"]
+  }
+}
