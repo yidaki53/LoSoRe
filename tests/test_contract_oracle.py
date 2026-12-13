@@ -654,6 +654,23 @@ def test_derived_declaration_uses_stack_cleanup_and_rejects_large_rep(tmp_path):
     assert routine_contract.derived_declaration(target, "FN") is None
 
 
+def test_ret_cleanup_immediate_stays_on_the_ret_line():
+    # Regression: a bare RETF/RET at end-of-line must not capture the next
+    # line's hex address prefix as the stack-cleanup immediate. The old \s+
+    # quantifier crossed the newline, so a listing like "RETF\n24dd:..." derived
+    # cleanup 0x24dd instead of 0. Horizontal whitespace only keeps the
+    # optional immediate on the RET's own line.
+    assert oracle._RET.findall(
+        "1000:0005  RETF\n1000:0006  MOV AX,0xca\n"
+    ) == [("RETF", "")]
+    assert oracle._RET.findall(
+        "1000:0004  RET\n2000:0000  JMP 0x1000:0000\n"
+    ) == [("RET", "")]
+    # An explicit same-line immediate is still captured (regression surface).
+    assert oracle._RET.findall("1000:0002  RETF 0x4\n") == [("RETF", "4")]
+    assert oracle._RET.findall("1000:0003  RETF 0xa\n") == [("RETF", "a")]
+
+
 def test_derived_oracle_fixture_uses_asm_metadata(tmp_path, monkeypatch):
     target = tmp_path / "targets" / "liero"
     asm_dir = target / "asm"

@@ -35,7 +35,11 @@ _UNSAFE = re.compile(r"\b(CALLF?|INT|INTO|IN|OUT|LOOP\w*|IRET)\b", re.I)
 _ABSOLUTE = re.compile(
     r"(?:(?:DS|ES)\s*:\s*)?\[\s*(?:0X)?[0-9A-F]{1,4}\s*\]", re.I
 )
-_RET = re.compile(r"\b(RETF|RET)(?:\s+(?:0x)?([0-9a-f]+))?\b", re.I)
+# _RET must not let the optional stack-cleanup immediate bleed across a
+# newline: a bare RETF/RET at end-of-line would otherwise capture the next
+# line's hex address prefix (e.g. "24dd") as the immediate. Horizontal
+# whitespace only, so the immediate stays on the RET's own line.
+_RET = re.compile(r"\b(RETF|RET)(?:[ \t]+(?:0x)?([0-9a-f]+))?\b", re.I)
 _DECL = re.compile(
     r"^(procedure|function)\s+(\w+)"
     r"(?:\s*\((.*)\))?"
