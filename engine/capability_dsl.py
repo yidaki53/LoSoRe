@@ -156,6 +156,7 @@ def apply(
                 "LongInt(RegisterCarryFlag)) and $ffff;",
                 f"{register} := emuAdcZeroResult;",
                 "RegisterCarryFlag := emuAdcZeroCarry;",
+                "RegisterZeroFlag := (emuAdcZeroResult) = 0;",
                 "RegisterSignFlag := ((emuAdcZeroResult) and $8000) <> 0;",
                 "RegisterOverflowFlag := False;",
             ]

@@ -110,6 +110,7 @@ def test_flags_rule_preserves_zero_flag_for_adc_zero(tmp_path):
     source = asm_emulator.translate(evidence)
     assert "emuAdcZeroCarry: Boolean;" in source
     assert "RegisterCarryFlag := emuAdcZeroCarry;" in source
+    assert "RegisterZeroFlag := (emuAdcZeroResult) = 0;" in source
     assert source.rindex("RegisterCarryFlag") > source.rindex("RegisterDX := emuAdcZeroResult;")
 
 

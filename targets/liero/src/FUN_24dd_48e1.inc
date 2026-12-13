@@ -1,20 +1,55 @@
-procedure FUN_24dd_48e1(param_1: Integer; param_2, param_3: Pointer);
-var sourceOffset, destinationOffset, count: LongInt; backward: Boolean;
+{ liero::FUN_24dd_48e1 — overlap-safe MOVSB.REP block copy with far pointers.
+  Oracle: routine-trace-parity. Binary ABI: far call, RETF 0xa (five Word
+  arguments cleaned): param_1=count, param_2/param_3=destination offset/
+  segment, param_4/param_5=source offset/segment.
+  asm: targets/liero/asm/FUN_24dd_48e1.s (byte-truth: the trailing 8e:da is
+  MOV DS,DX, not the listing's "MOV DX,DS" — 8E /r moves Sreg <- r/m; and
+  the listing's "JNC forward(0x2000:96cd)" is actually 73:07 = local JNC +7
+  landing on the MOVSB.REP at entry+0x1c)
+    MOV BX,SP; MOV DX,DS; LDS SI,[BX+0xa]; LES DI,[BX+6]; MOV CX,[BX+4];
+    CLD; CMP SI,DI; JNC +7 (-> MOVSB.REP, forward copy when SI >= DI);
+    backward (SI < DI): ADD SI,CX; ADD DI,CX; DEC SI; DEC DI; STD;
+    MOVSB.REP; then CLD; MOV DS,DX; RETF 0xa on both paths.
+  flag_mask is 0x0 for this routine (flags are not part of the compared
+  observation), so flag mirrors are not emulated here.
+  SP cleanup of RETF 0xa is intentionally not emulated: the oracle compares
+  candidate final SP against the recorded entry (see contract_oracle.compare).
+}
+procedure FUN_24dd_48e1(param_1: Word; param_2: Word; param_3: Word; param_4: Word; param_5: Word);
+var emuStep: LongInt;
+    backward: Boolean;
 begin
-  sourceOffset := RegisterSI; destinationOffset := RegisterDI;
-  count := Word(param_1); backward := sourceOffset < destinationOffset;
-  Move(param_3^, param_2^, Word(count));
-  RegisterBX := RegisterSP; RegisterDX := RegisterDS;
-  RegisterES := RegisterDS; RegisterCX := 0; RegisterDirectionFlag := False;
-  if backward then begin
-    RegisterCarryFlag := destinationOffset + count > 65535;
-    RegisterZeroFlag := ((destinationOffset + count - 1) and 65535) = 0;
-    RegisterSI := (sourceOffset - 1) and 65535;
-    RegisterDI := (destinationOffset - 1) and 65535;
-  end else begin
-    RegisterCarryFlag := False; RegisterZeroFlag := sourceOffset = destinationOffset;
-    RegisterSI := (sourceOffset + count) and 65535;
-    RegisterDI := (destinationOffset + count) and 65535;
+  RegisterBX := RegisterSP;
+  RegisterDX := RegisterDS;
+  RegisterSI := LEmuMemW(RegisterSS, ((RegisterBX + $a) and $ffff));
+  RegisterDS := LEmuMemW(RegisterSS, ((RegisterBX + $a + $2) and $ffff));
+  RegisterDI := LEmuMemW(RegisterSS, ((RegisterBX + $6) and $ffff));
+  RegisterES := LEmuMemW(RegisterSS, ((RegisterBX + $6 + $2) and $ffff));
+  RegisterCX := LEmuMemW(RegisterSS, ((RegisterBX + $4) and $ffff));
+  RegisterDirectionFlag := False;
+  backward := LongInt(RegisterSI) < LongInt(RegisterDI);
+  if backward then
+  begin
+    { ADD SI,CX; ADD DI,CX; DEC SI; DEC DI; STD }
+    RegisterSI := (LongInt(RegisterSI) + LongInt(RegisterCX)) and $ffff;
+    RegisterDI := (LongInt(RegisterDI) + LongInt(RegisterCX)) and $ffff;
+    RegisterSI := (RegisterSI - 1) and $ffff;
+    RegisterDI := (RegisterDI - 1) and $ffff;
+    emuStep := -1;
+  end
+  else
+    emuStep := 1;
+  while RegisterCX <> 0 do
+  begin
+    LEmuSetB(RegisterES, (LongInt(RegisterDI) + 0) and $ffff,
+      LEmuMemB(RegisterDS, (LongInt(RegisterSI) + 0) and $ffff));
+    RegisterSI := (LongInt(RegisterSI) + emuStep * 1) and $ffff;
+    RegisterDI := (LongInt(RegisterDI) + emuStep * 1) and $ffff;
+    Dec(RegisterCX);
   end;
-  RegisterSP := (RegisterSP + 14) and 65535;
+  RegisterDirectionFlag := False;
+  { Final 8e:da is MOV DS,DX (8E /r: Sreg <- r/m; ModRM reg=DS, rm=DX):
+    restores DS from the DX saved by the leading MOV DX,DS. Matches the
+    verified FUN_24dd_3eaf body (RegisterDS := RegisterDX). }
+  RegisterDS := RegisterDX;
 end;

@@ -22,7 +22,7 @@
 // }
 // 
 // --- end reference ---
-procedure FUN_24dd_05fd;
+procedure FUN_24dd_05fd(destPointer: Pointer);
 var
   originalAX: Word;
   destinationOffset: Word;
@@ -30,6 +30,15 @@ var
   wordIndex: Integer;
 begin
   originalAX := RegisterAX;
+  { SUB AX,AX (asm: 24dd:0603): clears CF/OF/SF, sets ZF, parity of zero is
+    even -> PF set. }
+  RegisterCarryFlag := False;
+  RegisterOverflowFlag := False;
+  RegisterSignFlag := False;
+  RegisterZeroFlag := True;
+  RegisterParityFlag := True;
+  { CLD (asm: 24dd:0604): DF cleared for the STOSW sequence. }
+  RegisterDirectionFlag := False;
   destinationOffset := RegisterDI;
   for wordIndex := 0 to 3 do
   begin
@@ -49,4 +58,7 @@ begin
   RealModeMemory[destinationAddress] := RegisterCX and $00FF;
   RealModeMemory[(destinationAddress + 1) and $FFFFF] := 0;
   RegisterAX := RegisterCX and $00FF;
+  { PUSH DI ... POP DI nets out: DI is restored to its entry value (asm:
+    24dd:0601 PUSH DI, 24dd:0610 POP DI); the six STOSW writes go through a
+    local offset copy, so RegisterDI must not advance. }
 end;

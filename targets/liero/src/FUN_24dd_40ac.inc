@@ -51,7 +51,9 @@ var
 begin
   leadingZeroCount := param_1 shr 8;
   copyCount := param_1 and $00FF;
-  trailingZeroCount := 32 - leadingZeroCount - copyCount;
+  { Byte-wrap to match the original 8-bit SUB chain (MOV CL,$20; SUB CL,BL; SUB CL,BH).
+    A negative intermediate would trip the -Cr range check on assignment to this Byte. }
+  trailingZeroCount := (32 - leadingZeroCount - copyCount) and $FF;
   destinationByte := PByte(param_3);
   while leadingZeroCount <> 0 do
   begin

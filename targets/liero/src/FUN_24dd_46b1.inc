@@ -216,6 +216,7 @@ begin
   emuAdcZeroResult := (LongInt(RegisterDX) + LongInt(RegisterCarryFlag)) and $ffff;
   RegisterDX := emuAdcZeroResult;
   RegisterCarryFlag := emuAdcZeroCarry;
+  RegisterZeroFlag := (emuAdcZeroResult) = 0;
   RegisterSignFlag := ((emuAdcZeroResult) and $8000) <> 0;
   RegisterOverflowFlag := False;
   emuAbsState0 := RegisterAX;

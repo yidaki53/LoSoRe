@@ -1,7 +1,7 @@
 {$IFNDEF LEMU_GENERATED_FORWARDS}
-procedure FUN_235c_06d7(param_1: Word; param_2: Word; param_3: Word; param_4: Word); forward;
+function FUN_235c_06d7(param_1: Word; param_2: Word; param_3: Word; param_4: Word): Word; forward;
 {$ENDIF}
-procedure FUN_235c_06d7(param_1: Word; param_2: Word; param_3: Word; param_4: Word);
+function FUN_235c_06d7(param_1: Word; param_2: Word; param_3: Word; param_4: Word): Word;
 label emuL8, emuL13, emuL17;
 var emuStep: LongInt;
     emuTemp1: LongInt;
@@ -47,4 +47,5 @@ begin
   RegisterDX := LEmuMemW(RegisterSS, (((RegisterBP) - ($2)) and $ffff));
   RegisterSP := RegisterBP;
   RegisterBP := LEmuPop();
+  FUN_235c_06d7 := RegisterAX;
 end;

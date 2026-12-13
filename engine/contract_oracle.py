@@ -175,8 +175,52 @@ def _derived_high_absolute_memory_words(instructions: list[str]) -> list[int]:
     return sorted(addresses)
 
 
-def _derived_memory_register_masks(instructions: list[str]) -> dict[str, tuple[str, str]]:
+def _derived_memory_register_masks(
+    instructions: list[str],
+    register_sources: dict[str, int] | None = None,
+) -> dict[str, tuple[str, str]]:
+    """Derive arena-range register constraints from memory-access instructions.
+
+    Soundness rule for the contract oracle: the oracle owns a single arena at
+    ``[0x8000, 0x9000)``; any register the routine uses to *address* memory must
+    be constrained into that range so the original (real bytes) and the candidate
+    (modelled memory) observe identical memory.  This is a property of the
+    oracle's memory-ownership model, independent of the candidate's source
+    language, so it is derived here rather than hand-patched per routine.
+
+    A bare ``[reg]`` operand is constrained only when the register is a
+    read-only source.  Constraining a write destination (or a read-modify-write
+    register) would relocate writes into the observed arena and alter the
+    contract, so those are left free — their out-of-arena effects are simply
+    unobserved by the compared trace.
+    """
+    if register_sources is None:
+        register_sources = {"AX": 0, "BX": 1, "CX": 2, "DX": 3, "SI": 1, "DI": 2}
     result: dict[str, tuple[str, str]] = {}
+
+    # Classify memory-register operands.  For any instruction the first operand
+    # of a data-transfer/store mnemonic is the write destination; later operands
+    # are read sources.  ``write_dest`` collects registers ever used as a memory
+    # destination (bare or displaced); ``bare_read``/``bare_write`` track only
+    # bare ``[reg]`` operands.  A register is constrained into the arena only
+    # when it is a read-only source — constraining a write destination would
+    # relocate writes into the observed arena and alter the contract.
+    bare_mem = re.compile(r"\[\s*(SI|DI|BX)\s*(?:[+-][^\]]*)?\]")
+    bare_read: set[str] = set()
+    bare_write: set[str] = set()
+    write_dest: set[str] = set()
+    for text in instructions:
+        match = re.match(r"^([A-Z]+)\s+(.*)$", text.strip(), re.IGNORECASE)
+        if match is None:
+            continue
+        for position, operand in enumerate(match.group(2).split(",")):
+            for reg in bare_mem.findall(operand.upper()):
+                if position == 0:
+                    write_dest.add(reg)
+                    bare_write.add(reg)
+                else:
+                    bare_read.add(reg)
+
     for instruction in instructions:
         for expression in re.findall(r"\[([^\]]+)\]", instruction.upper()):
             displacement = 0
@@ -186,14 +230,38 @@ def _derived_memory_register_masks(instructions: list[str]) -> dict[str, tuple[s
                 value = int(token, 16) if token.startswith("0X") else int(token)
                 displacement += -value if sign == "-" else value
             if "BP" in expression:
-                for register, index in (("SI", 1), ("DI", 2)):
-                    if register in expression:
+                for register in ("SI", "DI"):
+                    if register in expression and register not in write_dest:
+                        index = register_sources[register]
                         base = (0x8000 - (FIXTURE_BP + displacement)) & 0xFFFF
                         result.setdefault(str(index), ("0x07ff", hex(base)))
-            elif "BX" in expression:
+            elif "BX" in expression and "BX" not in write_dest:
                 base = (0x8000 - displacement) & 0xFFFF
-                result.setdefault("1", ("0x0fff", hex(base)))
+                result.setdefault(str(register_sources["BX"]), ("0x0fff", hex(base)))
+
+    # Bare read-only memory sources: point the register at the owned arena.
+    for reg in sorted(bare_read - bare_write):
+        result.setdefault(str(register_sources[reg]), ("0x0fff", "0x8000"))
     return result
+
+
+def _derived_write_destination_registers(instructions: list[str]) -> set[str]:
+    """Registers that string stores use as implicit write destinations.
+
+    ``STOSB/STOSW/STOSD`` and ``MOVSB/MOVSW/MOVSD`` address memory through
+    ``ES:DI`` (and read through ``DS:SI`` for MOVS*), but their operands name
+    a segment:offset pair instead of a ``[reg]`` operand, so the bare-operand
+    classification in ``_derived_memory_register_masks`` never sees them.
+    """
+    regs: set[str] = set()
+    for text in instructions:
+        parts = text.strip().split(None, 1)
+        if not parts:
+            continue
+        mnemonic = parts[0].split(".")[0].upper()  # strip .REP/.REPE suffixes
+        if mnemonic.startswith(("STOS", "MOVSB", "MOVSW", "MOVSD")):
+            regs.add("DI")
+    return regs
 
 
 def _derived_code_memory_windows(
@@ -371,6 +439,33 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
         for index_text, (mask, base) in _derived_memory_register_masks(insts).items():
             register_masks.setdefault(index_text, mask)
             register_bases.setdefault(index_text, base)
+    else:
+        # Reviewed/contract declarations get the same memory-register soundness
+        # derivation, respecting register_inputs remapping (e.g. a routine that
+        # reads through SI where SI is fed by a different input word).  Contract
+        # masks/bases already present win via setdefault.
+        register_sources = {"AX": 0, "BX": 1, "CX": 2, "DX": 3, "SI": 1, "DI": 2}
+        register_inputs = contract_fields.get("register_inputs", {})
+        register_sources.update(register_inputs)
+        for index_text, (mask, base) in _derived_memory_register_masks(
+            insts, register_sources
+        ).items():
+            register_masks.setdefault(index_text, mask)
+            register_bases.setdefault(index_text, base)
+        # Write-destination soundness: string stores write through ES:DI with
+        # an implicit operand the bare-``[reg]`` classification cannot see.
+        # Leaving the feeding word free lets the original routine's writes land
+        # in the harness image, corrupting the recorded original trace for every
+        # later case.  When the contract explicitly declares the input word
+        # feeding a write-destination register, constrain that word into the
+        # owned arena: the writes stay observed by the arena comparison and can
+        # no longer corrupt the harness.  Default (undclared) register sources
+        # are deliberately not constrained here: routines that load the address
+        # register from the stack (LES/LDS) do not take it from that word.
+        for reg in sorted(_derived_write_destination_registers(insts)):
+            if reg in register_inputs:
+                register_masks.setdefault(str(register_inputs[reg]), "0x0fff")
+                register_bases.setdefault(str(register_inputs[reg]), "0x8000")
     if nonzero_low_bytes:
         for index in range(4):
             register_masks.setdefault(str(index), "0x00ff")
@@ -416,6 +511,27 @@ def supported(root: pathlib.Path, target: str, routine: str) -> bool:
     return True
 
 
+def _pointer_offset_words(fixture_data: dict[str, Any]) -> list[int]:
+    """Cumulative argument-word index of each pointer parameter's offset word.
+
+    Mirrors the layout used by ``_symbolic_argument_words`` / ``program``: a
+    pointer occupies two words (segment position then offset); the offset the
+    candidate dereferences is ``word_index + 1``.
+    """
+    indices: list[int] = []
+    word_index = 0
+    for arg in fixture_data["params"]:
+        type_name = arg["type"]
+        if type_name in _POINTERS:
+            indices.append(word_index + 1)
+            word_index += 2
+        elif type_name == "longint":
+            word_index += 2
+        else:
+            word_index += 1
+    return indices
+
+
 def cases(fixture_data: dict[str, Any], suite: str) -> list[bytes]:
     if suite not in {"training", "terminal"}:
         raise ValueError(f"unknown suite: {suite}")
@@ -435,9 +551,8 @@ def cases(fixture_data: dict[str, Any], suite: str) -> list[bytes]:
                 words[index] = (words[index] + offset) & 0xFFFF
         if fixture_data.get("nonzero_low_bytes"):
             words = [word | 1 if word & 0xFF == 0 else word for word in words]
-        for arg_index, arg in enumerate(fixture_data["params"]):
-            if arg["type"] in _POINTERS:
-                words[arg_index % 4] = 0x8200 + rng.randrange(128)
+        pointer_offset_words = _pointer_offset_words(fixture_data)
+        pointer_values = [0x8200 + rng.randrange(128) for _ in pointer_offset_words]
         flags = rng.randrange(65536)
         arena = bytearray(flags.to_bytes(2, "little")) + bytearray(rng.randbytes(ARENA - 2))
         for offset_text, value_text in fixture_data.get("memory_words", {}).items():
@@ -447,6 +562,17 @@ def cases(fixture_data: dict[str, Any], suite: str) -> list[bytes]:
                 raise ValueError("contract memory word outside owned arena")
             arena[offset] = value & 0xff
             arena[offset + 1] = (value >> 8) & 0xff
+        # Constrain the exact argument words the candidate dereferences as far
+        # pointers.  Words >= 4 live in the arena image; word 4 doubles as the
+        # entry-flags word, which is acceptable because pointer fixtures carry
+        # flag_mask 0 (flags are not part of the compared observation).
+        for value, offset_word in zip(pointer_values, pointer_offset_words):
+            if offset_word < 4:
+                words[offset_word] = value
+            else:
+                arena_at = (offset_word - 4) * 2
+                arena[arena_at] = value & 0xFF
+                arena[arena_at + 1] = (value >> 8) & 0xFF
         result.append(struct.pack("<4H", *words) + bytes(arena))
     return result
 
@@ -678,6 +804,8 @@ _start:
     mov input+{ax_source * 2}, %ax
 {input_ax_store}{data_segment_set}    {call_prefix}
     call original
+    pushf
+    popw snapshot+24
     add ${caller_cleanup}, %sp
 {data_segment_restore}    mov %ax, snapshot
     mov %bx, snapshot+2
@@ -690,8 +818,6 @@ _start:
     mov %ds, snapshot+18
     mov %es, snapshot+20
     mov %ss, snapshot+22
-    pushf
-    popw snapshot+24
     mov %ss:0xeff0, %ax
     mov %ax, snapshot+26
     mov %ss:0xeff2, %ax
@@ -779,7 +905,12 @@ def _assembly_stack_setup(fixture_data: dict[str, Any]) -> str:
         mask_text = fixture_data.get("argument_masks", {}).get(str(index))
         mask = int(mask_text, 0) if mask_text is not None else None
         if type_name in _POINTERS:
-            words.extend(((None, None, True), (index, mask, False)))
+            # Far-pointer ABI (see FUN_1ec2_0000 asm): the offset word sits at
+            # the lower stack address ([BP+8]/[BP+0xc]) and the segment at the
+            # higher ([BP+0xa]/[BP+0xe]).  The offset is sourced from the same
+            # argument word the candidate dereferences (index + 1); the segment
+            # word is overwritten with the host segment constant below.
+            words.extend(((index + 1, mask, False), (None, None, True)))
             index += 2
         elif type_name == "longint":
             words.extend(((index, mask, False), (index + 1, None, False)))
@@ -802,7 +933,7 @@ def _assembly_stack_setup(fixture_data: dict[str, Any]) -> str:
             source_offset = 8 + (source - 4) * 2
         lines.append(f"    mov input+{source_offset}, %ax")
         if mask is not None:
-            lines.append(f"    and ${mask:x}, %ax")
+            lines.append(f"    and ${mask:#x}, %ax")
         lines.append(f"    mov %ax, %ss:0x{address:x}")
     return "\n".join(lines)
 
@@ -868,6 +999,17 @@ def program(fixture_data: dict[str, Any]) -> str:
         f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + entry + {return_bytes} + {offset * 2} + 1] := Byte(arg_{offset} shr 8);"
         for offset, _ in enumerate(words)
     )
+    # Mirror the original harness's per-case stack sentinels (movw $0x1357,
+    # %ss:0xeff0 / movw $0x2468, %ss:0xeff2): a routine that reads the word
+    # above its cleaned arguments (e.g. FUN_24dd_40d6's LES DI,[BX+6]) must
+    # observe the same values on both sides of the comparison.
+    sentinel_writes = "\n".join(
+        f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + ${address:x}] := ${value & 0xff:x};\n"
+        f"  RealModeMemory[(LongInt(${host_segment:x}) shl 4) + ${address:x} + 1] := ${(value >> 8) & 0xff:x};"
+        for address, value in ((0xEFF0, 0x1357), (0xEFF2, 0x2468))
+    )
+    if sentinel_writes:
+        sentinel_writes += "\n"
     code_memory_writes = "\n".join(
         f"  for i := 0 to {window['byte_count'] - 1} do\n"
         f"    RealModeMemory[(LongInt(${host_segment:x}) shl 4) + "
@@ -912,7 +1054,7 @@ begin
     RegisterDS := ${host_segment:x}; RegisterES := ${host_segment:x}; RegisterSS := ${host_segment:x};
     for i := 0 to 4095 do
       RealModeMemory[(LongInt(${host_segment:x}) shl 4) + {arena_base} + i] := arena[i];
-{arg_assignments}{code_memory_writes}{absolute_memory_setup}{stack_writes}
+{arg_assignments}{sentinel_writes}{code_memory_writes}{absolute_memory_setup}{stack_writes}
     flagsWord := Word(arena[0]) or (Word(arena[1]) shl 8);
     RegisterCarryFlag := (flagsWord and 1) <> 0;
     RegisterZeroFlag := (flagsWord and $40) <> 0;

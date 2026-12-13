@@ -89,6 +89,20 @@ def test_program_assigns_arguments_before_stack_writes():
     )
 
 
+def test_program_mirrors_original_stack_sentinels():
+    text = oracle.program(oracle.fixture(REPO, "liero", "FUN_1ec2_086b"))
+    for literal in (
+        "RealModeMemory[(LongInt($191) shl 4) + $eff0] := $57;",
+        "RealModeMemory[(LongInt($191) shl 4) + $eff0 + 1] := $13;",
+        "RealModeMemory[(LongInt($191) shl 4) + $eff2] := $68;",
+        "RealModeMemory[(LongInt($191) shl 4) + $eff2 + 1] := $24;",
+    ):
+        assert literal in text
+    # sentinels must precede the stack argument writes (original harness order:
+    # sentinels first, then code/absolute/stack setup)
+    assert text.index("shl 4) + $eff0]") < text.index("shl 4) + entry + 2")
+
+
 def test_harness_restores_segments_before_arena_copy_out():
     text = oracle.harness(oracle.fixture(REPO, "liero", "FUN_24dd_3f86"))
     assert (
@@ -342,6 +356,132 @@ def test_derived_bp_index_memory_stays_inside_arena(tmp_path, monkeypatch):
     words = struct.unpack_from("<4H", oracle.cases(fixture, "training")[0])
     address = (oracle.FIXTURE_BP + words[1] - 0x28) & 0xFFFF
     assert 0x8000 <= address <= 0x87FF
+
+
+def test_derived_memory_register_masks_pins_bare_readonly_soundness():
+    # Soundness rule for the contract oracle: a bare [reg] memory operand is
+    # constrained into the owned arena ONLY when the register is a read-only
+    # source.  Constraining a write destination (or read-modify-write register)
+    # would relocate writes into the observed arena and alter the contract, so
+    # those stay free.  This is a property of the oracle's memory-ownership
+    # model, derived from the target asm, independent of candidate language.
+    default_sources = {"AX": 0, "BX": 1, "CX": 2, "DX": 3, "SI": 1, "DI": 2}
+
+    # Bare read-only [SI] -> constrained to arena at the SI source index.
+    read_only = ["MOV BX,WORD PTR ES:[SI]", "RET"]
+    masks = oracle._derived_memory_register_masks(read_only, default_sources)
+    assert masks == {"1": ("0x0fff", "0x8000")}
+
+    # register_inputs remap is honoured: SI fed by word 0 -> mask on index 0.
+    remapped = oracle._derived_memory_register_masks(
+        read_only, {**default_sources, "SI": 0}
+    )
+    assert remapped == {"0": ("0x0fff", "0x8000")}
+
+    # A register used as BOTH read source and write destination is left free.
+    read_write = ["MOV AH,BYTE PTR ES:[DI]", "MOV BYTE PTR ES:[DI],AH", "RET"]
+    assert oracle._derived_memory_register_masks(read_write, default_sources) == {}
+
+    # A bare write-only destination is likewise left free.
+    write_only = ["MOV BYTE PTR ES:[BX],AL", "RET"]
+    assert oracle._derived_memory_register_masks(write_only, default_sources) == {}
+
+
+def test_reviewed_fixture_derives_bare_readonly_register_mask(tmp_path, monkeypatch):
+    # Regression pin for the generalization that fixed FUN_24dd_23c0: a reviewed
+    # declaration whose routine reads through a bare register (SI fed by input
+    # word 0) must receive the same arena-range memory-register derivation as a
+    # derived declaration, so original and candidate observe identical memory.
+    target = tmp_path / "targets" / "demo"
+    (target / "config").mkdir(parents=True)
+    (target / "asm").mkdir()
+    (target / "decomp").mkdir()
+    (target / "config" / "routine_contracts.json").write_text(
+        '{"schema_version": 1, "functions": {"FN": {'
+        '"declaration": "function FN(sourcePointer: Pointer): Longint;", '
+        '"register_inputs": {"SI": 0}}}}'
+    )
+    (target / "decomp" / "FN.c").write_text("long FN(void) { return 0; }\n")
+    (target / "asm" / "FN.s").write_text(
+        "1000:0000  MOV BX,word ptr ES:[SI]\n"
+        "1000:0003  RET\n"
+    )
+    monkeypatch.setattr(
+        target_packet,
+        "evidence_for_routine",
+        lambda *_args, **_kwargs: {"bytes": {"hex": "8b1fc3"}},
+    )
+
+    fixture = oracle.fixture(tmp_path, "demo", "FN")
+
+    assert fixture["declaration_source"] == "reviewed"
+    # SI is remapped to input word 0, so the derived arena mask lands on index 0.
+    assert fixture["register_masks"].get("0") == "0x0fff"
+    assert fixture["register_bases"].get("0") == "0x8000"
+
+
+def test_derived_write_destination_registers_sees_implicit_string_stores():
+    # String stores address ES:DI implicitly (the operand names a segment:offset
+    # pair, not a [reg] operand), so the bare-operand classification misses them;
+    # STOS*/MOVS* mnemonics (with optional .REP suffix) must be detected.
+    assert oracle._derived_write_destination_registers(
+        ["STOSW ES:DI", "MOVSB.REP ES:DI,SI", "RET"]
+    ) == {"DI"}
+    assert (
+        oracle._derived_write_destination_registers(["MOV BX,ES:[SI]", "RET"])
+        == set()
+    )
+
+
+def test_reviewed_fixture_constrains_declared_string_store_write_word(
+    tmp_path, monkeypatch
+):
+    # Regression pin for the harness-corruption hole behind FUN_24dd_05fd: a
+    # reviewed declaration whose routine writes through an implicit string store
+    # (STOSW ES:DI, DI fed by declared input word 0) must constrain that word
+    # into the owned arena.  Left free, the original routine's writes can land
+    # in the harness image and corrupt the recorded original trace for every
+    # later case; constrained, the writes stay observed by the arena comparison.
+    # Default (undeclared) register sources stay unconstrained: routines that
+    # load the address register from the stack do not take it from that word.
+    target = tmp_path / "targets" / "demo"
+    (target / "config").mkdir(parents=True)
+    (target / "asm").mkdir()
+    (target / "decomp").mkdir()
+    contract_path = target / "config" / "routine_contracts.json"
+    contract_path.write_text(
+        '{"schema_version": 1, "functions": {"FN": {'
+        '"declaration": "procedure FN(destPointer: Pointer);", '
+        '"register_inputs": {"DI": 0}}}}'
+    )
+    (target / "decomp" / "FN.c").write_text("void FN(void) {}\n")
+    (target / "asm" / "FN.s").write_text(
+        "1000:0000  STOSW ES:DI\n"
+        "1000:0001  RET\n"
+    )
+    monkeypatch.setattr(
+        target_packet,
+        "evidence_for_routine",
+        lambda *_args, **_kwargs: {"bytes": {"hex": "abc3"}},
+    )
+
+    fixture = oracle.fixture(tmp_path, "demo", "FN")
+
+    assert fixture["declaration_source"] == "reviewed"
+    # DI is declared as fed by input word 0; the string-store write destination
+    # must be constrained into the owned arena at index 0.
+    assert fixture["register_masks"].get("0") == "0x0fff"
+    assert fixture["register_bases"].get("0") == "0x8000"
+
+    # Without the explicit register_inputs declaration the same routine stays
+    # unconstrained (no blast radius onto fixtures that do not declare it).
+    contract_path.write_text(
+        '{"schema_version": 1, "functions": {"FN": {'
+        '"declaration": "procedure FN(destPointer: Pointer);"}}}'
+    )
+    undeclared = oracle.fixture(tmp_path, "demo", "FN")
+    assert undeclared["register_masks"].get("2") is None
+    assert undeclared["register_masks"].get("0") is None
 
 
 def test_evaluate_routine_uses_contract_oracle_for_supported_routines(
