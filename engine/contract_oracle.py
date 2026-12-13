@@ -264,6 +264,47 @@ def _derived_write_destination_registers(instructions: list[str]) -> set[str]:
     return regs
 
 
+def _derived_far_pointer_source_words(instructions: Any) -> list[tuple[int, int]]:
+    """``(offset_word, segment_word)`` pairs that ``LDS SI`` loads the DS:SI read
+    source from.
+
+    ``LODSB/LODSW/LOSD`` read ``DS:SI`` into ``AL/AX`` - a register the compared
+    trace observes.  When SI/DS are assembled from frame words via
+    ``LDS SI,[BX+disp]`` those words must point into the owned arena so the
+    candidate's modelled memory matches the original's real memory on the read.
+    This is the read-side analog of ``string_destination_mode`` (which constrains
+    only the ES write segment).  ``MOVS*``/``STOS*`` alone do not trigger it:
+    their source content flows to the (unobserved, out-of-arena) destination, so
+    the compared registers depend only on pointer arithmetic that both sides
+    compute identically - constraining them would needlessly narrow the corpus.
+    Frame layout: ``[BX+4]`` is argument word 0 (the four-byte far return address
+    occupies ``[BX+0..3]``), so ``[BX+disp]`` is word ``(disp - 4) // 2``.
+    """
+    if isinstance(instructions, str):
+        lines = instructions.splitlines()
+    else:
+        lines = [str(item) for item in instructions]
+    lds_si = re.compile(
+        r"^LDS\s+SI\s*,\s*(?:SS\s*:\s*)?\[\s*BX\s*\+\s*(0X[0-9A-F]+|\d+)\s*\]",
+        re.IGNORECASE,
+    )
+    lods = re.compile(r"^LODS[ABWD]\b", re.IGNORECASE)
+    if not any(lods.match(line.strip()) for line in lines):
+        return []
+    pairs: list[tuple[int, int]] = []
+    for line in lines:
+        match = lds_si.match(line.strip())
+        if match is None:
+            continue
+        token = match.group(1)
+        disp = int(token, 16) if token.upper().startswith("0X") else int(token)
+        offset_word = (disp - 4) // 2
+        if offset_word < 0:
+            continue
+        pairs.append((offset_word, offset_word + 1))
+    return pairs
+
+
 def _derived_code_memory_windows(
     instructions: list[str], raw_hex: str
 ) -> list[dict[str, int]]:
@@ -469,6 +510,17 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
     if nonzero_low_bytes:
         for index in range(4):
             register_masks.setdefault(str(index), "0x00ff")
+    # Read-source soundness: when a derived routine assembles the DS:SI read
+    # source from Word-parameter frame words via LDS SI,[BX+disp] and reads it
+    # with LODS*, those words must point into the owned arena (the read-side
+    # analog of the string_destination_mode write-segment constraint).  Pointer-
+    # type params are already constrained by _pointer_offset_words, so this only
+    # applies when no parameter is a pointer.
+    far_pointer_source_words: list[tuple[int, int]] = []
+    if declaration_source in {"derived", "derived-composed"} and not any(
+        item["type"] in _POINTERS for item in declaration_info["params"]
+    ):
+        far_pointer_source_words = _derived_far_pointer_source_words(insts)
     return {
         "target": target,
         "routine": routine,
@@ -500,6 +552,7 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
         "register_bases": register_bases,
         "memory_words": memory_words,
         "nonzero_low_bytes": nonzero_low_bytes,
+        "far_pointer_source_words": far_pointer_source_words,
     }
 
 
@@ -573,6 +626,26 @@ def cases(fixture_data: dict[str, Any], suite: str) -> list[bytes]:
                 arena_at = (offset_word - 4) * 2
                 arena[arena_at] = value & 0xFF
                 arena[arena_at + 1] = (value >> 8) & 0xFF
+        # Read-source soundness: point the LDS-loaded DS:SI read source into the
+        # owned arena (offset word -> arena offset, segment word -> host segment)
+        # so LODS* observes modelled memory on both sides.  The segment word may
+        # coincide with the entry-flags word (arena[0..1]); that is sound because
+        # both harnesses load the same case bytes, so the entry flags are identical
+        # on both sides, and the DS segment now points into the owned arena.
+        host_segment = _fixture_host_segment(fixture_data)
+        for offset_word, segment_word in fixture_data.get(
+            "far_pointer_source_words", []
+        ):
+            for word_index, word_value in (
+                (offset_word, 0x8200 + rng.randrange(128)),
+                (segment_word, host_segment),
+            ):
+                if word_index < 4:
+                    words[word_index] = word_value
+                else:
+                    arena_at = (word_index - 4) * 2
+                    arena[arena_at] = word_value & 0xFF
+                    arena[arena_at + 1] = (word_value >> 8) & 0xFF
         result.append(struct.pack("<4H", *words) + bytes(arena))
     return result
 

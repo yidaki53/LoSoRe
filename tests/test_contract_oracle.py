@@ -279,6 +279,66 @@ def test_derived_string_fixture_keeps_destination_in_arena(tmp_path, monkeypatch
     assert 0x8000 <= words[2] <= 0x8FFF
 
 
+def test_derived_far_pointer_source_words_detects_lds_read_source():
+    # LODS* reads DS:SI into AL/AX, a register the compared trace observes, so
+    # the frame words LDS SI assembles DS:SI from must point into the owned
+    # arena.  [BX+disp] is word (disp - 4) // 2 (the four-byte far return
+    # address occupies [BX+0..3]).  MOVS*/STOS* alone do not trigger it: their
+    # source content flows to the unobserved destination, so constraining it
+    # would needlessly narrow the corpus.
+    assert oracle._derived_far_pointer_source_words(
+        ["CLD", "LDS SI,SS:[BX + 0XA]", "LODSB SI", "RETF 0XA"]
+    ) == [(3, 4)]
+    # No LODS* -> source content is unobserved; leave the corpus alone.
+    assert oracle._derived_far_pointer_source_words(
+        ["LDS SI,SS:[BX + 0XA]", "MOVSB.REP ES:DI,SI", "RETF 0XA"]
+    ) == []
+    # LODS* with no LDS SI load -> nothing to constrain.
+    assert oracle._derived_far_pointer_source_words(["LODSB SI", "RETF 0XA"]) == []
+    # Decimal displacement form is accepted too.
+    assert oracle._derived_far_pointer_source_words(
+        ["LDS SI,SS:[BX + 6]", "LODSW SI", "RETF 0XA"]
+    ) == [(1, 2)]
+
+
+def test_derived_fixture_constrains_lds_read_source_into_arena(tmp_path, monkeypatch):
+    # Regression pin for FUN_24dd_3eaf: a derived routine that assembles the
+    # DS:SI read source from Word-parameter frame words (LDS SI,[BX+disp]) and
+    # reads it with LODSB must constrain those words into the owned arena, so
+    # the candidate's modelled memory matches the original on the observed read.
+    # Left free, the original reads non-zero residue from unmodelled physical
+    # memory while the candidate's zero-initialised memory reads 0, diverging on
+    # the compared AX/SI/DI.
+    target = tmp_path / "targets" / "liero"
+    asm_dir = target / "asm"
+    asm_dir.mkdir(parents=True)
+    (target / "config").mkdir()
+    (target / "config" / "routine_contracts.json").write_text(
+        '{"schema_version": 1, "functions": {}}'
+    )
+    (asm_dir / "FN.s").write_text(
+        "1000:0000  CLD\n"
+        "1000:0001  MOV BX,SP\n"
+        "1000:0002  MOV DX,DS\n"
+        "1000:0003  LDS SI,SS:[BX + 0XA]\n"
+        "1000:0007  LODSB SI\n"
+        "1000:0008  RETF 0XA\n"
+    )
+    monkeypatch.setattr(
+        target_packet,
+        "evidence_for_routine",
+        lambda *_args, **_kwargs: {"bytes": {"hex": "c3"}},
+    )
+    fixture = oracle.fixture(tmp_path, "liero", "FN")
+    assert fixture["far_pointer_source_words"] == [(3, 4)]
+    case = oracle.cases(fixture, "training")[0]
+    words = struct.unpack_from("<4H", case)
+    # SI offset (word 3) points into the owned arena; the DS segment (word 4,
+    # which lives in arena[0..1]) is the host segment.
+    assert 0x8200 <= words[3] <= 0x827F
+    assert case[8:10] == struct.pack("<H", oracle.HOST_SEGMENT)
+
+
 def test_derived_division_fixture_avoids_zero_low_bytes(tmp_path, monkeypatch):
     target = tmp_path / "targets" / "liero"
     asm_dir = target / "asm"
