@@ -1,8 +1,8 @@
 {
   "counts": {
-    "oracle_verified": 44,
+    "oracle_verified": 45,
     "reviewed_unattested": 10,
-    "unrecovered": 241
+    "unrecovered": 240
   },
   "functions": [
     {
@@ -219,7 +219,6 @@
         "FUN_24dd_3e7c",
         "FUN_1000_5aef",
         "FUN_1ec2_1008",
-        "FUN_1ec2_0dc8",
         "FUN_1000_4964",
         "FUN_1000_3d39",
         "FUN_1ec2_0895",
@@ -682,7 +681,6 @@
       "name": "FUN_1ec2_01df",
       "status": "unrecovered",
       "unverified_callees": [
-        "FUN_1ec2_0dc8",
         "FUN_1ec2_0e06"
       ]
     },
@@ -690,9 +688,7 @@
       "attempts": 0,
       "name": "FUN_1ec2_0386",
       "status": "unrecovered",
-      "unverified_callees": [
-        "FUN_1ec2_0dc8"
-      ]
+      "unverified_callees": []
     },
     {
       "attempts": 1,
@@ -719,8 +715,7 @@
       "name": "FUN_1ec2_0895",
       "status": "unrecovered",
       "unverified_callees": [
-        "FUN_24dd_4654",
-        "FUN_1ec2_0dc8"
+        "FUN_24dd_4654"
       ]
     },
     {
@@ -745,9 +740,7 @@
       "attempts": 0,
       "name": "FUN_1ec2_0b0d",
       "status": "unrecovered",
-      "unverified_callees": [
-        "FUN_1ec2_0dc8"
-      ]
+      "unverified_callees": []
     },
     {
       "attempts": 1,
@@ -759,9 +752,7 @@
       "attempts": 0,
       "name": "FUN_1ec2_0c3b",
       "status": "unrecovered",
-      "unverified_callees": [
-        "FUN_1ec2_0dc8"
-      ]
+      "unverified_callees": []
     },
     {
       "attempts": 0,
@@ -776,9 +767,9 @@
       "unverified_callees": []
     },
     {
-      "attempts": 0,
+      "attempts": 1,
       "name": "FUN_1ec2_0dc8",
-      "status": "unrecovered",
+      "status": "oracle_verified",
       "unverified_callees": []
     },
     {
@@ -2518,7 +2509,7 @@
       "unverified_callees": []
     }
   ],
-  "generated": "2026-12-14T11:16:45.351242+00:00",
+  "generated": "2026-12-14T23:22:56.934561+00:00",
   "oracle": "routine-trace-parity",
   "promotion_policy": "only matching oracle relpaths promote source",
   "schema_version": 2,
@@ -2536,6 +2527,7 @@
     "FUN_1ec2_09bd",
     "FUN_1ec2_0ae3",
     "FUN_1ec2_0c11",
+    "FUN_1ec2_0dc8",
     "FUN_1ec2_0e4a",
     "FUN_235c_04f3",
     "FUN_235c_06d7",

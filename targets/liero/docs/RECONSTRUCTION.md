@@ -6314,6 +6314,43 @@ path (llm4decompile, OOM-blocked), manual contract derivation, or manual
 oracle-gated recovery. All three are scope/resource decisions requiring an owner
 call; none may be substituted implicitly (no model switch, no gate lowering).
 
+### FUN_1ec2_0dc8 generated-body recovery and promotion (2026-12-14)
+
+`FUN_1ec2_0dc8` (the 62-byte callee-free drawing leaf reviewed 2026-11-02)
+now carries a faithful generated body and is promoted on the ledger
+(44->45, coverage 0.1525) through the sanctioned assistant-as-generator
+path (method `assistant-as-generator oracle-gated (routine-trace-parity)`).
+The body is generated deterministically by `engine/asm_emulator.py::translate`
+from binary-derived evidence (target packet + assembly parse + capability
+proposals) — the codebase's own generator: segment:offset LEmu emulation of
+the original bytes (frame `PUSH BP`/`BP:=SP`, OR value guard, signed row/col
+bounds vs 0 and `$9d`, `LES DI/ES` far pointer, `SHL`/`ADD` with 16-bit DI
+wrap, single-byte `ES:[DI]` store, LEAVE/RETF epilogue). It replaces the
+2026-11-02 historical manual Pascal linear-base draft, which disclaimed full
+recovery. `routine-trace-parity` passed 56/56 training + 56/56 terminal;
+promotion artifacts under `targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d/`
+(gitignored). Two earlier training-only runs are preserved as negative
+results (`eval-FUN_1ec2_0dc8-20261214`, `-20261214b`). The corpus
+placeholder guard blocked the first promotion attempt because the retained
+Ghidra reference comment read "(unmatched)"; the label was stale (the body
+now matches the Ghidra logic, differing only in memory model) and was
+reworded — the guard itself is untouched.
+
+Engine fix required for parity (generalisable, not per-routine): the
+asm_emulator entry-register seeding used parameter ORDINALS (`param_4->DX`)
+while the original harness seeds registers from case WORDS
+(`AX<-word0, BX<-word1, CX<-word2, DX<-word3, SI<-word1, DI<-word2`). For
+signatures whose early parameters span more than one word (Longint/Pointer/
+Pbyte occupy 2 words) the ordinal convention shifted BX/CX/DX; and 8-bit
+parameters (Char/Byte) cover a full case word but carry only the low byte,
+so seeding those registers from the parameter truncated the harness value
+on early-exit paths where the routine never rewrites the register. Seeding
+is now word-index based, with 8-bit slots marked unseedable (the probe
+already seeds all six registers from the full case words). Regression test:
+`tests/test_capability_dsl.py::test_entry_register_seeding_uses_case_word_indices`.
+Focused gate 127 passed; lint/typecheck clean; `recovery_results.json`
+regenerated with `--oracle routine-trace-parity` (oracle_verified 45).
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has

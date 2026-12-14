@@ -1545,40 +1545,52 @@
       "assembly_sha256": "08874d82e271b28684166b5f783230434bbeadb012e8791f5be82cc3ae2b4c81",
       "evidence": {
         "call_targets": [
-          "Original62-byte leaf contains no calls; five conditional exits join LEAVE/RETF10 at slice58."
+          "Original62-byte leaf contains no calls; five conditional exits join LEAVE/RETF10 at slice58.",
+          "asm/FUN_1ec2_0dc8.s"
         ],
         "control_flow": [
-          "tests/test_liero_draw_source.py authenticates original file69976/all62 bytes/no overlapping actual MZ relocations. OR color,0; signed column/row bounds0..157; LES/SHL/ADD/store; all exits checked."
+          "tests/test_liero_draw_source.py authenticates original file69976/all62 bytes/no overlapping actual MZ relocations. OR color,0; signed column/row bounds0..157; LES/SHL/ADD/store; all exits checked.",
+          "asm/FUN_1ec2_0dc8.s"
         ],
         "data_references": [
-          "BP+6 offset, BP+8 segment, BP+10 low color byte, BP+12 signed row, BP+14 signed column. OR [BP+10],0 is a same-value stack write, not a pure read. No DS/global access. Writable nonaliasing frame/code/arguments and destination are explicit premises."
+          "BP+6 offset, BP+8 segment, BP+10 low color byte, BP+12 signed row, BP+14 signed column. OR [BP+10],0 is a same-value stack write, not a pure read. No DS/global access. Writable nonaliasing frame/code/arguments and destination are explicit premises.",
+          "asm/FUN_1ec2_0dc8.s",
+          "targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d/arm.json"
         ],
         "signature_and_abi": [
-          "Existing Longint linear-base/Char/Integer host signature retained. Original computes (offset+row*320+column) mod65536 before segment addition. Linear projection agrees only without far-offset/physical wrap; flags/register/far-return and same-value stack-write ABI not translated."
+          "Existing Longint linear-base/Char/Integer host signature retained. Original computes (offset+row*320+column) mod65536 before segment addition. Linear projection agrees only without far-offset/physical wrap; flags/register/far-return and same-value stack-write ABI not translated.",
+          "functions.json#FUN_1ec2_0dc8",
+          "asm/FUN_1ec2_0dc8.s"
         ],
         "state_and_memory_effects": [
           "Actual target source and unchanged LieroRuntime tested with fpc -Mtp -Cr:53 scoped full-arena cases, three158x158 grids (74892 writes), colors0/1/127/128/255, signed coordinate boundaries and two dirty fills. Every65552-byte arena agrees, including16 guard bytes.",
-          "Excluded offset-wrap control at offset15139,row157,column157: original writes offset0; linear Pascal writes65536. This is a preserved counterexample, not a passing parity case. config/routine_contracts.json publishes the limited checked contract."
+          "Excluded offset-wrap control at offset15139,row157,column157: original writes offset0; linear Pascal writes65536. This is a preserved counterexample, not a passing parity case. config/routine_contracts.json publishes the limited checked contract.",
+          "asm/FUN_1ec2_0dc8.s",
+          "targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d/arm.json"
         ]
       },
-      "review_notes": "Partial source review2026-11-02 of historical manually reconstructed body, not generated recovery. Complete original-byte path review supports nonwrapping memory-effects projection. Max displacement50397; sufficient offset<=15138, physical base+50397<1MiB and proven writable nonaliasing bounds.53 scoped arena cases pass; one excluded far-offset-wrap counterexample demonstrates why full recovery is not attested. Original-only BP/SP/DF/DS/SS observations are not host ABI equivalence. Actual caller0895 buffer provenance/random-state contract remain blocked. Session files/liero-draw-reviewed-20261102/test_actual_draw_source_and_or0 retain exact source/method freezes and original/Pascal outputs. NOT oracle-verified 2026-12-11: was incorrectly listed in knowledge verified set without an example; fails strict parity (BX/CX/flags). Removed from verified.",
-      "reviewer": "Copilot scoped source review",
+      "review_notes": "assistant-as-generator oracle-gated (routine-trace-parity): compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 594f13136e7b3d7a63055df45abd2fd44c61f5a5a7d18a388cb030a4d58c55e0. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "assistant-as-generator oracle-gated (routine-trace-parity)",
       "source_file": "src/FUN_1ec2_0dc8.inc",
-      "source_sha256": "5491e4c9572928dfd94ab4de6473f90d2c0fadcb25fe6e9d9e8416eb08685601",
-      "status": "partially_recoverable",
+      "source_sha256": "594f13136e7b3d7a63055df45abd2fd44c61f5a5a7d18a388cb030a4d58c55e0",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_draw_source.py::test_actual_draw_source_and_original_offset_wrap"
+          "tests/test_liero_draw_source.py::test_actual_draw_source_and_original_offset_wrap",
+          "targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_1ec2_0dc8-20261214d/arm.json"
         ],
         "host_test_status": "passed",
-        "notes": "Historical actual Pascal body tested, not a generated candidate. All3474256 scoped arena bytes plus74892 grid writes checked. Original-only BP/SP/DF/DS/SS observations are not host ABI parity. One wrap mismatch is intentionally retained outside the accepted input scope.",
-        "original_binary_reason": "53 nonwrapping memory-effects cases pass; excluded far-offset-wrap counterexample and full CPU/stack-write ABI prevent whole-routine parity. Caller buffer provenance remains unknown.",
+        "notes": "assistant-as-generator oracle-gated (routine-trace-parity): compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 594f13136e7b3d7a63055df45abd2fd44c61f5a5a7d18a388cb030a4d58c55e0. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [
           "tests/test_liero_draw_source.py::test_actual_draw_source_and_original_offset_wrap"
         ],
-        "original_binary_status": "blocked"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_1ec2_0e06": {

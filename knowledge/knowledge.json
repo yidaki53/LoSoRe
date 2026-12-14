@@ -2,8 +2,8 @@
   "_experience_buffer": {
     "experience_buffer": {
       "assistant-as-generator oracle-gated (routine-trace-parity)": {
-        "attempts": 4,
-        "successes": 4
+        "attempts": 5,
+        "successes": 5
       },
       "bootstrap-move-forward-v2": {
         "attempts": 1,
@@ -295,7 +295,7 @@
       ]
     }
   },
-  "cumulative_reward": 5.0,
+  "cumulative_reward": 6.0,
   "current_function": "FUN_24dd_04f4",
   "current_target": "liero",
   "epsilon": 0.05,
@@ -18757,6 +18757,72 @@
         "next_state": "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=1.00|inst=0|callee=True|blocker=None|ver=53",
         "reward": 1.0,
         "state": "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=53"
+      },
+      {
+        "action": "assistant-as-generator oracle-gated (routine-trace-parity)",
+        "done": true,
+        "gate_outcome": {
+          "decision": {
+            "oracle": "routine-trace-parity",
+            "promotion_eligible": true,
+            "reason": "training and terminal parity passed",
+            "status": "verified",
+            "terminal": {
+              "compile": {
+                "returncode": 0,
+                "status": "passed"
+              },
+              "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/src/FUN_1ec2_0dc8.inc",
+              "source_sha256": "594f13136e7b3d7a63055df45abd2fd44c61f5a5a7d18a388cb030a4d58c55e0",
+              "suites": {
+                "terminal": {
+                  "candidate": {
+                    "cases": 56,
+                    "failures": [],
+                    "matches": 56,
+                    "status": "passed"
+                  },
+                  "original": {
+                    "cases": 56,
+                    "status": "passed"
+                  }
+                }
+              }
+            },
+            "training": {
+              "compile": {
+                "returncode": 0,
+                "status": "passed"
+              },
+              "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/src/FUN_1ec2_0dc8.inc",
+              "source_sha256": "594f13136e7b3d7a63055df45abd2fd44c61f5a5a7d18a388cb030a4d58c55e0",
+              "suites": {
+                "training": {
+                  "candidate": {
+                    "cases": 56,
+                    "failures": [],
+                    "matches": 56,
+                    "status": "passed"
+                  },
+                  "original": {
+                    "cases": 56,
+                    "status": "passed"
+                  }
+                }
+              }
+            }
+          },
+          "gate_status": "verified",
+          "method": "assistant-as-generator oracle-gated (routine-trace-parity)",
+          "oracle": "routine-trace-parity",
+          "outcome": "verified",
+          "promotion_eligible": true,
+          "reward": 1.0,
+          "verified": true
+        },
+        "next_state": "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=1.00|inst=0|callee=True|blocker=None|ver=54",
+        "reward": 1.0,
+        "state": "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=54"
       }
     ]
   },
@@ -18828,6 +18894,11 @@
         "verified": 1
       },
       "FUN_1ec2_0c11": {
+        "attempts": 1,
+        "last_result": "verified",
+        "verified": 1
+      },
+      "FUN_1ec2_0dc8": {
         "attempts": 1,
         "last_result": "verified",
         "verified": 1
@@ -19848,6 +19919,9 @@
         "assistant-as-generator oracle-gated (routine-trace-parity)": 0.2
       },
       "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=53": {
+        "assistant-as-generator oracle-gated (routine-trace-parity)": 0.2
+      },
+      "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=54": {
         "assistant-as-generator oracle-gated (routine-trace-parity)": 0.2
       },
       "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=0": {
@@ -36071,10 +36145,10 @@
           "status": "skipped"
         }
       },
-      "coverage": 0.1492,
+      "coverage": 0.1525,
       "coverage_oracle": "routine-trace-parity",
       "num_functions": 295,
-      "num_verified": 44,
+      "num_verified": 45,
       "verified": {
         "routine-trace-parity": [
           "FUN_1ea2_01f0",
@@ -36083,6 +36157,7 @@
           "FUN_1ec2_09bd",
           "FUN_1ec2_0ae3",
           "FUN_1ec2_0c11",
+          "FUN_1ec2_0dc8",
           "FUN_1ec2_0e4a",
           "FUN_235c_04f3",
           "FUN_235c_06d7",
@@ -36130,9 +36205,9 @@
       "verified": {}
     }
   },
-  "total_attempts": 241,
+  "total_attempts": 242,
   "total_failed": 114,
-  "total_verified": 61,
+  "total_verified": 62,
   "updated": "2026-12-14",
   "verified_pascal_examples": {
     "turbo-pascal-7": [
@@ -36926,6 +37001,21 @@
         "language": "pascal",
         "oracle": "routine-trace-parity",
         "pascal": "procedure FUN_24dd_3ed3(param_1: Word; param_2: Word; param_3: Word; param_4: Word);\nlabel emuL11, emuL19, emuL23, emuL24;\nvar emuStep: LongInt;\n    emuTemp1: LongInt;\n    emuTemp2: Boolean;\n    emuTemp3: LongInt;\n    emuTemp4: Boolean;\n    emuTemp5: LongInt;\n    emuTemp6: Boolean;\n    emuTemp7: LongInt;\n    emuTemp8: Boolean;\n    emuTemp9: LongInt;\n    emuTemp10: LongInt;\n    emuTemp11: Boolean;\n    emuTemp12: LongInt;\n    emuTemp13: Boolean;\n    emuTemp14: LongInt;\n    emuTemp15: Boolean;\n    emuTemp16: LongInt;\n    emuTemp17: Boolean;\nbegin\n  RegisterAX := Word(param_1);\n  RegisterBX := Word(param_2);\n  RegisterCX := Word(param_3);\n  RegisterDX := Word(param_4);\n  LEmuSetW(RegisterSS, ((RegisterSP + 4) and $ffff), Word(param_1));\n  LEmuSetW(RegisterSS, ((RegisterSP + 6) and $ffff), Word(param_2));\n  LEmuSetW(RegisterSS, ((RegisterSP + 8) and $ffff), Word(param_3));\n  LEmuSetW(RegisterSS, ((RegisterSP + 10) and $ffff), Word(param_4));\n  RegisterDirectionFlag := False;\n  RegisterBX := RegisterSP;\n  RegisterDX := RegisterDS;\n  RegisterDI := LEmuMemW(RegisterSS, (((RegisterBX) + ($c)) and $ffff));\n  RegisterES := LEmuMemW(RegisterSS, (((RegisterBX) + ($c) + ($2)) and $ffff));\n  RegisterSI := LEmuMemW(RegisterSS, (((RegisterBX) + ($8)) and $ffff));\n  RegisterDS := LEmuMemW(RegisterSS, (((RegisterBX) + ($8) + ($2)) and $ffff));\n  RegisterAX := (RegisterAX and $ff00) or (LEmuMemB(RegisterDS, (((RegisterSI)) and $ffff)) and $ff);\n  emuTemp1 := ((RegisterAX shr 8) and $ff) and $ff;\n  emuTemp2 := False;\n  emuTemp1 := (LongInt(emuTemp1) xor LongInt((((RegisterAX shr 8) and $ff) and $ff))) and $ff;\n  RegisterCarryFlag := emuTemp2;\n  RegisterZeroFlag := (emuTemp1) = 0;\n  RegisterSignFlag := ((emuTemp1) and $80) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterAX := (RegisterAX and $ff) or ((emuTemp1 and $ff) shl 8);\n  RegisterCX := LEmuMemW(RegisterSS, (((RegisterBX) + ($6)) and $ffff));\n  emuTemp3 := (RegisterCX) and $ffff;\n  emuTemp4 := False;\n  emuTemp3 := (LongInt(emuTemp3) or LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp4;\n  RegisterZeroFlag := (emuTemp3) = 0;\n  RegisterSignFlag := ((emuTemp3) and $8000) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterCX := emuTemp3;\n  if (not RegisterZeroFlag) and (RegisterSignFlag = RegisterOverflowFlag) then goto emuL11;\n  RegisterCX := $1;\n  emuL11:\n  emuTemp5 := (RegisterSI) and $ffff;\n  emuTemp6 := LongInt(emuTemp5) + LongInt(((RegisterCX) and $ffff)) > $ffff;\n  emuTemp5 := (LongInt(emuTemp5) + LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp6;\n  RegisterZeroFlag := (emuTemp5) = 0;\n  RegisterSignFlag := ((emuTemp5) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterSI) xor (emuTemp5)) and LongInt((RegisterCX) xor (emuTemp5)) and $8000) <> 0;\n  RegisterSI := emuTemp5;\n  emuTemp7 := (RegisterAX) and $ffff;\n  emuTemp8 := LongInt(emuTemp7) < LongInt(((RegisterCX) and $ffff));\n  emuTemp7 := (LongInt(emuTemp7) - LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp8;\n  RegisterZeroFlag := (emuTemp7) = 0;\n  RegisterSignFlag := ((emuTemp7) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterAX) xor (RegisterCX)) and LongInt((RegisterAX) xor (emuTemp7)) and $8000) <> 0;\n  RegisterAX := emuTemp7;\n  if RegisterCarryFlag then goto emuL23;\n  emuTemp9 := (LongInt(RegisterAX) + 1) and $ffff;\n  RegisterZeroFlag := (emuTemp9) = 0;\n  RegisterSignFlag := ((emuTemp9) and $8000) <> 0;\n  RegisterOverflowFlag := (RegisterAX) = $7fff;\n  RegisterAX := emuTemp9;\n  RegisterCX := LEmuMemW(RegisterSS, (((RegisterBX) + ($4)) and $ffff));\n  emuTemp10 := (RegisterCX) and $ffff;\n  emuTemp11 := False;\n  emuTemp10 := (LongInt(emuTemp10) or LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp11;\n  RegisterZeroFlag := (emuTemp10) = 0;\n  RegisterSignFlag := ((emuTemp10) and $8000) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterCX := emuTemp10;\n  if RegisterSignFlag = RegisterOverflowFlag then goto emuL19;\n  emuTemp12 := (RegisterCX) and $ffff;\n  emuTemp13 := False;\n  emuTemp12 := (LongInt(emuTemp12) xor LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp13;\n  RegisterZeroFlag := (emuTemp12) = 0;\n  RegisterSignFlag := ((emuTemp12) and $8000) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterCX := emuTemp12;\n  emuL19:\n  emuTemp14 := (RegisterAX) and $ffff;\n  emuTemp15 := LongInt(emuTemp14) < LongInt(((RegisterCX) and $ffff));\n  emuTemp14 := (LongInt(emuTemp14) - LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp15;\n  RegisterZeroFlag := (emuTemp14) = 0;\n  RegisterSignFlag := ((emuTemp14) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterAX) xor (RegisterCX)) and LongInt((RegisterAX) xor (emuTemp14)) and $8000) <> 0;\n  if RegisterCarryFlag or RegisterZeroFlag then goto emuL24;\n  RegisterAX := RegisterCX;\n  goto emuL24;\n  emuL23:\n  emuTemp16 := (RegisterAX) and $ffff;\n  emuTemp17 := False;\n  emuTemp16 := (LongInt(emuTemp16) xor LongInt(((RegisterAX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp17;\n  RegisterZeroFlag := (emuTemp16) = 0;\n  RegisterSignFlag := ((emuTemp16) and $8000) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterAX := emuTemp16;\n  emuL24:\n  emuStep := 1;\n  if RegisterDirectionFlag then emuStep := -1;\n  begin\n\n      LEmuSetB(RegisterES, RegisterDI, (RegisterAX and $ff));\n      RegisterDI := (LongInt(RegisterDI) + emuStep * 1) and $ffff;\n  end;\n\n  RegisterCX := RegisterAX;\n  emuStep := 1;\n  if RegisterDirectionFlag then emuStep := -1;\n  while RegisterCX <> 0 do\n  begin\n\n      LEmuSetB(RegisterES, RegisterDI, LEmuMemB(RegisterDS, RegisterSI));\n      RegisterSI := (LongInt(RegisterSI) + emuStep * 1) and $ffff;\n      RegisterDI := (LongInt(RegisterDI) + emuStep * 1) and $ffff;\n      Dec(RegisterCX);\n  end;\n\n  RegisterDS := RegisterDX;\nend;\n{$IFNDEF LEMU_RUNTIME_HELPERS}\nfunction LEmuMemB(segmentWord, offsetWord: Word): Byte;\nbegin\n  LEmuMemB := RealModeMemory[((LongInt(segmentWord) shl 4) + offsetWord) and $fffff];\nend;\nfunction LEmuMemW(segmentWord, offsetWord: Word): Word;\nvar address: LongInt;\nbegin\n  address := ((LongInt(segmentWord) shl 4) + offsetWord) and $fffff;\n  LEmuMemW := RealModeMemory[address] or (RealModeMemory[address + 1] shl 8);\nend;\nprocedure LEmuSetB(segmentWord, offsetWord: Word; value: Byte);\nbegin\n  RealModeMemory[((LongInt(segmentWord) shl 4) + offsetWord) and $fffff] := value;\nend;\nprocedure LEmuSetW(segmentWord, offsetWord: Word; value: Word);\nvar address: LongInt;\nbegin\n  address := ((LongInt(segmentWord) shl 4) + offsetWord) and $fffff;\n  RealModeMemory[address] := value and $ff;\n  RealModeMemory[address + 1] := (value shr 8) and $ff;\nend;\nprocedure LEmuPush(value: Word);\nbegin\n  RegisterSP := (RegisterSP - 2) and $ffff;\n  LEmuSetW(RegisterSS, RegisterSP, value);\nend;\nfunction LEmuPop: Word;\nbegin\n  LEmuPop := LEmuMemW(RegisterSS, RegisterSP);\n  RegisterSP := (RegisterSP + 2) and $ffff;\nend;\nfunction LEmuSigned16(valueWord: Word): LongInt;\nvar signedValue: LongInt;\nbegin\n  signedValue := LongInt(valueWord);\n  if (valueWord and $8000) <> 0 then signedValue := signedValue - $10000;\n  LEmuSigned16 := signedValue;\nend;\n{$DEFINE LEMU_RUNTIME_HELPERS}\n{$ENDIF}",
+        "platform": "dos",
+        "target": "liero",
+        "verification_status": "verified",
+        "verified_at": "2026-12-14"
+      },
+      {
+        "asm": "; FUN_1ec2_0dc8  entry=1ec2:0dc8 size=62\n1ec2:0dc8  PUSH BP\n1ec2:0dc9  MOV BP,SP\n1ec2:0dcb  OR byte ptr [BP + 0xa],0x0\n1ec2:0dcf  JZ 0x1000:fa22\n1ec2:0dd1  MOV BX,word ptr [BP + 0xc]\n1ec2:0dd4  MOV CX,word ptr [BP + 0xe]\n1ec2:0dd7  CMP CX,0x0\n1ec2:0dda  JL 0x1000:fa22\n1ec2:0ddc  CMP CX,0x9d\n1ec2:0de0  JG 0x1000:fa22\n1ec2:0de2  CMP BX,0x0\n1ec2:0de5  JL 0x1000:fa22\n1ec2:0de7  CMP BX,0x9d\n1ec2:0deb  JG 0x1000:fa22\n1ec2:0ded  LES DI,[BP + 0x6]\n1ec2:0df0  SHL BX,0x6\n1ec2:0df3  ADD DI,BX\n1ec2:0df5  SHL BX,0x2\n1ec2:0df8  ADD DI,BX\n1ec2:0dfa  ADD DI,CX\n1ec2:0dfc  MOV AL,byte ptr [BP + 0xa]\n1ec2:0dff  MOV byte ptr ES:[DI],AL\n1ec2:0e02  LEAVE\n1ec2:0e03  RETF 0xa\n",
+        "calling_convention": null,
+        "compiler": "turbo-pascal-7",
+        "decomp_c": "",
+        "example_id": "80ef370bf5e9fe7b1aa35ed40b34d7e4c1bb62e30374ab8b37b6f996e1c03b54",
+        "fn": "FUN_1ec2_0dc8",
+        "language": "pascal",
+        "oracle": "routine-trace-parity",
+        "pascal": "{ liero::FUN_1ec2_0dc8 - body generated by engine/asm_emulator.py::translate\n  from binary-derived evidence (deterministic asm->LEmu translation of the\n  original bytes): faithful segment:offset emulation with 16-bit DI wrap,\n  no linear projection. Writes param_2 as one byte to ES:[param_1 +\n  param_3*$140 + param_4] when param_2 <> 0 and both indices are within\n  [0,$9d] (signed bounds check).\n  Review reference: Ghidra decompiler C for this function is embedded below\n  as a comment. Original assembly retained in asm/FUN_1ec2_0dc8.s\n  (INCLUDE_ASM residue).\n}\n\n\n\n// --- reference: Ghidra decompiler C (linear-projection hypothesis; this\n// --- body emulates the original segment:offset bytes faithfully) ---\n// \n// void __stdcall16far FUN_1ec2_0dc8(undefined4 param_1,char param_2,int param_3,int param_4)\n// \n// {\n//   if (param_2 != '\\0') {\n//     if ((((-1 < param_4) && (param_4 < 0x9e)) && (-1 < param_3)) && (param_3 < 0x9e)) {\n//       *(char *)((int)param_1 + param_3 * 0x140 + param_4) = param_2;\n//     }\n//   }\n//   return;\n// }\n// \n// --- end reference ---\n\nprocedure FUN_1ec2_0dc8(param_1: Longint; param_2: Char; param_3: Integer; param_4: Integer);\nlabel emuL22;\nvar emuStep: LongInt;\n    emuTemp1: LongInt;\n    emuTemp2: Boolean;\n    emuTemp3: LongInt;\n    emuTemp4: Boolean;\n    emuTemp5: LongInt;\n    emuTemp6: Boolean;\n    emuTemp7: LongInt;\n    emuTemp8: Boolean;\n    emuTemp9: LongInt;\n    emuTemp10: Boolean;\n    emuTemp11: LongInt;\n    emuTemp12: Boolean;\n    emuTemp13: LongInt;\n    emuTemp14: LongInt;\n    emuTemp15: Boolean;\n    emuTemp16: LongInt;\n    emuTemp17: Boolean;\n    emuTemp18: LongInt;\n    emuTemp19: LongInt;\n    emuTemp20: Boolean;\n    emuTemp21: LongInt;\n    emuTemp22: Boolean;\nbegin\n  RegisterAX := Word(param_1);\n  RegisterBX := Word(param_1 shr 16);\n  RegisterDX := Word(param_3);\n  RegisterSI := Word(param_1 shr 16);\n  LEmuSetW(RegisterSS, ((RegisterSP + 4) and $ffff), Word(param_1));\n  LEmuSetW(RegisterSS, ((RegisterSP + 6) and $ffff), Word(param_1 shr 16));\n  LEmuSetW(RegisterSS, ((RegisterSP + 8) and $ffff), Word(param_2));\n  LEmuSetW(RegisterSS, ((RegisterSP + 10) and $ffff), Word(param_3));\n  LEmuSetW(RegisterSS, ((RegisterSP + 12) and $ffff), Word(param_4));\n  LEmuPush(RegisterBP);\n  RegisterBP := RegisterSP;\n  emuTemp1 := (LEmuMemB(RegisterSS, (((RegisterBP) + ($a)) and $ffff))) and $ff;\n  emuTemp2 := False;\n  emuTemp1 := (LongInt(emuTemp1) or LongInt((($0) and $ff))) and $ff;\n  RegisterCarryFlag := emuTemp2;\n  RegisterZeroFlag := (emuTemp1) = 0;\n  RegisterSignFlag := ((emuTemp1) and $80) <> 0;\n  RegisterOverflowFlag := False;\n  LEmuSetB(RegisterSS, (((RegisterBP) + ($a)) and $ffff), emuTemp1);\n  if RegisterZeroFlag then goto emuL22;\n  RegisterBX := LEmuMemW(RegisterSS, (((RegisterBP) + ($c)) and $ffff));\n  RegisterCX := LEmuMemW(RegisterSS, (((RegisterBP) + ($e)) and $ffff));\n  emuTemp3 := (RegisterCX) and $ffff;\n  emuTemp4 := LongInt(emuTemp3) < LongInt((($0) and $ffff));\n  emuTemp3 := (LongInt(emuTemp3) - LongInt((($0) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp4;\n  RegisterZeroFlag := (emuTemp3) = 0;\n  RegisterSignFlag := ((emuTemp3) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterCX) xor ($0)) and LongInt((RegisterCX) xor (emuTemp3)) and $8000) <> 0;\n  if RegisterSignFlag <> RegisterOverflowFlag then goto emuL22;\n  emuTemp5 := (RegisterCX) and $ffff;\n  emuTemp6 := LongInt(emuTemp5) < LongInt((($9d) and $ffff));\n  emuTemp5 := (LongInt(emuTemp5) - LongInt((($9d) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp6;\n  RegisterZeroFlag := (emuTemp5) = 0;\n  RegisterSignFlag := ((emuTemp5) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterCX) xor ($9d)) and LongInt((RegisterCX) xor (emuTemp5)) and $8000) <> 0;\n  if (not RegisterZeroFlag) and (RegisterSignFlag = RegisterOverflowFlag) then goto emuL22;\n  emuTemp7 := (RegisterBX) and $ffff;\n  emuTemp8 := LongInt(emuTemp7) < LongInt((($0) and $ffff));\n  emuTemp7 := (LongInt(emuTemp7) - LongInt((($0) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp8;\n  RegisterZeroFlag := (emuTemp7) = 0;\n  RegisterSignFlag := ((emuTemp7) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterBX) xor ($0)) and LongInt((RegisterBX) xor (emuTemp7)) and $8000) <> 0;\n  if RegisterSignFlag <> RegisterOverflowFlag then goto emuL22;\n  emuTemp9 := (RegisterBX) and $ffff;\n  emuTemp10 := LongInt(emuTemp9) < LongInt((($9d) and $ffff));\n  emuTemp9 := (LongInt(emuTemp9) - LongInt((($9d) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp10;\n  RegisterZeroFlag := (emuTemp9) = 0;\n  RegisterSignFlag := ((emuTemp9) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterBX) xor ($9d)) and LongInt((RegisterBX) xor (emuTemp9)) and $8000) <> 0;\n  if (not RegisterZeroFlag) and (RegisterSignFlag = RegisterOverflowFlag) then goto emuL22;\n  RegisterDI := LEmuMemW(RegisterSS, (((RegisterBP) + ($6)) and $ffff));\n  RegisterES := LEmuMemW(RegisterSS, (((RegisterBP) + ($6) + ($2)) and $ffff));\n  emuTemp13 := ($6) and $1f;\n  emuTemp11 := (RegisterBX) and $ffff;\n  if emuTemp13 = 0 then begin\n    emuTemp12 := RegisterCarryFlag;\n  end else if emuTemp13 >= 16 then begin\n    emuTemp11 := 0;\n    emuTemp12 := False;\n    RegisterZeroFlag := True;\n  end else begin\n    emuTemp12 := ((emuTemp11) shr (16 - emuTemp13)) and 1 <> 0;\n    emuTemp11 := (emuTemp11 shl emuTemp13) and $ffff;\n    RegisterZeroFlag := (emuTemp11) = 0;\n  end;\n  RegisterSignFlag := ((emuTemp11) and $8000) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterBX := emuTemp11;\n  emuTemp14 := (RegisterDI) and $ffff;\n  emuTemp15 := LongInt(emuTemp14) + LongInt(((RegisterBX) and $ffff)) > $ffff;\n  emuTemp14 := (LongInt(emuTemp14) + LongInt(((RegisterBX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp15;\n  RegisterZeroFlag := (emuTemp14) = 0;\n  RegisterSignFlag := ((emuTemp14) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterDI) xor (emuTemp14)) and LongInt((RegisterBX) xor (emuTemp14)) and $8000) <> 0;\n  RegisterDI := emuTemp14;\n  emuTemp18 := ($2) and $1f;\n  emuTemp16 := (RegisterBX) and $ffff;\n  if emuTemp18 = 0 then begin\n    emuTemp17 := RegisterCarryFlag;\n  end else if emuTemp18 >= 16 then begin\n    emuTemp16 := 0;\n    emuTemp17 := False;\n    RegisterZeroFlag := True;\n  end else begin\n    emuTemp17 := ((emuTemp16) shr (16 - emuTemp18)) and 1 <> 0;\n    emuTemp16 := (emuTemp16 shl emuTemp18) and $ffff;\n    RegisterZeroFlag := (emuTemp16) = 0;\n  end;\n  RegisterSignFlag := ((emuTemp16) and $8000) <> 0;\n  RegisterOverflowFlag := False;\n  RegisterBX := emuTemp16;\n  emuTemp19 := (RegisterDI) and $ffff;\n  emuTemp20 := LongInt(emuTemp19) + LongInt(((RegisterBX) and $ffff)) > $ffff;\n  emuTemp19 := (LongInt(emuTemp19) + LongInt(((RegisterBX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp20;\n  RegisterZeroFlag := (emuTemp19) = 0;\n  RegisterSignFlag := ((emuTemp19) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterDI) xor (emuTemp19)) and LongInt((RegisterBX) xor (emuTemp19)) and $8000) <> 0;\n  RegisterDI := emuTemp19;\n  emuTemp21 := (RegisterDI) and $ffff;\n  emuTemp22 := LongInt(emuTemp21) + LongInt(((RegisterCX) and $ffff)) > $ffff;\n  emuTemp21 := (LongInt(emuTemp21) + LongInt(((RegisterCX) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp22;\n  RegisterZeroFlag := (emuTemp21) = 0;\n  RegisterSignFlag := ((emuTemp21) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((RegisterDI) xor (emuTemp21)) and LongInt((RegisterCX) xor (emuTemp21)) and $8000) <> 0;\n  RegisterDI := emuTemp21;\n  RegisterAX := (RegisterAX and $ff00) or (LEmuMemB(RegisterSS, (((RegisterBP) + ($a)) and $ffff)) and $ff);\n  LEmuSetB(RegisterES, (((RegisterDI)) and $ffff), (RegisterAX and $ff));\n  emuL22:\n  RegisterSP := RegisterBP;\n  RegisterBP := LEmuPop();\nend;\n{$IFNDEF LEMU_RUNTIME_HELPERS}\nfunction LEmuMemB(segmentWord, offsetWord: Word): Byte;\nbegin\n  LEmuMemB := RealModeMemory[((LongInt(segmentWord) shl 4) + offsetWord) and $fffff];\nend;\nfunction LEmuMemW(segmentWord, offsetWord: Word): Word;\nvar address: LongInt;\nbegin\n  address := ((LongInt(segmentWord) shl 4) + offsetWord) and $fffff;\n  LEmuMemW := RealModeMemory[address] or (RealModeMemory[address + 1] shl 8);\nend;\nprocedure LEmuSetB(segmentWord, offsetWord: Word; value: Byte);\nbegin\n  RealModeMemory[((LongInt(segmentWord) shl 4) + offsetWord) and $fffff] := value;\nend;\nprocedure LEmuSetW(segmentWord, offsetWord: Word; value: Word);\nvar address: LongInt;\nbegin\n  address := ((LongInt(segmentWord) shl 4) + offsetWord) and $fffff;\n  RealModeMemory[address] := value and $ff;\n  RealModeMemory[address + 1] := (value shr 8) and $ff;\nend;\nprocedure LEmuPush(value: Word);\nbegin\n  RegisterSP := (RegisterSP - 2) and $ffff;\n  LEmuSetW(RegisterSS, RegisterSP, value);\nend;\nfunction LEmuPop: Word;\nbegin\n  LEmuPop := LEmuMemW(RegisterSS, RegisterSP);\n  RegisterSP := (RegisterSP + 2) and $ffff;\nend;\nfunction LEmuSigned16(valueWord: Word): LongInt;\nvar signedValue: LongInt;\nbegin\n  signedValue := LongInt(valueWord);\n  if (valueWord and $8000) <> 0 then signedValue := signedValue - $10000;\n  LEmuSigned16 := signedValue;\nend;\n{$DEFINE LEMU_RUNTIME_HELPERS}\n{$ENDIF}",
         "platform": "dos",
         "target": "liero",
         "verification_status": "verified",
