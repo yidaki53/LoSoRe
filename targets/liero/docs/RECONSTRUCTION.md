@@ -5103,9 +5103,15 @@ state before relying on those registers.
 The string helpers `FUN_24dd_3e95`, `FUN_24dd_3eaf`, and `FUN_24dd_3ed3` copy
 length-prefixed byte strings, with the latter two applying a maximum length or
 start-position/length slice. Host tests exercise these data effects with linear
-pointers. Original-binary probes are still needed to verify 16:16 far-pointer
-behavior and register/ABI effects; these routines are source-recovered but not
-counted as behavior-verified.
+pointers. All three are now oracle-verified under `routine-trace-parity` (56/56
+training and 56/56 terminal; compile passed; original and candidate matched both
+frozen suites), promoted through `engine/oracle_gate.py`. `FUN_24dd_3ed3` had
+been demoted in the 2026-12-11 strict sweep (0/56, AX/SI/DI) because the
+oracle's read-source far-pointer derivation was gated on `LODS*` and did not fire
+for its `MOV AL,[SI]` read ahead of a `MOVSB`, leaving the LDS-loaded source
+words unconstrained; generalising that derivation in
+`engine/contract_oracle.py` to also fire on `MOV reg,[SI]` restores parity.
+Scoped routine-level evidence; not full-ABI or normal-program proof.
 
 `FUN_24dd_3fb1` writes a two-byte length-prefixed value (`1`, then the supplied
 byte). Its guarded host pointer test passes; far-pointer and register/ABI effects

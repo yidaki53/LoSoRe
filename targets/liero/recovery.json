@@ -7060,7 +7060,9 @@
           "asm/FUN_24dd_3ed3.s",
           "decomp/FUN_24dd_3ed3.c",
           "trials/direct/liero/FUN_24dd_3ed3/eval",
-          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json"
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json",
+          "targets/liero/runs/eval-FUN_24dd_3ed3-20261213",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_24dd_3ed3-20261213/arm.json"
         ],
         "signature_and_abi": [
           "functions.json#FUN_24dd_3ed3",
@@ -7070,24 +7072,28 @@
           "asm/FUN_24dd_3ed3.s",
           "tests/test_liero_runtime.pas",
           "trials/direct/liero/FUN_24dd_3ed3/eval",
-          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json"
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json",
+          "targets/liero/runs/eval-FUN_24dd_3ed3-20261213",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_24dd_3ed3-20261213/arm.json"
         ]
       },
-      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3ed3.",
-      "reviewer": "generic-ir-v1",
+      "review_notes": "assistant-as-generator oracle-gated (routine-trace-parity): compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "assistant-as-generator oracle-gated (routine-trace-parity)",
       "source_file": "src/FUN_24dd_3ed3.inc",
       "source_sha256": "175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65",
-      "status": "partially_recoverable",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
           "tests/test_liero_runtime.pas",
           "trials/direct/liero/FUN_24dd_3ed3/eval",
-          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json"
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3ed3/eval/arm.json",
+          "targets/liero/runs/eval-FUN_24dd_3ed3-20261213",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_24dd_3ed3-20261213/arm.json"
         ],
-        "host_test_status": "failed",
-        "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "host_test_status": "passed",
+        "notes": "assistant-as-generator oracle-gated (routine-trace-parity): compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 175498cc2ba3f4b27bf578d7ae2e3cb9d2fbbf2791e45bbdd34381a2416c2d65. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
         "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
         "original_binary_status": "not_required"
