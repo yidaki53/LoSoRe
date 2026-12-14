@@ -6158,6 +6158,25 @@ with the dereference, so constraining it would be a unique-pattern patch with a
 single caller — not generalisable. Recorded as a known fixture limitation; the
 routine stays `partially_recoverable`.
 
+### `FUN_24dd_3f86` reviewed-declaration far-pointer fixture gap (2026-12-14)
+
+Re-evaluated under the current engine: 43/56 training (up from 0/56 at the
+2026-12-11 demotion), with 13 cases diverging on AX (offset 0) and the masked
+flags word. On every failing case the candidate's final AX is `0x0000` while the
+original's is non-zero: the candidate reads modelled zero at the far-pointer
+targets and the original reads real memory. The read-source derivation
+(`_derived_far_pointer_source_words`), which pins an `LDS`-loaded DS:SI target
+into the owned arena, is gated to `derived`/`derived-composed` declarations;
+3f86 carries a `reviewed` contract (its primary oracle is the scoped
+`liero-compare-routine-probe`), so the derivation is off and both of its pointer
+targets stay unconstrained. Contrast `FUN_24dd_3f14` (`derived`), which receives
+`far_pointer_source_words=[(0, 1)]` and verifies 56/56 with the same `LES`-frame
+plus-read shape. Even if enabled, the derivation would cover only 3f86's `LDS SI`
+side, not its `LES DI` + `MOV AH,ES:[DI]` read. Closing this is a broader engine
+change (extend the derivation to ES:DI reads and enable it for reviewed
+declarations), not a per-routine patch; 3f86 stays `partially_recoverable` under
+routine-trace-parity.
+
 ### Dangling evidence references
 
 The 2026-11-29 gate notes in `"targets/liero/recovery.json"` and the demotion
