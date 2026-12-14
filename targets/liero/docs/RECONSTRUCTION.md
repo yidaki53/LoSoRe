@@ -6177,6 +6177,30 @@ change (extend the derivation to ES:DI reads and enable it for reviewed
 declarations), not a per-routine patch; 3f86 stays `partially_recoverable` under
 routine-trace-parity.
 
+### `FUN_24dd_4654` composed code-segment constant fixture gap (2026-12-14)
+
+`FUN_24dd_4654` passes the contract-oracle support check as a composed trace
+(its near-call to the verified `FUN_24dd_46b1` is inlined), but the composed
+fixture is unsound for the RNG multiplier read. The callee advances state with
+`MUL word ptr CS:[0x46e7]`, a code-segment (CS-relative) absolute read. The
+fixture derivation (`_derived_high_absolute_memory_words`) collects `0x46e7`
+into `absolute_memory_words` without regard to the operand's segment prefix,
+and the trace harness seeds those words into the data segment (`ES=DS=$0x2000`,
+`ABSOLUTE_HOST_SEGMENT`) while `CS` stays the COM load segment. The original's
+`CS:[0x46e7]` read therefore never lands on the seeded word; the mechanism for
+code-segment seeding is `code_memory_windows`, which is empty for this fixture.
+A scan of the 295 routine listings finds 7 routines with any `CS:` memory
+operand but only 4 code-segment absolute operands (`FUN_24dd_46b1`,
+`FUN_24dd_3054`, `FUN_24dd_1f27`, `FUN_24dd_31a6`); of those only
+`FUN_24dd_4654` (via its composed callee) sits in the fixture-supported
+frontier, while the rest are `supported=False`, blocked by branch/call/unsafe
+categories a segment fix would not unblock. Routing CS-relative absolute reads
+into `code_memory_windows` is generalisable but would unblock a single frontier
+routine and still needs a `RealModeMemory`->`CodeMemory` sync for the
+candidate's `CodeMemory[$46e7]` read, so it is not a justified bounded batch.
+Recorded as a known fixture limitation; the routine stays `partially_recoverable`
+under routine-trace-parity.
+
 ### Dangling evidence references
 
 The 2026-11-29 gate notes in `"targets/liero/recovery.json"` and the demotion
