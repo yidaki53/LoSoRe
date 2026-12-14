@@ -272,8 +272,9 @@ def _derived_far_pointer_source_words(instructions: Any) -> list[tuple[int, int]
     """``(offset_word, segment_word)`` pairs that ``LDS SI`` loads the DS:SI read
     source from.
 
-    ``LODSB/LODSW/LOSD`` read ``DS:SI`` into ``AL/AX`` - a register the compared
-    trace observes.  When SI/DS are assembled from frame words via
+    ``LODSB/LODSW/LOSD`` read ``DS:SI`` into ``AL/AX`` and ``MOV reg,[SI]``
+    reads ``DS:SI`` into a general register - compared registers the trace
+    observes.  When SI/DS are assembled from frame words via
     ``LDS SI,[BX+disp]`` those words must point into the owned arena so the
     candidate's modelled memory matches the original's real memory on the read.
     This is the read-side analog of ``string_destination_mode`` (which constrains
@@ -281,6 +282,8 @@ def _derived_far_pointer_source_words(instructions: Any) -> list[tuple[int, int]
     their source content flows to the (unobserved, out-of-arena) destination, so
     the compared registers depend only on pointer arithmetic that both sides
     compute identically - constraining them would needlessly narrow the corpus.
+    (A ``MOVSB`` whose source was separately read into a register is covered by
+    that register read, not by the string op itself.)
     Frame layout: ``[BX+4]`` is argument word 0 (the four-byte far return address
     occupies ``[BX+0..3]``), so ``[BX+disp]`` is word ``(disp - 4) // 2``.
     """
@@ -293,7 +296,18 @@ def _derived_far_pointer_source_words(instructions: Any) -> list[tuple[int, int]
         re.IGNORECASE,
     )
     lods = re.compile(r"^LODS[ABWD]\b", re.IGNORECASE)
-    if not any(lods.match(line.strip()) for line in lines):
+    # A read of DS:SI into a compared register reaches the trace: LODS* loads
+    # AL/AX and MOV reg,[SI] loads a general register. MOVS*/STOS* alone are not
+    # a trigger (their source flows to the unobserved destination); a MOVSB whose
+    # source was ALSO read into a register is covered by that register read.
+    mov_reg_from_si = re.compile(
+        r"^MOV\s+\w+\s*,\s*(?:(?:BYTE|WORD|DWORD)\s+PTR\s+)?\[\s*SI\s*\]",
+        re.IGNORECASE,
+    )
+    if not any(
+        lods.match(line.strip()) or mov_reg_from_si.match(line.strip())
+        for line in lines
+    ):
         return []
     pairs: list[tuple[int, int]] = []
     for line in lines:

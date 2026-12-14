@@ -280,19 +280,27 @@ def test_derived_string_fixture_keeps_destination_in_arena(tmp_path, monkeypatch
 
 
 def test_derived_far_pointer_source_words_detects_lds_read_source():
-    # LODS* reads DS:SI into AL/AX, a register the compared trace observes, so
-    # the frame words LDS SI assembles DS:SI from must point into the owned
-    # arena.  [BX+disp] is word (disp - 4) // 2 (the four-byte far return
-    # address occupies [BX+0..3]).  MOVS*/STOS* alone do not trigger it: their
-    # source content flows to the unobserved destination, so constraining it
-    # would needlessly narrow the corpus.
+    # LODS* (into AL/AX) and MOV reg,[SI] (into a general register) read DS:SI
+    # into registers the compared trace observes, so the frame words LDS SI
+    # assembles DS:SI from must point into the owned arena.  [BX+disp] is word
+    # (disp - 4) // 2 (the four-byte far return address occupies [BX+0..3]).
+    # MOVS*/STOS* alone do not trigger it: their source content flows to the
+    # unobserved destination, so constraining it would needlessly narrow the
+    # corpus.
     assert oracle._derived_far_pointer_source_words(
         ["CLD", "LDS SI,SS:[BX + 0XA]", "LODSB SI", "RETF 0XA"]
     ) == [(3, 4)]
-    # No LODS* -> source content is unobserved; leave the corpus alone.
+    # No register read of the source (no LODS*, no MOV reg,[SI]) -> the source
+    # content flows only to the unobserved destination; leave the corpus alone.
     assert oracle._derived_far_pointer_source_words(
         ["LDS SI,SS:[BX + 0XA]", "MOVSB.REP ES:DI,SI", "RETF 0XA"]
     ) == []
+    # MOV reg,[SI] reads DS:SI into a compared general register (the FUN_24dd_3ed3
+    # pattern: MOV AL,BYTE PTR [SI] ahead of a MOVSB), so it triggers too.
+    assert oracle._derived_far_pointer_source_words(
+        ["LDS SI,SS:[BX + 0X8]", "MOV AL,BYTE PTR [SI]",
+         "MOVSB.REP ES:DI,SI", "RETF 0X8"]
+    ) == [(2, 3)]
     # LODS* with no LDS SI load -> nothing to constrain.
     assert oracle._derived_far_pointer_source_words(["LODSB SI", "RETF 0XA"]) == []
     # Decimal displacement form is accepted too.
