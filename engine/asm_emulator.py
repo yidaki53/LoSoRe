@@ -1236,7 +1236,6 @@ class _Translator:
                 for param in (part.strip() for part in names.split(",")):
                     params.append(f"{param}: {type_name.title()}")
                     param_specs.append((param, type_name.lower()))
-        param_names = [param for param, _ in param_specs]
         declaration = (
             f"procedure {self.name}({'; '.join(params)});" if params
             else f"procedure {self.name};"
@@ -1405,11 +1404,44 @@ class _Translator:
             ],
             "begin",
         ]
-        entry_registers = ("RegisterAX", "RegisterBX", "RegisterCX", "RegisterDX",
-                           "RegisterSI", "RegisterDI")
-        for index, param in enumerate(param_names):
-            if index < len(entry_registers):
-                lines.append(f"  {entry_registers[index]} := Word({param});")
+        # Entry-register seeding mirrors the original harness, which loads
+        # registers from case WORDS rather than parameter ordinals:
+        # AX<-word0, BX<-word1, CX<-word2, DX<-word3, SI<-word1, DI<-word2.
+        # Multi-word parameters (longint/pointer/pbyte, matching the
+        # fixture's argument-word rule) occupy consecutive words, so seeding
+        # by parameter ordinal would shift BX/CX/DX for every signature
+        # whose early parameters span more than one word. 8-bit parameters
+        # (char/byte) cover a full case word but the parameter value only
+        # carries the low byte, so those slots are marked unseedable: the
+        # probe already seeded the registers from the full case words and
+        # overwriting them with a truncated value would break parity on
+        # early-exit paths where the routine never rewrites the register.
+        entry_frame_words = ("longint", "pointer", "pbyte")
+        eight_bit_words = ("char", "byte")
+        word_slots: dict[int, str | None] = {}
+        word_index = 0
+        for param, type_name in param_specs:
+            if word_index not in word_slots:
+                word_slots[word_index] = (
+                    None if type_name in eight_bit_words else f"Word({param})"
+                )
+            if type_name in entry_frame_words:
+                if word_index + 1 not in word_slots:
+                    word_slots[word_index + 1] = f"Word({param} shr 16)"
+                word_index += 2
+            else:
+                word_index += 1
+        for slot, reg in (
+            (0, "RegisterAX"),
+            (1, "RegisterBX"),
+            (2, "RegisterCX"),
+            (3, "RegisterDX"),
+            (1, "RegisterSI"),
+            (2, "RegisterDI"),
+        ):
+            expression = word_slots.get(slot)
+            if expression is not None:
+                lines.append(f"  {reg} := {expression};")
         offset = self.entry_frame_bytes
         for param, type_name in param_specs:
             lines.append(

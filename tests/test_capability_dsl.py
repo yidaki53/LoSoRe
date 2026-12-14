@@ -293,6 +293,38 @@ def test_emulator_writes_longint_parameters_as_two_stack_words(tmp_path):
     assert "((RegisterSP + 10) and $ffff), Word(second shr 16));" in source
 
 
+def test_entry_register_seeding_uses_case_word_indices(tmp_path):
+    # The original harness seeds registers from case WORDS, not parameter
+    # ordinals: AX<-word0, BX<-word1, CX<-word2, DX<-word3, SI<-word1,
+    # DI<-word2. A leading Longint spans words 0-1, so BX must take the
+    # high word of param_1 and DX must take word3 (param_3), never
+    # param_2/param_4 as an ordinal seeding would.
+    evidence = _evidence(tmp_path, ["RETF 0X0"])
+    evidence["oracle_contract"] = {
+        "declaration": (
+            "procedure FN(param_1: Longint; param_2: Char;"
+            " param_3, param_4: Integer);"
+        )
+    }
+    source = asm_emulator.translate(evidence)
+    assert "RegisterAX := Word(param_1);" in source
+    assert "RegisterBX := Word(param_1 shr 16);" in source
+    assert "RegisterDX := Word(param_3);" in source
+    assert "RegisterSI := Word(param_1 shr 16);" in source
+    assert "RegisterDX := Word(param_4);" not in source
+    # 8-bit parameters cover a full case word but only carry the low byte:
+    # CX/DI must keep the probe's full-word seeding, never the truncated
+    # Char value (parity on early-exit paths where the register survives).
+    assert "RegisterCX := Word(param_2);" not in source
+    assert "RegisterDI := Word(param_2);" not in source
+    # Frame seeding still places every argument word above the frame base.
+    assert "((RegisterSP + 4) and $ffff), Word(param_1));" in source
+    assert "((RegisterSP + 6) and $ffff), Word(param_1 shr 16));" in source
+    assert "((RegisterSP + 8) and $ffff), Word(param_2));" in source
+    assert "((RegisterSP + 10) and $ffff), Word(param_3));" in source
+    assert "((RegisterSP + 12) and $ffff), Word(param_4));" in source
+
+
 def test_emulator_supports_multiple_external_exits(tmp_path):
     evidence = _evidence(tmp_path, ["JZ 0X2000:0010", "JNZ 0X2000:0020", "RET"])
     evidence["oracle_contract"] = {"declaration": "procedure FN;"}
