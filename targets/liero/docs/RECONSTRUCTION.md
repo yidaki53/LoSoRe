@@ -6141,6 +6141,23 @@ is regenerated to match.
 caveat is that this is not full-game or DOSBox visual parity; the tension is
 recorded here rather than silently dropping or silently upgrading the routine.
 
+### `FUN_24dd_02cb` far-pointer dereference root cause (2026-12-14)
+
+Re-evaluated under the current engine (`"engine/oracle_gate.py"`
+`evaluate_routine`): still 54/56, with DI diverging on cases 4 and 9 only. The
+cause is fixture soundness, not the candidate body. The routine loads a far
+pointer from the frame (`LES DI,SS:[BX+4]`) and dereferences it a second time
+(`LES DI,ES:[DI]`). For those two cases the dereference target lands outside the
+owned arena, so the original reads real DOS memory (non-zero there) while the
+candidate reads modelled zero and DI collapses to `0x0000`; the other 54 cases
+read zero on both sides and match. The read-source derivation
+(`_derived_far_pointer_source_words`) fires only on `LDS SI` / `LODS*` /
+`MOV reg,[SI]` sources, not on this `LES DI` second-level dereference. A survey
+of all 21 `LES reg,[BX+disp]` routines shows `FUN_24dd_02cb` is the only one
+with the dereference, so constraining it would be a unique-pattern patch with a
+single caller — not generalisable. Recorded as a known fixture limitation; the
+routine stays `partially_recoverable`.
+
 ### Dangling evidence references
 
 The 2026-11-29 gate notes in `"targets/liero/recovery.json"` and the demotion
