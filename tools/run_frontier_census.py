@@ -6,7 +6,12 @@ the exact derived_declaration blocker category, plus hot unverified branch
 targets and callees for callee-first planning. Analysis only; never promotes.
 
 Usage:
-    python3 tools/run_frontier_census.py --target liero [--summary] [--output FILE]
+    python3 tools/run_frontier_census.py --target liero
+        [--summary] [--progress] [--output FILE]
+
+Without flags it prints the full census JSON. ``--progress`` prints a
+human-readable progress bar (verified / recoverable / blocked) instead;
+``--output`` always still receives the JSON.
 """
 from __future__ import annotations
 
@@ -31,6 +36,11 @@ def main() -> None:
         help="omit per-routine rows from the output",
     )
     parser.add_argument(
+        "--progress",
+        action="store_true",
+        help="print a human-readable progress bar instead of the JSON census",
+    )
+    parser.add_argument(
         "--output",
         type=pathlib.Path,
         default=None,
@@ -45,7 +55,10 @@ def main() -> None:
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(text + "\n")
-    print(text)
+    if args.progress:
+        print(frontier_census.render_progress(result))
+    else:
+        print(text)
 
 
 if __name__ == "__main__":

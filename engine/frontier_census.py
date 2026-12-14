@@ -352,3 +352,87 @@ def census(root: pathlib.Path, target: str) -> dict[str, Any]:
         ),
         "rows": rows,
     }
+
+
+def _percent(part: int, total: int) -> float:
+    """Percentage of ``part`` within ``total``, one decimal place."""
+    return round(100.0 * part / total, 1) if total > 0 else 0.0
+
+
+def _allocate_segments(counts: list[int], width: int) -> list[int]:
+    """Split ``width`` cells proportionally across ``counts``.
+
+    Largest-remainder allocation; the returned cells always sum to exactly
+    ``width`` (or all-zero when the counts are empty).
+    """
+    total = sum(counts)
+    if total <= 0:
+        return [0] * len(counts)
+    exact = [width * count / total for count in counts]
+    cells = [int(value) for value in exact]
+    remainder = width - sum(cells)
+    order = sorted(
+        range(len(counts)),
+        key=lambda i: (-(exact[i] - cells[i]), -counts[i], i),
+    )
+    for index in order[:remainder]:
+        cells[index] += 1
+    return cells
+
+
+def render_progress(census: dict[str, Any], width: int = 40) -> str:
+    """Render a human-readable progress bar from a census result.
+
+    Presentation only: consumes the ``census()`` summary fields (never
+    ``rows``), so it works on ``--summary`` output too. The bar has three
+    segments: ``#`` verified (oracle-backed), ``+`` fixture-supported but
+    unverified (recoverable now) and ``-`` unsupported (blocked). Exact
+    counts with percentages follow, then the blocker-category breakdown
+    of what is left. Pure function; deterministic for the same input.
+    """
+    target = str(census.get("target", "?"))
+    total = int(census.get("total", 0))
+    if total <= 0:
+        return f"{target} recovery progress: no routines in inventory"
+    width = max(10, min(int(width), 200))
+    verified = int(census.get("verified", 0))
+    recoverable = int(census.get("fixture_supported_unverified", 0))
+    blocked = int(census.get("unsupported", 0))
+    verified_pct = _percent(verified, total)
+    cells = _allocate_segments([verified, recoverable, blocked], width)
+    bar = "".join(char * count for char, count in zip(("#", "+", "-"), cells))
+
+    def legend(label: str, count: int, note: str) -> str:
+        return (
+            f"  {label:<18}{count:>6}  {_percent(count, total):>5.1f}%"
+            f"   {note}"
+        )
+
+    lines = [
+        f"{target} recovery progress: {verified}/{total} routines verified"
+        f" ({verified_pct}%)",
+        f"[{bar}] {verified_pct}%",
+        "",
+        legend("verified", verified, "oracle-backed (recovered)"),
+        legend(
+            "fixture-supported",
+            recoverable,
+            "working fixture (recoverable now)",
+        ),
+        legend("unsupported", blocked, "blocked (breakdown below)"),
+    ]
+    blockers = {
+        name: int(count)
+        for name, count in census.get("categories", {}).items()
+        if name != "fixture-supported"
+    }
+    if blockers:
+        lines.append("")
+        lines.append(
+            "  remaining blockers (unsupported routines, by category):"
+        )
+        for name, count in sorted(
+            blockers.items(), key=lambda kv: (-kv[1], kv[0])
+        ):
+            lines.append(f"    {name:<34}{count:>6}")
+    return "\n".join(lines)

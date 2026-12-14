@@ -161,3 +161,78 @@ def test_branch_causes_detect_loop_and_unresolvable(tmp_path):
     assert row["category"] == "unbounded-or-external-branch"
     causes = row["detail"]["causes"]
     assert "unresolvable-target" in causes or "loop" in causes
+
+
+def test_render_progress_bar_shape_and_counts(tmp_path):
+    root = _target(tmp_path)
+    result = frontier_census.census(root, "demo")
+    text = frontier_census.render_progress(result, width=20)
+    lines = text.splitlines()
+    assert lines[0] == "demo recovery progress: 1/7 routines verified (14.3%)"
+    bar = lines[1]
+    assert bar.startswith("[")
+    inner = bar[1 : bar.index("]")]
+    assert len(inner) == 20
+    assert set(inner) <= {"#", "+", "-"}
+    # 1 verified, 1 recoverable, 5 blocked: every segment must appear.
+    assert "#" in inner and "+" in inner and "-" in inner
+    assert bar.endswith("] 14.3%")
+    # Legend carries the exact counts.
+    assert "verified" in text and "1/7" in text
+
+
+def test_render_progress_breakdown_order_and_exclusions(tmp_path):
+    root = _target(tmp_path)
+    result = frontier_census.census(root, "demo")
+    text = frontier_census.render_progress(result)
+    assert "remaining blockers" in text
+    blocker_section = text.split("remaining blockers", 1)[1]
+    # The fixture-supported category is not a blocker.
+    assert "fixture-supported" not in blocker_section
+    for category in (
+        "call",
+        "device",
+        "multi-return",
+        "no-return",
+        "unbounded-or-external-branch",
+    ):
+        assert category in blocker_section
+    # All demo blockers tie at count 1: order must fall back to name asc.
+    listed = [
+        line.strip().split()[0]
+        for line in blocker_section.splitlines()
+        if line.startswith("    ")
+    ]
+    assert listed == sorted(listed)
+
+
+def test_render_progress_edges_and_summary_input(tmp_path):
+    # Empty inventory degrades to a message, not a crash or a zero bar.
+    empty = frontier_census.render_progress({"target": "empty", "total": 0})
+    assert empty == "empty recovery progress: no routines in inventory"
+    # Width is clamped to a minimum of 10 cells.
+    narrow = frontier_census.render_progress(
+        {
+            "target": "t",
+            "total": 4,
+            "verified": 1,
+            "fixture_supported_unverified": 1,
+            "unsupported": 2,
+        },
+        width=1,
+    )
+    bar_line = narrow.splitlines()[1]
+    assert len(bar_line[1 : bar_line.index("]")]) == 10
+    # Works on --summary output (no "rows" key): summary fields only.
+    root = _target(tmp_path)
+    result = frontier_census.census(root, "demo")
+    summary = {key: value for key, value in result.items() if key != "rows"}
+    assert "1/7" in frontier_census.render_progress(summary)
+
+
+def test_allocate_segments_sums_to_width():
+    # Largest-remainder allocation: exact sum, proportional order.
+    assert frontier_census._allocate_segments([1, 1, 5], 20) == [3, 3, 14]
+    assert sum(frontier_census._allocate_segments([2, 3, 5], 40)) == 40
+    assert frontier_census._allocate_segments([0, 0, 0], 40) == [0, 0, 0]
+    assert frontier_census._allocate_segments([1], 7) == [7]
