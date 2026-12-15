@@ -2,8 +2,8 @@
   "_experience_buffer": {
     "experience_buffer": {
       "assistant-as-generator oracle-gated (routine-trace-parity)": {
-        "attempts": 5,
-        "successes": 5
+        "attempts": 6,
+        "successes": 6
       },
       "bootstrap-move-forward-v2": {
         "attempts": 1,
@@ -295,7 +295,7 @@
       ]
     }
   },
-  "cumulative_reward": 6.0,
+  "cumulative_reward": 7.0,
   "current_function": "FUN_24dd_04f4",
   "current_target": "liero",
   "epsilon": 0.05,
@@ -18823,6 +18823,72 @@
         "next_state": "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=1.00|inst=0|callee=True|blocker=None|ver=54",
         "reward": 1.0,
         "state": "lang=pascal|turbo-pascal-7|coverage=0.15|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=54"
+      },
+      {
+        "action": "assistant-as-generator oracle-gated (routine-trace-parity)",
+        "done": true,
+        "gate_outcome": {
+          "decision": {
+            "oracle": "routine-trace-parity",
+            "promotion_eligible": true,
+            "reason": "training and terminal parity passed",
+            "status": "verified",
+            "terminal": {
+              "compile": {
+                "returncode": 0,
+                "status": "passed"
+              },
+              "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/src/FUN_24dd_04f4.inc",
+              "source_sha256": "96c7f5cffbc20ba637cf253a011ff06c58599d84fb19fa00236c5dbe790780f7",
+              "suites": {
+                "terminal": {
+                  "candidate": {
+                    "cases": 56,
+                    "failures": [],
+                    "matches": 56,
+                    "status": "passed"
+                  },
+                  "original": {
+                    "cases": 56,
+                    "status": "passed"
+                  }
+                }
+              }
+            },
+            "training": {
+              "compile": {
+                "returncode": 0,
+                "status": "passed"
+              },
+              "source_path": "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/src/FUN_24dd_04f4.inc",
+              "source_sha256": "96c7f5cffbc20ba637cf253a011ff06c58599d84fb19fa00236c5dbe790780f7",
+              "suites": {
+                "training": {
+                  "candidate": {
+                    "cases": 56,
+                    "failures": [],
+                    "matches": 56,
+                    "status": "passed"
+                  },
+                  "original": {
+                    "cases": 56,
+                    "status": "passed"
+                  }
+                }
+              }
+            }
+          },
+          "gate_status": "verified",
+          "method": "assistant-as-generator oracle-gated (routine-trace-parity)",
+          "oracle": "routine-trace-parity",
+          "outcome": "verified",
+          "promotion_eligible": true,
+          "reward": 1.0,
+          "verified": true
+        },
+        "next_state": "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=1.00|inst=0|callee=True|blocker=None|ver=55",
+        "reward": 1.0,
+        "state": "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=55"
       }
     ]
   },
@@ -19054,9 +19120,9 @@
         "verified": 3
       },
       "FUN_24dd_04f4": {
-        "attempts": 1,
-        "last_result": "failed",
-        "verified": 0
+        "attempts": 2,
+        "last_result": "verified",
+        "verified": 1
       },
       "FUN_24dd_0530": {
         "attempts": 0,
@@ -19926,6 +19992,9 @@
       },
       "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=0": {
         "direct-synthesis": 0.776318
+      },
+      "lang=pascal|turbo-pascal-7|coverage=0.16|recent_sr=0.00|inst=0|callee=True|blocker=None|ver=55": {
+        "assistant-as-generator oracle-gated (routine-trace-parity)": 0.2
       }
     }
   },
@@ -36145,10 +36214,10 @@
           "status": "skipped"
         }
       },
-      "coverage": 0.1525,
+      "coverage": 0.1559,
       "coverage_oracle": "routine-trace-parity",
       "num_functions": 295,
-      "num_verified": 45,
+      "num_verified": 46,
       "verified": {
         "routine-trace-parity": [
           "FUN_1ea2_01f0",
@@ -36168,6 +36237,7 @@
           "FUN_24dd_02b9",
           "FUN_24dd_04dc",
           "FUN_24dd_04ed",
+          "FUN_24dd_04f4",
           "FUN_24dd_0582",
           "FUN_24dd_05e8",
           "FUN_24dd_05fd",
@@ -36205,10 +36275,10 @@
       "verified": {}
     }
   },
-  "total_attempts": 242,
+  "total_attempts": 243,
   "total_failed": 114,
-  "total_verified": 62,
-  "updated": "2026-12-14",
+  "total_verified": 63,
+  "updated": "2026-12-15",
   "verified_pascal_examples": {
     "turbo-pascal-7": [
       {
@@ -37020,6 +37090,21 @@
         "target": "liero",
         "verification_status": "verified",
         "verified_at": "2026-12-14"
+      },
+      {
+        "asm": "; FUN_24dd_04f4  entry=24dd:04f4 size=14\n24dd:04f4  CMP word ptr [0x6410],0x0\n24dd:04f9  JNZ 0x2000:52cc\n24dd:04fb  RETF\n24dd:04fc  MOV AX,[0x6410]\n24dd:04ff  JMP 0x2000:4edf\n",
+        "calling_convention": null,
+        "compiler": "turbo-pascal-7",
+        "decomp_c": "",
+        "example_id": "3d8df35e9b96a86aafb2b846552c04c0e7bbdf9a7be6d011ad1637e517b7d335",
+        "fn": "FUN_24dd_04f4",
+        "language": "pascal",
+        "oracle": "routine-trace-parity",
+        "pascal": "{ liero::FUN_24dd_04f4 - body generated by engine/asm_emulator.py::translate\n  from binary-derived evidence (deterministic asm->LEmu translation of the\n  original bytes). Scope check: if the global at $6410 is nonzero, the error\n  path loads it into AX and tail-jumps to the external error dispatcher\n  (modelled as an explicit exit gap); otherwise returns.\n  Original assembly retained in asm/FUN_24dd_04f4.s (INCLUDE_ASM residue).\n}\n\nvar\n  emuAbsState0: LongInt;\n  emuAbsState0Mirror: LongInt;\nprocedure FUN_24dd_04f4;\nlabel emuL3, emuExit;\nvar emuStep: LongInt;\n    emuTemp1: LongInt;\n    emuTemp2: Boolean;\nbegin\n  emuTemp1 := (LEmuMemW(RegisterDS, (((($6410)) and $ffff) and $ffff))) and $ffff;\n  emuTemp2 := LongInt(emuTemp1) < LongInt((($0) and $ffff));\n  emuTemp1 := (LongInt(emuTemp1) - LongInt((($0) and $ffff))) and $ffff;\n  RegisterCarryFlag := emuTemp2;\n  RegisterZeroFlag := (emuTemp1) = 0;\n  RegisterSignFlag := ((emuTemp1) and $8000) <> 0;\n  RegisterOverflowFlag := (LongInt((LEmuMemW(RegisterDS, (((($6410)) and $ffff) and $ffff))) xor ($0)) and LongInt((LEmuMemW(RegisterDS, (((($6410)) and $ffff) and $ffff))) xor (emuTemp1)) and $8000) <> 0;\n  if not RegisterZeroFlag then goto emuL3;\n  exit;\n  emuL3:\n  if (Word(DosMemory[$6410]) or (Word(DosMemory[$6411]) shl 8)) <> emuAbsState0Mirror then begin\n    emuAbsState0 := (Word(DosMemory[$6410]) or (Word(DosMemory[$6411]) shl 8));\n    emuAbsState0Mirror := (Word(DosMemory[$6410]) or (Word(DosMemory[$6411]) shl 8));\n  end;\n  RegisterAX := emuAbsState0;\n  goto emuExit;\n  emuExit:\nend;\n{$IFNDEF LEMU_RUNTIME_HELPERS}\nfunction LEmuMemB(segmentWord, offsetWord: Word): Byte;\nbegin\n  LEmuMemB := RealModeMemory[((LongInt(segmentWord) shl 4) + offsetWord) and $fffff];\nend;\nfunction LEmuMemW(segmentWord, offsetWord: Word): Word;\nvar address: LongInt;\nbegin\n  address := ((LongInt(segmentWord) shl 4) + offsetWord) and $fffff;\n  LEmuMemW := RealModeMemory[address] or (RealModeMemory[address + 1] shl 8);\nend;\nprocedure LEmuSetB(segmentWord, offsetWord: Word; value: Byte);\nbegin\n  RealModeMemory[((LongInt(segmentWord) shl 4) + offsetWord) and $fffff] := value;\nend;\nprocedure LEmuSetW(segmentWord, offsetWord: Word; value: Word);\nvar address: LongInt;\nbegin\n  address := ((LongInt(segmentWord) shl 4) + offsetWord) and $fffff;\n  RealModeMemory[address] := value and $ff;\n  RealModeMemory[address + 1] := (value shr 8) and $ff;\nend;\nprocedure LEmuPush(value: Word);\nbegin\n  RegisterSP := (RegisterSP - 2) and $ffff;\n  LEmuSetW(RegisterSS, RegisterSP, value);\nend;\nfunction LEmuPop: Word;\nbegin\n  LEmuPop := LEmuMemW(RegisterSS, RegisterSP);\n  RegisterSP := (RegisterSP + 2) and $ffff;\nend;\nfunction LEmuSigned16(valueWord: Word): LongInt;\nvar signedValue: LongInt;\nbegin\n  signedValue := LongInt(valueWord);\n  if (valueWord and $8000) <> 0 then signedValue := signedValue - $10000;\n  LEmuSigned16 := signedValue;\nend;\n{$DEFINE LEMU_RUNTIME_HELPERS}\n{$ENDIF}",
+        "platform": "dos",
+        "target": "liero",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15"
       }
     ]
   },

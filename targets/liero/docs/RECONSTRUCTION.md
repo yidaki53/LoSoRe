@@ -6408,6 +6408,44 @@ with two preserved negative evals (`eval-FUN_1ec2_0018-20261215`,
 `-20261215b`, gitignored). Revisit once the differential-trace tool exists
 or another composed routine isolates the same class more cheaply.
 
+### FUN_24dd_04f4 generated-body recovery and promotion (2026-12-15)
+
+`FUN_24dd_04f4` (the 14-byte scope-check leaf: `CMP word [$6410],0`;
+normal path `RETF` with the seeded AX; error path loads `[$6410]` into AX
+and tail-jumps to the external error dispatcher at `0x24EDF`) now carries a
+faithful generated body and is promoted on the ledger (**45->46**, coverage
+0.1559) through the sanctioned assistant-as-generator path (method
+`assistant-as-generator oracle-gated (routine-trace-parity)`). The body is
+generated deterministically by `engine/asm_emulator.py::translate` from the
+raw (non-composed) evidence window: the absolute-memory read of `[$6410]`
+routes through the `DosMemory` mirror + `emuAbsState0` state sync (the
+capability rules), the internal `JNZ` target resolves within the listing,
+and the external tail jump is modelled as an explicit exit gap.
+`routine-trace-parity` passed 56/56 training + 56/56 terminal (both sides
+zero failures); promotion artifacts under
+`targets/liero/runs/eval-FUN_24dd_04f4-20261215b/` (gitignored). The first
+attempt (`eval-FUN_24dd_04f4-20261215`, pre-fix) is preserved as a negative
+result: it failed 56/56 at AX only.
+
+**Engine fix required (generalisable, commit `3c991ea92`)**: the routine's
+own `RET`/`RETF` emitted no flow terminator in the straight-line Pascal, so
+a normal path ending in `RETF` fell through into trailing code laid out
+after it — the common RET-then-error-path compiler layout. In 04f4 the
+generated body executed the error path unconditionally (`MOV AX,[$6410]`
+clobbering the seeded AX) instead of returning. Own returns now emit an
+explicit `exit;` (no SP adjustment: the harness record convention compares
+the candidate SP mirror against the original entry-relative value,
+orig snapshot+14 vs cand snapshot+16). Callee-region returns (with SP
+adjustments) still fall through to the caller continuation, unchanged.
+Regression test: `test_own_ret_terminates_flow_before_trailing_code`.
+
+Scope note: all 112 training+terminal cases exercise the zero-return path
+(`[$6410]=0`); the error-path tail jump to the external dispatcher remains
+an explicit untested obligation (the candidate models it as an exit gap;
+the original executes the dispatcher). Focused gate 131 passed; lint/
+typecheck clean; `recovery_results.json` regenerated with
+`--oracle routine-trace-parity` (oracle_verified 46).
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
