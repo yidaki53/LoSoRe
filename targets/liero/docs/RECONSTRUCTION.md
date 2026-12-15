@@ -6446,6 +6446,35 @@ the original executes the dispatcher). Focused gate 131 passed; lint/
 typecheck clean; `recovery_results.json` regenerated with
 `--oracle routine-trace-parity` (oracle_verified 46).
 
+### FUN_24dd_0530 fixture unsoundness — external error-path tail jump (2026-12-15, SHELVED)
+
+`FUN_24dd_0530` (stack-space check: `ADD AX,$200` JC err; `SUB AX,SP` JNC
+err; `NEG AX`; `CMP AX,[$640e]` JC err; normal path `RETF`; error path loads
+`AX,$ca` and tail-jumps to the external error dispatcher) generated and
+compiled cleanly (536 lines, 0 errors), but the eval could not run: the
+**original training probe hangs**. The harness seeds each case's word0 into
+AX and also writes it to the global `[$640e]` (the CMP operand), so 30 of
+the 56 training cases reach the error path (4 via SUB-no-borrow, 26 via
+CMP-carry; case 0, word0 `$fcdb`, reaches it first). The original error path
+ends in a relative tail JMP to the external dispatcher, which is not present
+in the probe image; the jump lands in uncontrolled memory and the session
+never completes a single case (TRACE.BIN stays empty; dosbox hits the 30 s
+timeout).
+
+**Fixture soundness gap**, same class as FUN_1ec2_12ad: the fixture's cases
+drive the original into execution the probe cannot survive, so no candidate
+can be evaluated against this fixture. Generated body reverted to skeleton
+(candidate preserved at `/tmp/opencode/FUN_24dd_0530-candidate.inc`); eval
+dir `eval-FUN_24dd_0530-20261215` preserved as negative result (gitignored).
+
+**Generalisable blocker (future work)**: the probe harness has no
+"external jump trap" — a fixture builder could place the routine so that
+unresolved relative-jump targets land on a controlled stub that snapshots
+registers and terminates the case cleanly (matching the candidate's
+exit-gap semantics), making routines with case-reachable external paths
+evaluable. 04f4 was evaluable only because none of its 112 cases reached its
+dispatcher; this class will recur.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
