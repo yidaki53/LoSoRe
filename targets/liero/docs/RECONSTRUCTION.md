@@ -6679,6 +6679,41 @@ Verification: focused gate **153 passed**; lint/typecheck clean;
 `recovery_results.json` regenerated with `--oracle routine-trace-parity`
 (oracle_verified 48, unrecovered 237, reviewed_unattested 10).
 
+### FUN_1ec2_0386 generated-body recovery and promotion (2026-12-15)
+
+`FUN_1ec2_0386` (8 `Word` parameters; the derived-composed window pairs the
+routine with an inlined callee copy of the verified `FUN_1ec2_0dc8`) now
+carries a faithful generated body and is promoted on the ledger (48->49,
+coverage 0.1661) through the sanctioned assistant-as-generator path (method
+`assistant-as-generator oracle-gated (routine-trace-parity)`).
+
+**Generalisation check passed on the first attempt.** This routine exhibits
+exactly the pattern the `761d14670` BP-frame string-source fix targets: the
+`MOVSB` source `DS:SI` is assembled from BP-frame words (`LDS SI,[BP+disp]`),
+`REP MOVS`-copies into a frame buffer that the routine later scans through
+BP-relative addressing. The derived fixture constrains the source words into
+the owned arena (`far_pointer_source_words [(4,5)]`, near/far-aware word
+index), so original and candidate read identical bytes. Training passed
+**56/56 with zero failures on the first probe** - no root-cause debugging was
+needed, confirming the fix generalises across the 21-routine trigger family
+rather than being a per-routine patch for `0734`.
+
+**Promotion.** `routine-trace-parity` passed **56/56 training + 56/56
+terminal** (both sides zero failures); artifacts under
+`targets/liero/runs/eval-FUN_1ec2_0386-20261215/` (gitignored, includes
+`previous_source.inc` for the replaced skeleton). The stale 6-param forward
+declaration (`Char,Char,Longint,Pointer,Integer,Integer`) was synced to the
+composed 8xWord signature in the same commit as the promotion (same atomicity
+reason as `0734`: the skeleton body declares the old signature and
+`liero.pas` includes it). The only other references to `FUN_1ec2_0386` in the
+tree are Ghidra-C comments inside `FUN_1000_5e66.inc` - no compiled callers,
+so the signature change breaks nothing.
+
+Verification: focused gate **153 passed**; ruff (`E9,F63,F7,F82`) + mypy
+(59 files) clean; `recovery_results.json` regenerated with
+`--oracle routine-trace-parity` (oracle_verified 49, unrecovered 236,
+reviewed_unattested 10).
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
