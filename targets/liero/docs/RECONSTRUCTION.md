@@ -6582,6 +6582,51 @@ therefore **shelved** with this specific gap recorded; the near-call and
 far-call composition unblocks (above) still stand for the other panel
 routines.
 
+### FUN_24dd_403d generated-body recovery and promotion (2026-12-15)
+
+`FUN_24dd_403d` (114 instructions; four `Word` parameters, `RETF 0x8`; three
+inlined composed callee copies `_c1`/`_c2` from per-call-site duplication) now
+carries a faithful generated body and is promoted on the ledger (46->47,
+coverage 0.1593) through the sanctioned assistant-as-generator path (method
+`assistant-as-generator oracle-gated (routine-trace-parity)`). The body was
+synthesized by `engine/generic_synthesizer.py` over the derived-composed
+fixture: `far_pointer_source_words` `[(2,3),(0,1),(3,4)]` constrained the
+offset words to the arena (`0x8200+`) and the segment words to the host
+segment during case generation. `routine-trace-parity` passed **56/56
+training + 56/56 terminal** (both sides zero failures); artifacts under
+`targets/liero/runs/eval-FUN_24dd_403d-20261215/` (gitignored, includes
+`previous_source.inc` for the replaced skeleton).
+
+Open soundness concern from synthesis — whether `BX` feeding `SS:[BX+disp]`
+in the inlined callees could misuse a low segment value as a stack offset —
+was resolved **empirically**, not by a proven mechanism: the candidate matched
+the original on all 112 cases exercising those paths. No per-routine patch was
+needed; the fixture's arena constraints kept the accesses sound.
+
+Promotion initially refused with `promotion-signature-conflict`: the committed
+`_forward.inc` entry declared the stale 3-parameter signature
+(`param_1, param_2: Integer; param_3: Longint`) while the binary's `RETF 0x8`
+(4 words of caller cleanup) and every Ghidra call-site reference (4 arguments)
+establish 4 `Word`s. Fixed by a **targeted single-entry sync** (no blanket
+`_forward.inc` regeneration, which is unsafe per the entanglement notes); no
+compiled caller depends on the old signature (all external references are
+decompiler comments). Promotion was then replayed through
+`agent_recovery.promote` with the decision reconstructed verbatim from the
+preserved eval artifacts (`training/result.json`, `terminal/result.json` are
+the exact dicts `evaluate_routine` stored) — the eval itself was **not**
+re-run, respecting one-shot terminal semantics.
+
+Verification: focused gate **152 passed**; lint/typecheck clean;
+`recovery_results.json` regenerated with `--oracle routine-trace-parity`
+(oracle_verified 47). Full-suite triage (not the tracked gate): 14 failures,
+all pre-existing — 6 fail at clean HEAD without BYOD (`test_canonical_state`
+audit, buffer/mutation probes, three `test_liero_source_trial` leaves), and 8
+are BYOD-guarded stale expectations from the earlier `0dc8` promotion
+(`test_improve_loop` still lists promoted `0dc8` as a blocker; cleanup-dispatch
+dosbox probe environment). None implicate this change; the `0dc8` test
+expectation sync is recorded as future work. The SHL-carry re-verification
+obligation for the 46 pre-fix routines still stands (open above).
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
