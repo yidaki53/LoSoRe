@@ -6714,6 +6714,59 @@ Verification: focused gate **153 passed**; ruff (`E9,F63,F7,F82`) + mypy
 `--oracle routine-trace-parity` (oracle_verified 49, unrecovered 236,
 reviewed_unattested 10).
 
+### FUN_24dd INT wrapper trio generated-body recovery and promotion (2026-12-15)
+
+Three `FUN_24dd` DOS interrupt wrappers - `FUN_24dd_3bde` (close handle,
+AH=0x3E, RETF 4), `FUN_24dd_3cb0` (lseek, AX=0x4200, RETF 8) and
+`FUN_24dd_3c4f` (write, AH=0x40, RETF 14) - now carry faithful generated
+bodies and are promoted on the ledger (49->52, coverage 0.1763) through the
+sanctioned assistant-as-generator path (method
+`assistant-as-generator oracle-gated (routine-trace-parity)`). All three
+compose the ledger-verified callee `FUN_24dd_3c03` (record-magic compare
+`ES:[DI+2] == 0xd7b3`; callee-fail stores `0x67` to `[0x6410]`) as an
+inlined composed window.
+
+**Pre-eval reachability obligation discharged before consuming terminals.**
+The synthesized bodies treat `INT 0x21` as a no-op while the original
+executes real DOS calls under DOSBox - a known emulator gap. Instead of
+modelling DOS error returns blind, a deterministic static analysis over the
+full original+candidate memory model (COM image with input/snapshot
+buffers, both arena copies, the stack region and the `0x6410` seed word)
+proved that for every training and terminal case the callee dereference
+address never reads `0xd7b3` on one side only (D1) nor on both sides (D2):
+the corpus never exercises the INT path and both sides converge through the
+callee-fail path. A positive-controlled DOSBox low-memory scan (physical
+`0x0000-0x1a0f`; planting `b3 d7` at known addresses and confirming both
+are detected across all 56 case scans) ruled out residual `0xd7b3` in the
+unmodelled boot region. The analysis ran only against the `cases()` corpus
+and frozen training artifacts - no probe executions and no observation of
+candidate-vs-original terminal outcomes.
+
+**Promotion.** Each routine passed `routine-trace-parity` **56/56 training +
+56/56 terminal** (both sides zero failures); artifacts under
+`targets/liero/runs/eval-FUN_24dd_3bde-20261215/`,
+`eval-FUN_24dd_3cb0-20261215/` and `eval-FUN_24dd_3c4f-20261215/`
+(gitignored, including `previous_source.inc` for the replaced skeletons).
+Each promotion synced its stale forward declaration to the composed
+signature in the same commit (`3bde`: 1-param `Pointer` -> 2xWord; `3cb0`:
+3-param -> 4xWord; `3c4f`: 5-param -> 7xWord) because the skeleton bodies
+declare the old signatures and `liero.pas` includes them. Note for `3cb0`:
+the promote signature check truncates a declaration at the first semicolon -
+inside a multi-param list - so only the first param is compared; a
+3-param -> 4xWord change with the same first param would have passed the
+check unnoticed, making the sync a tree-consistency requirement rather than
+a gate formality. The only other references to the trio in the tree are
+Ghidra-C comments (`FUN_202c_*.inc`, `FUN_235c_056f.inc`) - no compiled
+callers.
+
+Verification: focused gate **153 passed** (cumulative tree after all three
+promotions); `recovery_results.json` regenerated with
+`--oracle routine-trace-parity` (oracle_verified 52, unrecovered 233,
+reviewed_unattested 10). General `INT 0x21` modelling in
+`engine/asm_emulator.py` remains a known engine gap for future routines
+whose corpus exercises the INT path - tracked as follow-up work, not a
+blocker for this batch.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
