@@ -743,6 +743,32 @@ byte facts separately. This reuses our evidence system, not a second framework.
 The static link to a callback target determines the next callee investigation,
 not source acceptance. Do not copy their rebuild objective into this project.
 
+Re-evaluation on 2026-12-15 (after the `FUN_24dd` INT-wrapper trio promotion),
+at the operator's request: REA remains **not installed** for Liero, and the
+table above still stands. The re-check added primary-source detail: REA lists
+OpenCode as a supported setup client and its Ghidra provider documents 16-bit
+DOS analysis, so the registration path exists. The deferral rationale is
+unchanged and now measured against our own stack: (1) `routine-trace-parity`
+already is the "observe the original binary's behaviour" method, with a
+stricter acceptance contract than any REA showcase; (2) REA's runtime capture
+observes native processes (terminal/filesystem), not 16-bit DOS
+register/memory tracing under DOSBox - the level our INT 0x21 engine gap needs;
+(3) its DOS support is static Ghidra, overlapping the existing
+`targets/liero/src/FUN_*.inc` listings, which our evidence rules already treat
+as reference-only; (4) no demonstrated blocker in the active slice justifies a
+second toolchain (Long-run scope control above).
+
+Forward-looking note (operator-requested): REA is a candidate accelerator for
+**future non-DOS targets** - its multi-platform coverage (ELF/PE/Mach-O static
+readers, .NET/CIL, Android/JADX, firmware, Ghidra DOS mode) and interactive
+provider sessions could speed contract derivation where LoSoRe's DOSBox harness
+does not apply. Revisit conditions: a demonstrated blocker in an active
+non-DOS slice, or an explicit bounded pilot on one blocked routine under the
+existing evidence rules (decompiler text reference-only, original bytes are
+fact, no holdout feedback). For DOS/16-bit targets the proven path remains
+extending the existing DOSBox probe pattern (e.g.
+`tools/liero_write_handler_probe.py`'s INT21 shim), not REA.
+
 Error handling is a dependency graph too: separate caller-address translation
 from callback dispatch, cleanup services and termination. A checked prefix
 that stops before an indirect transfer does not verify its targets, reentry,
