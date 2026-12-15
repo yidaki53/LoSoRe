@@ -128,7 +128,12 @@ def _patch_branch(raw: bytes, offset: int, length: int, label: str,
     if opcode == 0xEB and length == 2:
         return [".byte 0xeb", f".byte {label} - . - 1"]
     if opcode in (0xE8, 0xE9) and length == 3:
-        return [f".byte 0x{opcode:02x}", f".word {label} - ."]
+        # GNU as evaluates '.' at the operand position, and the CPU adds the
+        # displacement from the byte AFTER the 2-byte operand (operand + 2).
+        # Subtracting the operand width lands the target on the label; omitting
+        # it shifts every patched call 2 bytes past it (skips leading pushes,
+        # corrupts the stack balance, RET into garbage).
+        return [f".byte 0x{opcode:02x}", f".word {label} - . - 2"]
     raise ValueError(f"unsupported external transfer encoding: 0x{opcode:02x}")
 
 

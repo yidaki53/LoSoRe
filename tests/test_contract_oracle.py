@@ -727,8 +727,40 @@ def test_composed_fixture_inlines_verified_callee():
     fixture = oracle.fixture(REPO, "liero", "FUN_24dd_462e")
     assert fixture["declaration_source"] == "derived-composed"
     assert fixture["declaration"] == "procedure FUN_24dd_462e;"
-    assert fixture["raw_asm"].startswith(".byte 0xe8\n.word composedBlock1 - .\n")
+    assert fixture["raw_asm"].startswith(".byte 0xe8\n.word composedBlock1 - . - 2\n")
     assert "composedBlock1:" in fixture["raw_asm"]
+
+
+def test_patched_near_call_relocation_lands_on_label(tmp_path):
+    # Regression (FUN_24dd_23ef probe hang): the near-call patch emitted
+    # ".word label - ." -- GNU as evaluates '.' at the operand position and
+    # the CPU adds the displacement from the byte AFTER the 2-byte operand,
+    # so every patched call landed 2 bytes past the label.  The block's
+    # leading pushes were skipped; its trailing pops consumed the return
+    # address and the caller frame; RET jumped into garbage and the probe
+    # hung before completing case 0.  Drive the real _patch_branch output
+    # through the real assembler and assert the call lands on the label.
+    from engine.composed_trace import _patch_branch
+    from tools.liero_file_probe import assemble_probe
+
+    patch = _patch_branch(b"\xe8\x00\x00", 0, 3, "target", far=False)
+    assert patch == [".byte 0xe8", ".word target - . - 2"]
+    asm = (
+        ".code16\n"
+        "original:\n"
+        + "\n".join(f"    {line}" for line in patch)
+        + "\n    .byte 0x90\n    .byte 0x90\n"
+        "target:\n    .byte 0xf4\n"
+    )
+    (tmp_path / "harness.S").write_text(asm)
+    image = assemble_probe(tmp_path / "harness.S", tmp_path)
+    # e8 at file offset 0; operand at 1..2; CPU target = offset 3 + rel.
+    rel = int.from_bytes(image[1:3], "little", signed=True)
+    assert 3 + rel == 5, (
+        f"patched call targets file offset {3 + rel}, expected 5 "
+        "(the label); displacement semantics drifted again"
+    )
+    assert image[5] == 0xF4
 
 
 def test_composed_fixture_patches_short_branch_and_mirrors_code_window():
