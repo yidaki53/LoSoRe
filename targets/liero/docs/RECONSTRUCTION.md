@@ -6351,6 +6351,63 @@ already seeds all six registers from the full case words). Regression test:
 Focused gate 127 passed; lint/typecheck clean; `recovery_results.json`
 regenerated with `--oracle routine-trace-parity` (oracle_verified 45).
 
+### FUN_1ec2_12ad composed-destination fixture gap and original-probe hang (2026-12-15)
+
+`FUN_1ec2_12ad` (pixel-run filler: `LES DI,[BP+6]` destination, `STOSB` +
+`STOSW.REP` stores, per-row `$140` advance) generates and compiles through
+the composed-window path (fixture declaration: six `Word` parameters), but
+its **original** training probe hangs before the candidate is ever built:
+`TRACE.BIN` stops at 8192 bytes (case 0 complete plus 4064 bytes of case 1)
+in the evaluation run and in a manual `timeout 100 dosbox` re-run; DOSBox
+spins at 100% CPU and ignores SIGTERM (killed manually).
+
+Measured cause for case 1: `param_4` (word 3) = `$9b9d` gives a
+`STOSW.REP` count of ~19917 words (~40 KB), while the destination was
+reloaded by the routine from frame arguments (`param_1:param_2` =
+`$6ec8:$7411`), so the ~40 KB store run starts at physical ~`$7E522` and
+aliases the probe image/stack, hanging the harness. The fixture leaves both
+the frame-loaded destination words (0/1) and the count word (3)
+unconstrained: the `string_destination_mode` derivation applies
+`register_masks['2']='0x0fff'`/`register_bases['2']='0x8000'` — the
+*default seeded DI source* (word 2) — which does not apply when the routine
+reloads DI from the frame. The same mask pattern exists in the verified
+`FUN_24dd_4141`/`FUN_24dd_3ed3` (also frame-loaded LES destinations); their
+case distributions happen to stay in safe regions, so the gap is
+distribution-dependent rather than universally fatal.
+
+A generalisable fix would make the fixture derivation constrain the
+frame-loaded destination source words (and the REP count word) when the
+string destination register is reloaded from frame arguments — a deeper
+`contract_oracle` derivation change, deferred. **SHELVED** alongside
+`FUN_24dd_02cb`/`FUN_24dd_3f86`/`FUN_24dd_4654` (fixture-soundness gaps).
+The `_forward.inc` sync and generated body were reverted to keep the tree
+clean; the evaluation directory
+`targets/liero/runs/eval-FUN_1ec2_12ad-20261214/` is preserved as a
+negative result (gitignored).
+
+### FUN_1ec2_0018 composed-callee frame-value divergence (2026-12-15, SHELVED)
+
+`FUN_1ec2_0018` (palette-nibble filler: four `[BP+0xNN00]` buffer blocks,
+each `PUSH SS/PUSH DI`+`PUSH AX`+`CALLF` to the verified `8d81`/`8ce4`
+helpers, then a final `CALLF 8c7f` copy-run) generated, compiled and ran
+both probes, but training parity failed 56/56 at offsets {AX,BX,SI,DI}
+(arena and SP/flags/DS/ES/BP matched). Two generator defects were found and
+fixed engine-wide along the way (commits `1b53a7b35` RCL mask
+interpolation; `8b4bc3d25` per-call-site callee duplication — the second
+narrowed the diff from {AX,BX,SI,DI,SP,flags} to {AX,BX,SI,DI}, i.e. frame
+flow is now correct).
+
+The residual divergence is in **values read through the modelled stack
+frame** by the inlined callees (e.g. the last callee's `LDS SI,[BX+$a]`
+yields `$0001` in the candidate vs `$eeed` in the original, while every
+arena write still matches). The caller/callee push-load bookkeeping in the
+generated body is structurally faithful; diagnosing the residual requires a
+per-instruction differential trace (original emulated step-by-step vs
+generated Pascal) — a tooling milestone, not a bounded fix. **SHELVED**
+with two preserved negative evals (`eval-FUN_1ec2_0018-20261215`,
+`-20261215b`, gitignored). Revisit once the differential-trace tool exists
+or another composed routine isolates the same class more cheaply.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
