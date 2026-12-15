@@ -401,6 +401,23 @@ def test_branch_into_inlined_call_region_is_rejected(tmp_path):
     raise AssertionError("expected Unsupported for branch into call region")
 
 
+def test_own_ret_terminates_flow_before_trailing_code(tmp_path):
+    # Regression (FUN_24dd_04f4): the routine's own RET emitted nothing, so
+    # a normal path ending in RETF fell through into trailing error-path
+    # code laid out after it (the normal path clobbered AX with the error
+    # path's load).  The own RET must terminate the straight-line flow
+    # explicitly, without an SP adjustment (harness record convention).
+    evidence = _evidence(tmp_path, ["RET", "MOV AX,0X1", "RET"])
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    source = asm_emulator.translate(evidence)
+    lines = [line.strip() for line in source.splitlines()]
+    exit_positions = [i for i, line in enumerate(lines) if line == "exit;"]
+    mov_positions = [i for i, line in enumerate(lines) if "RegisterAX :=" in line]
+    assert exit_positions, "own RET emitted no explicit exit"
+    assert mov_positions
+    assert min(exit_positions) < min(mov_positions)
+
+
 def test_emulator_supports_multiple_external_exits(tmp_path):
     evidence = _evidence(tmp_path, ["JZ 0X2000:0010", "JNZ 0X2000:0020", "RET"])
     evidence["oracle_contract"] = {"declaration": "procedure FN;"}

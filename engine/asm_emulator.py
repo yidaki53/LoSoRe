@@ -1221,6 +1221,16 @@ class _Translator:
                     else:
                         result = "RegisterAX"
                     self.lines.append(f"{self.name} := {result};")
+                if index not in self.call_return_adjustments:
+                    # The routine's OWN return must terminate the straight-line
+                    # flow explicitly: code laid out after the RET (error/cold
+                    # paths, e.g. 04f4's RETF-then-error-path) must not be
+                    # fallen into.  No SP adjustment: the harness record
+                    # convention compares the candidate SP mirror against the
+                    # original's entry-relative value (orig snapshot+14).
+                    # Callee returns (with SP adjustments) instead fall through
+                    # to the caller's continuation, as before.
+                    self.lines.append("exit;")
             elif operation.startswith(("MOVS", "STOS", "LODS", "CMPS", "SCAS")):
                 self._emit_string(operation, operand_text)
             elif operation in {"NOP", "WAIT"}:
