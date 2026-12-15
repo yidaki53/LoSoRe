@@ -232,7 +232,7 @@ procedure FUN_24dd_3adf(param_1, param_2: Integer); forward;
 procedure FUN_24dd_3b22(param_1, param_2: Longint); forward;
 procedure FUN_24dd_3b5d(param_1: Word; param_2: Pointer); forward;
 procedure FUN_24dd_3b66(param_1: Word; param_2: Pointer); forward;
-procedure FUN_24dd_3bde(param_1: Pointer); forward;
+procedure FUN_24dd_3bde(param_1: Word; param_2: Word); forward;
 procedure FUN_24dd_3c03; forward;
 procedure FUN_24dd_3c48(param_1: Pointer; param_2, param_3, param_4: Word; param_5: Longint); forward;
 procedure FUN_24dd_3c4f(param_1: Pointer; param_2, param_3, param_4: Word; param_5: Longint); forward;
