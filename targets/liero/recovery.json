@@ -1185,28 +1185,46 @@
       }
     },
     "FUN_1ec2_0386": {
-      "assembly_sha256": "",
+      "assembly_sha256": "73377bdb639d849be798cc43cdfd5034c9650d077edef3a8b373b43790d946f3",
       "evidence": {
-        "call_targets": [],
-        "control_flow": [],
-        "data_references": [],
-        "signature_and_abi": [],
-        "state_and_memory_effects": []
+        "call_targets": [
+          "asm/FUN_1ec2_0386.s"
+        ],
+        "control_flow": [
+          "asm/FUN_1ec2_0386.s"
+        ],
+        "data_references": [
+          "asm/FUN_1ec2_0386.s",
+          "targets/liero/runs/eval-FUN_1ec2_0386-20261215",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_1ec2_0386-20261215/arm.json"
+        ],
+        "signature_and_abi": [
+          "functions.json#FUN_1ec2_0386",
+          "asm/FUN_1ec2_0386.s"
+        ],
+        "state_and_memory_effects": [
+          "asm/FUN_1ec2_0386.s",
+          "targets/liero/runs/eval-FUN_1ec2_0386-20261215",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_1ec2_0386-20261215/arm.json"
+        ]
       },
-      "review_notes": "",
-      "reviewer": "",
-      "source_file": "FUN_1ec2_0386.inc",
-      "source_sha256": "",
-      "status": "unreviewed",
+      "review_notes": "assistant-as-generator oracle-gated (routine-trace-parity): compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 7e3e1418f345d1cfd9e9f9e94ff4654cd90d4c29e0816de59f0d4f0e9b78ade2. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+      "reviewer": "assistant-as-generator oracle-gated (routine-trace-parity)",
+      "source_file": "src/FUN_1ec2_0386.inc",
+      "source_sha256": "7e3e1418f345d1cfd9e9f9e94ff4654cd90d4c29e0816de59f0d4f0e9b78ade2",
+      "status": "source_recovered",
       "unrecoverable_reason": "",
       "verification": {
-        "has_external_effects": null,
-        "host_test_references": [],
-        "host_test_status": "not_run",
-        "notes": "",
-        "original_binary_reason": "",
+        "has_external_effects": false,
+        "host_test_references": [
+          "targets/liero/runs/eval-FUN_1ec2_0386-20261215",
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/targets/liero/runs/eval-FUN_1ec2_0386-20261215/arm.json"
+        ],
+        "host_test_status": "passed",
+        "notes": "assistant-as-generator oracle-gated (routine-trace-parity): compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 7e3e1418f345d1cfd9e9f9e94ff4654cd90d4c29e0816de59f0d4f0e9b78ade2. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
+        "original_binary_reason": "oracle-gated routine trace parity against the original instruction sequence",
         "original_binary_references": [],
-        "original_binary_status": "not_run"
+        "original_binary_status": "not_required"
       }
     },
     "FUN_1ec2_0734": {

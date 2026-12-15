@@ -45,7 +45,7 @@ procedure FUN_1ec2_0018(param_1: Word; param_2: Longint); forward;
 procedure FUN_1ec2_00a5(param_1, param_2: Integer; param_3, param_4: Pointer); forward;
 procedure FUN_1ec2_00d0(param_1: Word; param_2: Integer; param_3: Longint); forward;
 procedure FUN_1ec2_01df(param_1, param_2: Char; param_3: Longint; param_4: Pointer; param_5, param_6: Integer); forward;
-procedure FUN_1ec2_0386(param_1, param_2: Char; param_3: Longint; param_4: Pointer; param_5, param_6: Integer); forward;
+procedure FUN_1ec2_0386(param_1: Word; param_2: Word; param_3: Word; param_4: Word; param_5: Word; param_6: Word; param_7: Word; param_8: Word); forward;
 procedure FUN_1ec2_0734(param_1: Word; param_2: Word; param_3: Word; param_4: Word; param_5: Word; param_6: Word; param_7: Word); forward;
 procedure FUN_1ec2_0810(param_1: Byte; param_2: Pointer); forward;
 procedure FUN_1ec2_0895(param_1: Longint; param_2, param_3, param_4, param_5: Integer); forward;
