@@ -6627,6 +6627,58 @@ dosbox probe environment). None implicate this change; the `0dc8` test
 expectation sync is recorded as future work. The SHL-carry re-verification
 obligation for the 46 pre-fix routines still stands (open above).
 
+### FUN_1ec2_0734 generated-body recovery and promotion (2026-12-15)
+
+`FUN_1ec2_0734` (7 `Word` parameters, `RETF 0xe` = 14 bytes of caller cleanup;
+the derived-composed window pairs the routine at `1f354..1f42d` with an inlined
+callee copy of the verified `FUN_1ec2_0e4a`, `RETF 0x8`) now carries a faithful
+generated body and is promoted on the ledger (47->48, coverage 0.1627) through
+the sanctioned assistant-as-generator path (method
+`assistant-as-generator oracle-gated (routine-trace-parity)`).
+
+**Root cause of the initial training failure (50/56).** The routine builds the
+`MOVSB` source `DS:SI` from BP-frame words (`LDS SI,[BP+0xc]` -> `param_4`
+offset, `param_5` segment), `REP MOVS`-copies 256 bytes into a frame buffer at
+`LEA DI,[BP-0x100]`, then scans that buffer (`CMP BYTE PTR [BP+DI+0xff00],0`) to
+decide whether to call the callee. Because `param_4`/`param_5` were left
+unconstrained, the source landed in unowned physical memory: the original read
+environment-dependent bytes while the candidate's modelled memory read zeros, so
+every buffer byte compared `<= 0`, all call-skips fired and the callee was never
+invoked (final AX/BX/CX/DI diverged on 50 cases; arena diffs 0 - a deterministic
+generator/fixture gap, not holdout consumption).
+
+**Engine fix (generalisable, not per-routine).**
+`_derived_far_pointer_source_words` gained a second trigger family for exactly
+this pattern: a `REP MOVS*` whose `DS:SI` source is assembled from BP-frame words
+(`LDS SI,[BP+disp]`) into a frame-buffer destination (`LEA DI,[BP+-disp]`) that
+the routine later reads back through BP-relative addressing. The copied content
+then reaches observed state, so the source words must be constrained into the
+owned arena - the same read-side soundness argument as the existing BX-frame
+`LODS*`/`MOV reg,[SI]` family, which is unchanged. The BP-frame word index is
+near/far aware: `[BP+2]` is the return address and a far call pushes CS at
+`[BP+4]`, so argument word 0 sits at `[BP+6]` (far, `(disp-6)//2`) or `[BP+4]`
+(near, `(disp-4)//2`). "Read back" is over-approximated as any BP-relative read
+at/after the first `REP MOVS*`; over-triggering only narrows the corpus and never
+breaks parity (both sides then read the same owned arena bytes). 21 routines
+match the new trigger and all are unverified, so no verified routine's input
+contract changes (verified `3eaf`/`3ed3`/`3f14` `far_pointer_source_words`
+confirmed byte-identical). `FUN_1ec2_0734` derives `[(3,4)]` - the same word
+positions and host-segment/arena-offset split as the already-verified `3eaf`
+(BX family), reusing its proven memory-model path.
+
+**Promotion.** `routine-trace-parity` passed **56/56 training + 56/56 terminal**
+(both sides zero failures); artifacts under
+`targets/liero/runs/eval-FUN_1ec2_0734-20261215/` (gitignored, includes
+`previous_source.inc` for the replaced skeleton). The stale 5-param forward
+declaration (`Char,Longint,Pointer,Integer,Integer`) was synced to the composed
+7xWord signature in the same commit as the promotion: the skeleton body declares
+the old signature and `liero.pas` includes it, so a standalone forward-sync would
+leave a transient mismatch.
+
+Verification: focused gate **153 passed**; lint/typecheck clean;
+`recovery_results.json` regenerated with `--oracle routine-trace-parity`
+(oracle_verified 48, unrecovered 237, reviewed_unattested 10).
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
