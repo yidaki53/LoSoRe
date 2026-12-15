@@ -268,30 +268,53 @@ def _derived_write_destination_registers(instructions: list[str]) -> set[str]:
     return regs
 
 
-def _derived_far_pointer_source_words(instructions: Any) -> list[tuple[int, int]]:
+def _derived_far_pointer_source_words(
+    instructions: Any, near: bool
+) -> list[tuple[int, int]]:
     """``(offset_word, segment_word)`` pairs that ``LDS SI`` loads the DS:SI read
     source from.
 
-    ``LODSB/LODSW/LOSD`` read ``DS:SI`` into ``AL/AX`` and ``MOV reg,[SI]``
-    reads ``DS:SI`` into a general register - compared registers the trace
-    observes.  When SI/DS are assembled from frame words via
-    ``LDS SI,[BX+disp]`` those words must point into the owned arena so the
-    candidate's modelled memory matches the original's real memory on the read.
-    This is the read-side analog of ``string_destination_mode`` (which constrains
-    only the ES write segment).  ``MOVS*``/``STOS*`` alone do not trigger it:
-    their source content flows to the (unobserved, out-of-arena) destination, so
-    the compared registers depend only on pointer arithmetic that both sides
-    compute identically - constraining them would needlessly narrow the corpus.
-    (A ``MOVSB`` whose source was separately read into a register is covered by
-    that register read, not by the string op itself.)
-    Frame layout: ``[BX+4]`` is argument word 0 (the four-byte far return address
-    occupies ``[BX+0..3]``), so ``[BX+disp]`` is word ``(disp - 4) // 2``.
+    Two trigger families, both read-side analogs of ``string_destination_mode``
+    (which constrains only the ES write segment).  In each family SI/DS are
+    assembled from frame words via ``LDS SI,[frame+disp]``; those words must point
+    into the owned arena so the candidate's modelled memory matches the original's
+    real memory on the read.
+
+    1. ``LODSB/LODSW/LOSD`` read ``DS:SI`` into ``AL/AX`` and ``MOV reg,[SI]``
+       reads ``DS:SI`` into a general register - compared registers the trace
+       observes.  ``MOVS*``/``STOS*`` alone do not trigger this family: their
+       source content flows to the (unobserved, out-of-arena) destination, so the
+       compared registers depend only on pointer arithmetic that both sides
+       compute identically - constraining them would needlessly narrow the corpus.
+       (A ``MOVSB`` whose source was separately read into a register is covered by
+       that register read, not by the string op itself.)
+
+    2. ``REP MOVS*`` copies ``DS:SI`` into a frame buffer addressed by
+       ``LEA DI,[BP±disp]``.  When the routine afterwards reads that buffer back
+       through BP-relative addressing (``CMP/TEST`` of ``[BP...]`` or ``MOV
+       reg,[BP...]``), the copied source content reaches observed state, so the
+       same soundness argument applies and the source words must be constrained.
+       A ``REP MOVS*`` whose destination is never read back does not trigger.
+       "Read back" is over-approximated as any BP-relative read at/after the
+       first ``REP MOVS*``; over-triggering only narrows the corpus and never
+       breaks parity (both sides then read the same owned arena bytes).
+
+    Frame layouts: the BX frame is caller-built with a four-byte far return
+    address at ``[BX+0..3]``, so ``[BX+disp]`` is word ``(disp - 4) // 2``.  The
+    BP frame is built by ``ENTER``/``CALL``: ``[BP+2]`` is the return address and
+    a far call additionally pushes CS at ``[BP+4]``, so argument word 0 sits at
+    ``[BP+6]`` for a far routine (``word = (disp - 6) // 2``) and at ``[BP+4]``
+    for a near routine (``word = (disp - 4) // 2``).
     """
     if isinstance(instructions, str):
         lines = instructions.splitlines()
     else:
         lines = [str(item) for item in instructions]
-    lds_si = re.compile(
+    stripped = [line.strip() for line in lines]
+    pairs: list[tuple[int, int]] = []
+
+    # Family 1: BX-frame read source consumed by LODS* / MOV reg,[SI].
+    lds_si_bx = re.compile(
         r"^LDS\s+SI\s*,\s*(?:SS\s*:\s*)?\[\s*BX\s*\+\s*(0X[0-9A-F]+|\d+)\s*\]",
         re.IGNORECASE,
     )
@@ -304,23 +327,72 @@ def _derived_far_pointer_source_words(instructions: Any) -> list[tuple[int, int]
         r"^MOV\s+\w+\s*,\s*(?:(?:BYTE|WORD|DWORD)\s+PTR\s+)?\[\s*SI\s*\]",
         re.IGNORECASE,
     )
-    if not any(
-        lods.match(line.strip()) or mov_reg_from_si.match(line.strip())
-        for line in lines
-    ):
-        return []
-    pairs: list[tuple[int, int]] = []
-    for line in lines:
-        match = lds_si.match(line.strip())
-        if match is None:
-            continue
-        token = match.group(1)
-        disp = int(token, 16) if token.upper().startswith("0X") else int(token)
-        offset_word = (disp - 4) // 2
-        if offset_word < 0:
-            continue
-        pairs.append((offset_word, offset_word + 1))
-    return pairs
+    if any(lods.match(s) or mov_reg_from_si.match(s) for s in stripped):
+        for s in stripped:
+            match = lds_si_bx.match(s)
+            if match is None:
+                continue
+            token = match.group(1)
+            disp = int(token, 16) if token.upper().startswith("0X") else int(token)
+            offset_word = (disp - 4) // 2
+            if offset_word < 0:
+                continue
+            pairs.append((offset_word, offset_word + 1))
+
+    # Family 2: BP-frame REP MOVS* source whose frame-buffer destination is read
+    # back through BP-relative addressing.
+    lds_si_bp = re.compile(
+        r"^LDS\s+SI\s*,\s*(?:SS\s*:\s*)?\[\s*BP\s*\+\s*(-?0X[0-9A-F]+|-?\d+)\s*\]",
+        re.IGNORECASE,
+    )
+    lea_di_bp = re.compile(
+        r"^LEA\s+DI\s*,\s*(?:SS\s*:\s*)?\[\s*BP\b",
+        re.IGNORECASE,
+    )
+    movs_rep = re.compile(r"^MOVS[ABWD]\.REP\b", re.IGNORECASE)
+    # A BP-relative memory READ (memory in source position): CMP/TEST always read
+    # their memory operand; MOV/arith read it when it is the second operand.
+    # Destination-position writes (MOV/arith [BP...], reg) are excluded.
+    bp_read = re.compile(
+        r"^(?:"
+        r"(?:CMP|TEST)\s+(?:BYTE|WORD)\s+PTR\s+\[\s*BP\b"
+        r"|MOV\s+\w+\s*,\s*(?:BYTE|WORD)\s+PTR\s+\[\s*BP\b"
+        r"|(?:ADD|SUB|OR|AND|XOR)\s+\w+\s*,\s*(?:BYTE|WORD)\s+PTR\s+\[\s*BP\b"
+        r")",
+        re.IGNORECASE,
+    )
+    has_lds_bp = any(lds_si_bp.match(s) for s in stripped)
+    has_lea_di = any(lea_di_bp.match(s) for s in stripped)
+    has_movs_rep = any(movs_rep.match(s) for s in stripped)
+    observed = False
+    movs_seen = False
+    for s in stripped:
+        if movs_rep.match(s):
+            movs_seen = True
+        if movs_seen and bp_read.match(s):
+            observed = True
+            break
+    if has_lds_bp and has_lea_di and has_movs_rep and observed:
+        bp_base = 4 if near else 6
+        for s in stripped:
+            match = lds_si_bp.match(s)
+            if match is None:
+                continue
+            token = match.group(1)
+            disp = int(token, 0)
+            offset_word = (disp - bp_base) // 2
+            if offset_word < 0:
+                continue
+            pairs.append((offset_word, offset_word + 1))
+
+    # Deduplicate, preserving first-seen order (a routine may match both families).
+    seen: set[tuple[int, int]] = set()
+    unique: list[tuple[int, int]] = []
+    for pair in pairs:
+        if pair not in seen:
+            seen.add(pair)
+            unique.append(pair)
+    return unique
 
 
 def _derived_code_memory_windows(
@@ -529,8 +601,9 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
         for index in range(4):
             register_masks.setdefault(str(index), "0x00ff")
     # Read-source soundness: when a derived routine assembles the DS:SI read
-    # source from Word-parameter frame words via LDS SI,[BX+disp] and reads it
-    # with LODS*, those words must point into the owned arena (the read-side
+    # source from Word-parameter frame words via LDS SI,[BX+disp] / LDS SI,[BP+disp]
+    # and reads it (LODS*/MOV reg,[SI], or a REP MOVS* into a frame buffer that is
+    # read back), those words must point into the owned arena (the read-side
     # analog of the string_destination_mode write-segment constraint).  Pointer-
     # type params are already constrained by _pointer_offset_words, so this only
     # applies when no parameter is a pointer.
@@ -538,7 +611,7 @@ def fixture(root: pathlib.Path, target: str, routine: str) -> dict[str, Any]:
     if declaration_source in {"derived", "derived-composed"} and not any(
         item["type"] in _POINTERS for item in declaration_info["params"]
     ):
-        far_pointer_source_words = _derived_far_pointer_source_words(insts)
+        far_pointer_source_words = _derived_far_pointer_source_words(insts, near)
     return {
         "target": target,
         "routine": routine,

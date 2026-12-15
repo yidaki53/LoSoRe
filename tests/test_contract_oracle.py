@@ -280,33 +280,74 @@ def test_derived_string_fixture_keeps_destination_in_arena(tmp_path, monkeypatch
 
 
 def test_derived_far_pointer_source_words_detects_lds_read_source():
-    # LODS* (into AL/AX) and MOV reg,[SI] (into a general register) read DS:SI
-    # into registers the compared trace observes, so the frame words LDS SI
-    # assembles DS:SI from must point into the owned arena.  [BX+disp] is word
-    # (disp - 4) // 2 (the four-byte far return address occupies [BX+0..3]).
-    # MOVS*/STOS* alone do not trigger it: their source content flows to the
-    # unobserved destination, so constraining it would needlessly narrow the
-    # corpus.
+    # Family 1 (BX frame): LODS* (into AL/AX) and MOV reg,[SI] (into a general
+    # register) read DS:SI into registers the compared trace observes, so the
+    # frame words LDS SI assembles DS:SI from must point into the owned arena.
+    # [BX+disp] is word (disp - 4) // 2 (the four-byte far return address occupies
+    # [BX+0..3]).  MOVS*/STOS* alone do not trigger family 1: their source content
+    # flows to the unobserved destination, so constraining it would needlessly
+    # narrow the corpus.  (Family 2 - a BP-frame REP MOVS* whose buffer is read
+    # back - is pinned by test_..._bp_string_source below.)
     assert oracle._derived_far_pointer_source_words(
-        ["CLD", "LDS SI,SS:[BX + 0XA]", "LODSB SI", "RETF 0XA"]
+        ["CLD", "LDS SI,SS:[BX + 0XA]", "LODSB SI", "RETF 0XA"], False
     ) == [(3, 4)]
     # No register read of the source (no LODS*, no MOV reg,[SI]) -> the source
     # content flows only to the unobserved destination; leave the corpus alone.
     assert oracle._derived_far_pointer_source_words(
-        ["LDS SI,SS:[BX + 0XA]", "MOVSB.REP ES:DI,SI", "RETF 0XA"]
+        ["LDS SI,SS:[BX + 0XA]", "MOVSB.REP ES:DI,SI", "RETF 0XA"], False
     ) == []
     # MOV reg,[SI] reads DS:SI into a compared general register (the FUN_24dd_3ed3
     # pattern: MOV AL,BYTE PTR [SI] ahead of a MOVSB), so it triggers too.
     assert oracle._derived_far_pointer_source_words(
         ["LDS SI,SS:[BX + 0X8]", "MOV AL,BYTE PTR [SI]",
-         "MOVSB.REP ES:DI,SI", "RETF 0X8"]
+         "MOVSB.REP ES:DI,SI", "RETF 0X8"], False
     ) == [(2, 3)]
     # LODS* with no LDS SI load -> nothing to constrain.
-    assert oracle._derived_far_pointer_source_words(["LODSB SI", "RETF 0XA"]) == []
+    assert oracle._derived_far_pointer_source_words(["LODSB SI", "RETF 0XA"], False) == []
     # Decimal displacement form is accepted too.
     assert oracle._derived_far_pointer_source_words(
-        ["LDS SI,SS:[BX + 6]", "LODSW SI", "RETF 0XA"]
+        ["LDS SI,SS:[BX + 6]", "LODSW SI", "RETF 0XA"], False
     ) == [(1, 2)]
+
+
+def test_derived_far_pointer_source_words_bp_string_source():
+    # Family 2 (BP frame): REP MOVS* copies DS:SI into a frame buffer addressed by
+    # LEA DI,[BP±disp]; when the routine reads that buffer back through BP-relative
+    # addressing the copied source content reaches observed state, so the LDS
+    # SI,[BP+disp] source words must be constrained (the FUN_1ec2_0734 pattern).
+    # Far frame: [BP+2]=retaddr, [BP+4]=CS, word 0 at [BP+6] -> (disp - 6) // 2.
+    assert oracle._derived_far_pointer_source_words(
+        ["LEA DI,[BP + 0XFF00]", "LDS SI,[BP + 0XC]", "MOV CX,0X100",
+         "MOVSB.REP ES:DI,SI", "CMP BYTE PTR [BP + DI + 0XFF00],0X0", "RETF 0XE"],
+        False,
+    ) == [(3, 4)]
+    # Near frame: word 0 at [BP+4] -> (disp - 4) // 2; MOV reg,[BP+DI+disp] is the
+    # read-back form.  [BP+0x8] is word 2 -> pair (2, 3).
+    assert oracle._derived_far_pointer_source_words(
+        ["LEA DI,[BP + 0XFD00]", "LDS SI,[BP + 0X8]", "MOVSB.REP ES:DI,SI",
+         "MOV AL,BYTE PTR [BP + DI + 0XFD00]", "RET 0X6"],
+        True,
+    ) == [(2, 3)]
+    # MOVS* whose destination is never read back -> content unobserved, no constraint.
+    assert oracle._derived_far_pointer_source_words(
+        ["LEA DI,[BP + 0XFF00]", "LDS SI,[BP + 0XC]", "MOVSB.REP ES:DI,SI",
+         "RETF 0XE"],
+        False,
+    ) == []
+    # A BP read that happens only BEFORE the copy does not observe the copied
+    # content -> no constraint.
+    assert oracle._derived_far_pointer_source_words(
+        ["CMP BYTE PTR [BP + 0X6],0X0", "LEA DI,[BP + 0XFF00]",
+         "LDS SI,[BP + 0XC]", "MOVSB.REP ES:DI,SI", "RETF 0XE"],
+        False,
+    ) == []
+    # [BP+0x4] is the CS slot in a far frame -> word index -1, skipped (not a
+    # parameter word), so no pair is produced.
+    assert oracle._derived_far_pointer_source_words(
+        ["LEA DI,[BP + 0XFF00]", "LDS SI,[BP + 0X4]", "MOVSB.REP ES:DI,SI",
+         "CMP BYTE PTR [BP + DI + 0XFF00],0X0", "RETF 0XE"],
+        False,
+    ) == []
 
 
 def test_derived_fixture_constrains_lds_read_source_into_arena(tmp_path, monkeypatch):
