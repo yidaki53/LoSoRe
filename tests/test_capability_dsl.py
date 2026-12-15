@@ -337,6 +337,70 @@ def test_rotate_through_carry_emits_interpolated_mask(tmp_path):
     assert "or LongInt(RegisterCarryFlag)) and $ffff;" in source
 
 
+def test_repeated_inlined_calls_duplicate_callee_body(tmp_path):
+    # Regression: the execution order used to deduplicate inlined call
+    # regions, so a callee called more than once was emitted only at its
+    # FIRST call site; later calls emitted just the frame stub (missing the
+    # callee body and the SP restore).  Each call site must now emit a
+    # fresh copy of the callee region, with per-copy label namespacing for
+    # branches inside the region.
+    evidence = _evidence(tmp_path, [
+        "CALL 0X191:0003",   # 0: call callee (index 3)
+        "CALL 0X191:0003",   # 1: repeated call to the SAME callee
+        "RET",               # 2: routine return
+        "MOV AX,0X1",        # 3: callee entry
+        "JMP 0X191:0006",    # 4: internal forward branch (target index 6)
+        "NOP",               # 5
+        "ADD AX,AX",         # 6: branch label
+        "RETF 0X0",          # 7: callee return
+    ])
+    assembly = evidence["static_evidence"]["assembly"]
+    assembly["addresses"] = [0x1910 + i for i in range(8)]
+    assembly["segments"] = [0x191] * 8
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    source = asm_emulator.translate(evidence)
+    # Both copies of the callee region emitted, with unique labels/gotos.
+    assert "emuL6_c1:" in source
+    assert "emuL6_c2:" in source
+    assert "goto emuL6_c1;" in source
+    assert "goto emuL6_c2;" in source
+    assert "emuL6:" not in source.replace("emuL6_c1:", "").replace("emuL6_c2:", "")
+    # Two call-site frame stubs and two callee SP restores (scoped to the
+    # FN body; the runtime helpers contain their own SP arithmetic).
+    body_start = source.rindex("procedure FN;")
+    body = source[body_start:source.index("\nend;", body_start)]
+    assert body.count("(RegisterSP - 2) and $ffff;") == 2
+    assert body.count("(RegisterSP + 2) and $ffff;") == 2
+    # The label declaration section must declare exactly the emitted names.
+    assert "label emuL6_c1, emuL6_c2;" in source
+    assert "label emuL6;" not in source
+
+
+def test_branch_into_inlined_call_region_is_rejected(tmp_path):
+    # A routine-flow branch jumping into a duplicated callee region is
+    # ambiguous (which copy?) and must be rejected explicitly rather than
+    # silently mis-wired.
+    evidence = _evidence(tmp_path, [
+        "JZ 0X191:0006",     # 0: routine-flow branch into the callee region
+        "CALL 0X191:0005",   # 1: call callee (region indices 5..7)
+        "RET",               # 2: routine return
+        "NOP",               # 3
+        "NOP",               # 4
+        "MOV AX,0X1",        # 5: callee entry
+        "ADD AX,AX",         # 6: inside the callee region (branch target)
+        "RETF 0X0",          # 7: callee return
+    ])
+    assembly = evidence["static_evidence"]["assembly"]
+    assembly["addresses"] = [0x1910 + i for i in range(8)]
+    assembly["segments"] = [0x191] * 8
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    try:
+        asm_emulator.translate(evidence)
+    except asm_emulator.Unsupported:
+        return
+    raise AssertionError("expected Unsupported for branch into call region")
+
+
 def test_emulator_supports_multiple_external_exits(tmp_path):
     evidence = _evidence(tmp_path, ["JZ 0X2000:0010", "JNZ 0X2000:0020", "RET"])
     evidence["oracle_contract"] = {"declaration": "procedure FN;"}
@@ -391,7 +455,11 @@ def test_emulator_executes_inlined_call_before_caller_epilogue(tmp_path):
         },
     }
     translator = asm_emulator._Translator(evidence)
-    assert translator._execution_order() == [0, 1, 2, 5, 6, 3, 4]
+    # Callee region (indices 5-6) emitted as a copy right after the call,
+    # before the caller epilogue (3-4); copy ids namespace the emission.
+    assert translator._execution_order() == [
+        (0, 0), (1, 0), (2, 0), (5, 1), (6, 1), (3, 0), (4, 0),
+    ]
 
 
 def test_emulator_far_pointer_load_uses_learned_memory_rule(tmp_path):

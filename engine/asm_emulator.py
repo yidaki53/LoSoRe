@@ -243,6 +243,7 @@ class _Translator:
             self.branch_targets[index] = destination
         self.labels: set[int] = set()
         self.labels.update(self.branch_targets.values())
+        self.emitted_label_names: set[str] = set()
         self.lines: list[str] = []
         self.temps: list[tuple[str, str]] = []
         self.temp = 0
@@ -912,30 +913,90 @@ class _Translator:
             raise Unsupported(f"unsupported branch: {operation}")
         return condition
 
-    def _execution_order(self) -> list[int]:
-        order: list[int] = []
-        covered: set[int] = set()
+    def _execution_order(self) -> list[tuple[int, int]]:
+        """Emission plan: (instruction index, copy id) pairs.
 
-        def walk(start: int, end: int) -> None:
+        Copy 0 is the routine's own linear flow; indices owned by any
+        inlined-call region are excluded from it. Each inlined call site
+        emits a FRESH copy of its callee region (copy id >= 1), so repeated
+        calls to the same callee re-execute the callee body instead of
+        emitting it only once. Nested inlined calls inside a region recurse
+        into their own copies.
+        """
+        order: list[tuple[int, int]] = []
+        self.copy_regions: dict[int, tuple[int, int]] = {}
+        copy_counter = [0]
+
+        def alloc_copy(start: int, end: int) -> int:
+            copy_counter[0] += 1
+            copy_id = copy_counter[0]
+            self.copy_regions[copy_id] = (start, end)
+            return copy_id
+
+        def emit_region(start: int, end: int, copy_id: int) -> None:
             index = start
             while index <= end:
-                if index not in covered:
-                    order.append(index)
-                    covered.add(index)
+                order.append((index, copy_id))
                 if index in self.inlined_calls:
                     destination = self.inlined_calls[index]
                     return_index = self.call_return_indices[index]
-                    walk(destination, return_index)
+                    emit_region(
+                        destination, return_index, alloc_copy(destination, return_index)
+                    )
                 index += 1
 
-        walk(0, len(self.instructions) - 1)
+        owned: set[int] = set()
+        for site, destination in self.inlined_calls.items():
+            return_index = self.call_return_indices[site]
+            owned.update(range(destination, return_index + 1))
+
+        index = 0
+        while index < len(self.instructions):
+            if index in owned:
+                index += 1
+                continue
+            order.append((index, 0))
+            if index in self.inlined_calls:
+                destination = self.inlined_calls[index]
+                return_index = self.call_return_indices[index]
+                emit_region(
+                    destination, return_index, alloc_copy(destination, return_index)
+                )
+            index += 1
         return order
 
+    def _label_name(self, index: int, copy_id: int) -> str:
+        if copy_id == 0:
+            return f"emuL{index}"
+        return f"emuL{index}_c{copy_id}"
+
+    def _goto_target(self, destination: int, copy_id: int) -> str:
+        """Resolve a branch destination to the label name visible here.
+
+        Inside a callee copy, a destination within that copy's region uses
+        the copy's namespaced label. Destinations owned by another copy (or
+        by the routine flow jumping into a copy region) are ambiguous under
+        per-call-site duplication and rejected explicitly.
+        """
+        if copy_id != 0:
+            start, end = self.copy_regions[copy_id]
+            if start <= destination <= end:
+                return self._label_name(destination, copy_id)
+        for start, end in self.copy_regions.values():
+            if start <= destination <= end:
+                raise Unsupported(
+                    "branch target inside an inlined call region is ambiguous "
+                    "under per-call-site duplication"
+                )
+        return f"emuL{destination}"
+
     def translate(self) -> str:
-        for index in self._execution_order():
+        for index, copy_id in self._execution_order():
             instruction = self.instructions[index]
             if index in self.labels:
-                self.lines.append(f"emuL{index}:")
+                label_name = self._label_name(index, copy_id)
+                self.emitted_label_names.add(label_name)
+                self.lines.append(f"{label_name}:")
             operation, _, operand_text = instruction.partition(" ")
             operation = operation.upper().strip()
             operand_text = operand_text.strip()
@@ -976,7 +1037,9 @@ class _Translator:
                 if destination is None:
                     raise Unsupported(f"unsupported loop target: {operand_text}")
                 self.labels.add(destination)
-                self.lines.append(f"if {condition} then goto emuL{destination};")
+                self.lines.append(
+                    f"if {condition} then goto {self._goto_target(destination, copy_id)};"
+                )
                 continue
             if asmcfg.is_branch(instruction):
                 if index in self.external_branches:
@@ -994,10 +1057,11 @@ class _Translator:
                 self.labels.add(destination)
                 branch_condition = self._branch_condition(operation)
                 if branch_condition is None:
-                    self.lines.append(f"goto emuL{destination};")
+                    self.lines.append(f"goto {self._goto_target(destination, copy_id)};")
                 else:
                     self.lines.append(
-                        f"if {branch_condition} then goto emuL{destination};"
+                        f"if {branch_condition} then "
+                        f"goto {self._goto_target(destination, copy_id)};"
                     )
                 continue
             if self.rules:
@@ -1377,7 +1441,7 @@ class _Translator:
             declaration.rstrip(";") + "; forward;",
             "{$ENDIF}",
         ]
-        label_names = [f"emuL{index}" for index in sorted(self.labels)]
+        label_names = sorted(self.emitted_label_names)
         if self.external_branches:
             label_names.append("emuExit")
         label_line = "label " + ", ".join(label_names) + ";" if label_names else ""
