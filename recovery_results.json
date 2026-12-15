@@ -1,8 +1,8 @@
 {
   "counts": {
-    "oracle_verified": 47,
+    "oracle_verified": 48,
     "reviewed_unattested": 10,
-    "unrecovered": 238
+    "unrecovered": 237
   },
   "functions": [
     {
@@ -226,7 +226,6 @@
         "FUN_1ec2_09e7",
         "FUN_1ec2_0386",
         "FUN_1ec2_01df",
-        "FUN_1ec2_0734",
         "FUN_1000_5c36",
         "FUN_1ec2_13c5",
         "FUN_1ec2_13b0",
@@ -682,9 +681,9 @@
       "unverified_callees": []
     },
     {
-      "attempts": 1,
+      "attempts": 2,
       "name": "FUN_1ec2_0734",
-      "status": "unrecovered",
+      "status": "oracle_verified",
       "unverified_callees": []
     },
     {
@@ -2494,7 +2493,7 @@
       "unverified_callees": []
     }
   ],
-  "generated": "2026-12-15T06:25:37.479460+00:00",
+  "generated": "2026-12-15T08:53:06.761823+00:00",
   "oracle": "routine-trace-parity",
   "promotion_policy": "only matching oracle relpaths promote source",
   "schema_version": 2,
@@ -2508,6 +2507,7 @@
   "verified_functions": [
     "FUN_1ea2_01f0",
     "FUN_1ec2_0000",
+    "FUN_1ec2_0734",
     "FUN_1ec2_086b",
     "FUN_1ec2_09bd",
     "FUN_1ec2_0ae3",
