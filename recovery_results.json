@@ -1,8 +1,8 @@
 {
   "counts": {
-    "oracle_verified": 51,
+    "oracle_verified": 52,
     "reviewed_unattested": 10,
-    "unrecovered": 234
+    "unrecovered": 233
   },
   "functions": [
     {
@@ -984,8 +984,7 @@
         "FUN_24dd_3930",
         "FUN_24dd_3711",
         "FUN_24dd_3b22",
-        "FUN_24dd_3b66",
-        "FUN_24dd_3c4f"
+        "FUN_24dd_3b66"
       ]
     },
     {
@@ -2206,9 +2205,9 @@
       "unverified_callees": []
     },
     {
-      "attempts": 3,
+      "attempts": 4,
       "name": "FUN_24dd_3c4f",
-      "status": "unrecovered",
+      "status": "oracle_verified",
       "unverified_callees": []
     },
     {
@@ -2483,7 +2482,7 @@
       "unverified_callees": []
     }
   ],
-  "generated": "2026-12-15T16:46:44.159635+00:00",
+  "generated": "2026-12-15T17:02:36.213360+00:00",
   "oracle": "routine-trace-parity",
   "promotion_policy": "only matching oracle relpaths promote source",
   "schema_version": 2,
@@ -2527,6 +2526,7 @@
     "FUN_24dd_350e",
     "FUN_24dd_3bde",
     "FUN_24dd_3c03",
+    "FUN_24dd_3c4f",
     "FUN_24dd_3cb0",
     "FUN_24dd_3d68",
     "FUN_24dd_3e95",
