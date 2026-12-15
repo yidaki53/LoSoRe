@@ -1118,6 +1118,49 @@ def program(fixture_data: dict[str, Any]) -> str:
         code_memory_writes += "\n"
     if stack_writes:
         stack_writes += "\n"
+    # Mirror the original harness's per-case ``input`` record and the previous
+    # case's ``snapshot`` record.  Both blocks live in the COM image (linked at
+    # 0x100), so a routine that dereferences ES:[w1+6k] can observe real bytes
+    # there instead of the zeros an arena-only probe would present.  Offsets are
+    # supplied by compile_candidate from the assembled harness layout; when
+    # absent (absolute fixtures, or callers that build a fixture by hand) the
+    # mirror is skipped and the probe behaves exactly as before.
+    input_mirror = ""
+    snapshot_mirror = ""
+    input_offset = fixture_data.get("input_offset")
+    snapshot_offset = fixture_data.get("snapshot_offset")
+    if input_offset is not None and snapshot_offset is not None:
+        base = f"(LongInt(${host_segment:x}) shl 4)"
+        mirror_lines: list[str] = []
+        for index in range(4):
+            mirror_lines.append(
+                f"  RealModeMemory[{base} + ${input_offset + 2 * index:x}] := "
+                f"Byte(input[{index}]);"
+            )
+            mirror_lines.append(
+                f"  RealModeMemory[{base} + ${input_offset + 2 * index + 1:x}] := "
+                f"Byte(input[{index}] shr 8);"
+            )
+        mirror_lines.append(
+            f"  for i := 0 to {ARENA - 1} do\n"
+            f"    RealModeMemory[{base} + ${input_offset + 8:x} + i] := arena[i];"
+        )
+        input_mirror = "\n".join(mirror_lines) + "\n"
+        snapshot_lines: list[str] = []
+        for index in range(16):
+            snapshot_lines.append(
+                f"  RealModeMemory[{base} + ${snapshot_offset + 2 * index:x}] := "
+                f"Byte(row[{index}]);"
+            )
+            snapshot_lines.append(
+                f"  RealModeMemory[{base} + ${snapshot_offset + 2 * index + 1:x}] := "
+                f"Byte(row[{index}] shr 8);"
+            )
+        snapshot_lines.append(
+            f"  for i := 0 to {ARENA - 1} do\n"
+            f"    RealModeMemory[{base} + ${snapshot_offset + 32:x} + i] := arena[i];"
+        )
+        snapshot_mirror = "\n".join(snapshot_lines) + "\n"
     return f"""program ContractTrial;
 uses LieroRuntime;
 {{$I candidate.inc}}
@@ -1145,7 +1188,7 @@ begin
     RegisterDS := ${host_segment:x}; RegisterES := ${host_segment:x}; RegisterSS := ${host_segment:x};
     for i := 0 to 4095 do
       RealModeMemory[(LongInt(${host_segment:x}) shl 4) + {arena_base} + i] := arena[i];
-{arg_assignments}{sentinel_writes}{code_memory_writes}{absolute_memory_setup}{stack_writes}
+{arg_assignments}{sentinel_writes}{code_memory_writes}{absolute_memory_setup}{stack_writes}{input_mirror}
     flagsWord := Word(arena[0]) or (Word(arena[1]) shl 8);
     RegisterCarryFlag := (flagsWord and 1) <> 0;
     RegisterZeroFlag := (flagsWord and $40) <> 0;
@@ -1162,7 +1205,7 @@ begin
     row[12] := Word(RegisterCarryFlag) + Word(RegisterZeroFlag) * $40 +
       Word(RegisterDirectionFlag) * $400;
     row[13] := $1357; row[14] := $2468; row[15] := ${host_segment:x};
-    BlockWrite(outputFile, row, 32, transferred);
+{snapshot_mirror}    BlockWrite(outputFile, row, 32, transferred);
     if transferred <> 32 then Halt(4);
     BlockWrite(outputFile, arena, 4096, transferred);
     if transferred <> 4096 then Halt(5);
@@ -1170,6 +1213,25 @@ begin
   Close(inputFile); Close(outputFile);
 end.
 """
+
+
+def _harness_mirror_offsets(
+    fixture_data: dict[str, Any], workdir: pathlib.Path
+) -> tuple[int, int]:
+    """Return the ``(input, snapshot)`` DS offsets of the assembled harness.
+
+    The COM image is linked at 0x100, so the trailing ``input`` (case record)
+    and ``snapshot`` (previous-case record) blocks sit at DS offset
+    ``0x100 + image_offset``.  Mirroring them in the candidate probe keeps
+    routines that dereference ``ES:[w1+6k]`` in those blocks observing the same
+    bytes the original harness presents instead of zeros.
+    """
+    (workdir / "harness.S").write_text(harness(fixture_data))
+    image = assemble_probe(workdir / "harness.S", workdir)
+    return (
+        0x100 + len(image) - CASE_BYTES - RECORD_BYTES,
+        0x100 + len(image) - RECORD_BYTES,
+    )
 
 
 def compile_candidate(
@@ -1180,6 +1242,13 @@ def compile_candidate(
 ) -> dict:
     output.mkdir(parents=True, exist_ok=False)
     (output / "candidate.inc").write_text(source)
+    if not fixture_data.get("absolute_memory"):
+        input_offset, snapshot_offset = _harness_mirror_offsets(fixture_data, output)
+        fixture_data = {
+            **fixture_data,
+            "input_offset": input_offset,
+            "snapshot_offset": snapshot_offset,
+        }
     (output / "probe.pas").write_text(program(fixture_data))
     command = [
         "fpc",
