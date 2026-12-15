@@ -746,7 +746,7 @@ class _Translator:
             )
             self.lines.append(
                 f"    {result} := ((({result} shl 1) and ${mask:x}) or "
-                "LongInt(RegisterCarryFlag)) and ${mask:x};"
+                f"LongInt(RegisterCarryFlag)) and ${mask:x};"
             )
         elif operation == "RCR":
             self.lines.append(f"    {bit} := ({result}) and 1 <> 0;")

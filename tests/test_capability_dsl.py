@@ -325,6 +325,18 @@ def test_entry_register_seeding_uses_case_word_indices(tmp_path):
     assert "((RegisterSP + 12) and $ffff), Word(param_4));" in source
 
 
+def test_rotate_through_carry_emits_interpolated_mask(tmp_path):
+    # Regression: the RCL branch previously emitted a literal "${mask:x}"
+    # in the rotate expression (the second string fragment was not an
+    # f-string), which the Pascal compiler rejects as an invalid integer
+    # expression.  RCR/ROL/ROR were already correct.
+    evidence = _evidence(tmp_path, ["RCL AX,1", "RET"])
+    evidence["oracle_contract"] = {"declaration": "procedure FN;"}
+    source = asm_emulator.translate(evidence)
+    assert "${mask:x}" not in source
+    assert "or LongInt(RegisterCarryFlag)) and $ffff;" in source
+
+
 def test_emulator_supports_multiple_external_exits(tmp_path):
     evidence = _evidence(tmp_path, ["JZ 0X2000:0010", "JNZ 0X2000:0020", "RET"])
     evidence["oracle_contract"] = {"declaration": "procedure FN;"}
