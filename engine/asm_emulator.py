@@ -523,6 +523,7 @@ class _Translator:
         self.lines.append(f"  {result} := {expression};")
         self.lines.append(f"  RegisterZeroFlag := ({result}) = 0;")
         self.lines.append("end;")
+        self.lines.append(f"RegisterCarryFlag := {carry};")
         self.lines.append(f"RegisterSignFlag := (({result}) and ${sign_bit:x}) <> 0;")
         self.lines.append("RegisterOverflowFlag := False;")
         self.lines.append(self._write(operands[0], result, size))
