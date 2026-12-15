@@ -6475,6 +6475,113 @@ exit-gap semantics), making routines with case-reachable external paths
 evaluable. 04f4 was evaluable only because none of its 112 cases reached its
 dispatcher; this class will recur.
 
+### engine: near-call composed relocation off by +2 (2026-12-15, fixed)
+
+`FUN_24dd_23ef` eval initially hung the original training probe (TRACE.BIN
+empty even for a single-case manual run; dosbox timeout). Diagnosis: every
+patched near `CALL` (`e8`) into a composed block landed **2 bytes past the
+block label** — `engine/composed_trace.py::_patch_branch` emitted
+`.word {label} - .`, but GNU as evaluates `.` at the operand position and
+the CPU adds the displacement from the byte AFTER the 2-byte operand. The
+first call skipped the callee's leading pushes; the block's trailing pops
+consumed the return IP and two caller words; `RET` jumped into garbage.
+
+Fixed in commit `5beff4d36` (`.word {label} - . - 2`, matching the
+short-jump path's operand-width subtraction); regression test
+`test_patched_near_call_relocation_lands_on_label` drives the real
+`_patch_branch` output through the real assembler. The far-call path
+(`9a`/`ea`, absolute offset+segment words) is unaffected —
+`FUN_1ec2_0018`'s probe ran on that path (its shelving stands: the
+divergence is candidate-side frame-value reads, not probe corruption).
+
+Impact: **every panel routine with near-call composition was blocked by
+this** (23ef, 3bde, 3cb0, 3c4f, 3fde, 403d, 0353, 0734, 0386); their
+re-evals are unblocked. Known limitation recorded: the far path hardcodes
+segment `0x191` (the COM loads at paragraph `0x181` under this dosbox
+configuration, and `0x191 = 0x181 + 0x10` compensates the `0x100` COM
+origin) — environment-dependent and fragile, but empirically stable.
+
+### engine: SHL/SHR never committed the carry flag (2026-12-15, fixed)
+
+`FUN_24dd_23ef` training eval (run `20261215b`) failed 10/56 cases with two
+signatures. **Pattern A** (cases 16/32/38/47): the candidate diverged in the
+low bits of CX while the decode body was otherwise correct. Differential sim
+(exact-semantics re-execution of the original bytes, `IMG_BASE = 0x1a10`)
+reproduced the original trace only when the shift carry was committed; the
+emulator computed the new carry into a temporary but never assigned it back.
+
+`engine/asm_emulator.py::_emit_shift` built `RegisterCarryFlag := emuTempN`
+as a string but appended only the ZF/SF/OF commits after the shift
+if/else chain. Fix: emit `RegisterCarryFlag := {carry};` immediately before
+`RegisterSignFlag`. This is an emulator *semantics* change: every verified
+routine whose observation contract masks CF (flag_mask default `0x441`
+includes CF, but derived routines with branches get `0`) is affected only if
+CF was actually compared. The 46 promoted routines matched the original with
+the broken carry only where CF was unobserved; the fix makes the candidate
+strictly more correct, so re-verification is required before any promotion
+that depends on it (recorded below as an open obligation, not silently
+assumed).
+
+### engine: candidate probe did not mirror the harness input/snapshot records (2026-12-15, fixed)
+
+**Pattern B** (cases 13/17/20/23/25/40): the candidate returned `AX = 0xC001`
+with `BX = CX = DX = 0` on error paths. Root cause: the original harness keeps
+a per-case `input` record (`CASE_BYTES = 8 + ARENA`) and a previous-case
+`snapshot` record (`RECORD_BYTES = 32 + ARENA`) at the tail of the COM image
+(linked at `0x100`). A routine that dereferences `ES:[w1 + 6k]` into those
+blocks observed real bytes in the original but zeros in the arena-only
+candidate probe.
+
+Fix (`engine/contract_oracle.py`): `compile_candidate` now assembles the
+harness, computes the `input`/`snapshot` DS offsets (`0x100 + len(image) -
+CASE_BYTES - RECORD_BYTES` and `0x100 + len(image) - RECORD_BYTES`) and
+injects them into the fixture; `program` emits pre-call fills of the input
+region (`[w0..w3][arena]`) and a post-call fill of the snapshot region
+(previous-case `row[] + arena`). The mirror is guarded to non-absolute
+fixtures (absolute routines read through the allocated data segment, a
+different memory model). With the fills, the differential sim reproduced all
+10 previously-failing cases exactly (0 register diffs, 0 arena diffs), and a
+full 56/56 training re-run matched.
+
+### FUN_24dd_23ef terminal holdout: code-region reads via unconstrained SI (2026-12-15, OPEN)
+
+With the SHL-carry and mirror fixes, run `20261215c` passed **training 56/56**
+but failed the **terminal holdout 54/56** (cases 0 and 11). Per the one-shot
+holdout policy the run is closed and the candidate is **not promoted**.
+
+Diagnosis (differential, original `TRACE.BIN` vs candidate `PASCAL.BIN`): both
+failing cases show the candidate returning `AX = 0xC001, BX = CX = DX = 0` —
+the shift-normalise loop's *exhausted* exit (`uVar8 = 0xc001` at `24dd:24b5`)
+— while the **arena (decoded 10-byte value) matches perfectly (0 diffs)**. So
+the decode math is right; the candidate reaches a different branch because it
+reads different *input bytes*.
+
+The routine reads `ES:[SI+8]`/`ES:[SI+9]` through the **input** SI
+(`= input[1]`) and writes `[SI]`/`[SI+2]`… through SI **reloaded** from
+`[BP-4]`. `_derived_memory_register_masks` classifies SI as both a bare read
+source and a bare write destination, so `bare_read - bare_write` excludes it
+and **SI is left unconstrained**. Training cases happened to carry large SI
+values pointing into the zero region / owned arena (identical in both models);
+the terminal corpus contains small SI values (case 0 `SI = 0x01c0`, case 11
+`SI = 0x003f`) whose `ES:[SI+8]` lands in the COM **code region**
+(`0x100..0x333`). The original reads its own instruction bytes there (case 0:
+`0x8c, 0x06`); the candidate probe has no such bytes and reads `0x00`, so the
+nibble decode diverges and the candidate takes the `0xC001` path.
+
+This is a **fixture soundness gap**, not a source defect: the oracle owns only
+the arena `[0x8000, 0x9000)` plus the now-mirrored input/snapshot blocks, and
+cannot present the original's code bytes to the candidate. The fixture must
+constrain memory-register reads into owned memory. The general fix requires
+`_derived_memory_register_masks` to distinguish a register that is a *read
+source with the input value* from one that is a *write destination with a
+reloaded value* (23ef's `[SI]` stores use SI from `[BP-4]`, so constraining
+the `input[1]` word would relocate the reads into the arena without moving the
+writes). That flow-sensitive refinement is **not** made here: it would change
+case generation for every derived fixture and needs re-verification. 23ef is
+therefore **shelved** with this specific gap recorded; the near-call and
+far-call composition unblocks (above) still stand for the other panel
+routines.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
