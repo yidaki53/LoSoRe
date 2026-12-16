@@ -1018,8 +1018,25 @@ class _Translator:
                 )
                 continue
             if operation == "INT":
-                # External interrupt (MS-DOS-style services): no modeled state
-                # change; recorded as an explicit gap for routine-trace checks.
+                vector_text = operand_text.strip().lower()
+                vector = None
+                if vector_text:
+                    try:
+                        vector = (
+                            int(vector_text[:-1], 16)
+                            if vector_text.endswith("h")
+                            else int(vector_text, 0)
+                        )
+                    except ValueError:
+                        vector = None
+                if vector == 0x21:
+                    # DOS file services: routed to the LEmuDosInt21 bridge so
+                    # CF/AX reflect the modelled service result.  Unmodelled
+                    # services stay an explicit no-op gap counted at runtime.
+                    self.lines.append("LEmuDosInt21;")
+                    continue
+                # Other interrupt vectors: no modeled state change; recorded
+                # as an explicit gap for routine-trace checks.
                 continue
             if UNSUPPORTED.match(operation):
                 raise Unsupported(f"unsupported operation: {operation}")

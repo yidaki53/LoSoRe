@@ -79,6 +79,15 @@ var
   LieroBufferDosWrite: TLieroDosWrite;
   LieroBufferCodeSegment, LieroBufferObjectOffset: Word;
   LieroBufferObjectSegment, LieroBufferSourceOffset, LieroBufferSourceSegment: Word;
+  { Modeled DOS file-handle state for the 0x21 service bridge.  Handles
+    0..2 are console, 3..4 are reserved devices, 5 is the read-only input
+    file and 6 the write-only output file at routine-call time; >=7 are
+    unopened.  Positions/sizes mirror the harness DOS state (measured). }
+  DosHandleOpen: array[0..255] of Boolean;
+  DosHandleWritable: array[0..255] of Boolean;
+  DosHandlePosition: array[0..255] of LongInt;
+  DosHandleSize: array[0..255] of LongInt;
+  DosUnmodeledServiceCount: LongInt;
 
 procedure CopyDWordsForward(source, destination: Pointer; dwordCount: Word);
 procedure CopyBytesForward(source, destination: Pointer; byteCount: Word);
@@ -105,6 +114,7 @@ procedure LEmuSetDirectionFlag(flagValue: Boolean);
 procedure LEmuSetOverflowFlag(flagValue: Boolean);
 procedure LEmuSetResultFlags(valueWord: LongInt; carryValue, overflowValue: Boolean);
 procedure LEmuSetFlagsWord(valueWord: Word);
+procedure LEmuDosInt21;
 
 implementation
 

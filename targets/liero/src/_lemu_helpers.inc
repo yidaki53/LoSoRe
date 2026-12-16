@@ -97,5 +97,96 @@ begin
   RegisterDirectionFlag := (valueWord and $400) <> 0;
   RegisterOverflowFlag := (valueWord and $800) <> 0;
 end;
+procedure LEmuDosInt21;
+{ Bounded model of the 0x21 file services, from measured DOSBox semantics.
+  Only close ($3E), lseek ($42) and write ($40) are modelled; every other
+  service is an explicit no-op gap counted in DosUnmodeledServiceCount.
+  Errors set CF and AX=code while preserving the other flags; SI/DI/BP/SP
+  and the segment registers are never touched. }
+var
+  service: Byte;
+  handle: Word;
+  mode: Byte;
+  offset: LongInt;
+  newPos: LongInt;
+  errCode: Byte;
+  modelled: Boolean;
+begin
+  service := (RegisterAX shr 8) and $FF;
+  modelled := True;
+  errCode := 0;
+  case service of
+    $3E:
+      begin
+        handle := RegisterBX;
+        if handle > 255 then
+          errCode := 6
+        else if not DosHandleOpen[handle] then
+          errCode := 6
+        else
+          DosHandleOpen[handle] := False;
+      end;
+    $42:
+      begin
+        handle := RegisterBX;
+        mode := RegisterAX and $FF;
+        if mode > 2 then
+          errCode := 6
+        else if handle > 255 then
+          errCode := 6
+        else if not DosHandleOpen[handle] then
+          errCode := 6
+        else if handle <= 4 then
+          begin
+            RegisterAX := 0;
+            RegisterDX := 0;
+          end
+        else
+          begin
+            if (RegisterCX and $8000) <> 0 then
+              offset := LEmuSigned16(RegisterCX) * $10000 + RegisterDX
+            else
+              offset := LongInt(RegisterCX) * $10000 + RegisterDX;
+            if mode = 0 then
+              newPos := offset
+            else if mode = 1 then
+              newPos := DosHandlePosition[handle] + offset
+            else
+              newPos := DosHandleSize[handle] + offset;
+            DosHandlePosition[handle] := newPos;
+            RegisterAX := Word(newPos and $FFFF);
+            RegisterDX := Word((newPos shr 16) and $FFFF);
+          end;
+      end;
+    $40:
+      begin
+        handle := RegisterBX;
+        if handle > 255 then
+          errCode := 6
+        else if not DosHandleOpen[handle] then
+          errCode := 6
+        else if not DosHandleWritable[handle] then
+          errCode := 5
+        else
+          begin
+            DosHandlePosition[handle] := DosHandlePosition[handle] + RegisterCX;
+            RegisterAX := RegisterCX;
+          end;
+      end;
+  else
+    modelled := False;
+    Inc(DosUnmodeledServiceCount);
+  end;
+  if modelled then
+  begin
+    if errCode <> 0 then
+      begin
+        RegisterAX := errCode;
+        LEmuSetCarryFlag(True);
+      end
+    else
+      LEmuSetCarryFlag(False);
+  end;
+end;
 {$DEFINE LEMU_RUNTIME_HELPERS}
 {$ENDIF}

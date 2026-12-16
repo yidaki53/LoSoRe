@@ -1234,6 +1234,31 @@ def program(fixture_data: dict[str, Any]) -> str:
             f"    RealModeMemory[{base} + ${snapshot_offset + 32:x} + i] := arena[i];"
         )
         snapshot_mirror = "\n".join(snapshot_lines) + "\n"
+    # Modeled DOS handle state at routine-call time for this case: 0..2
+    # console, 3..4 reserved devices, 5 read-only input, 6 write-only output;
+    # >=7 stay unopened.  Positions mirror the harness (input read one case
+    # ahead, output not yet written for the current case).  FileSize on the
+    # record-size-1 input file yields the byte size for lseek end-relative.
+    handle_init = (
+        "    for i := 0 to 6 do\n"
+        "    begin\n"
+        "      DosHandleOpen[i] := False;\n"
+        "      DosHandleWritable[i] := False;\n"
+        "      DosHandlePosition[i] := 0;\n"
+        "      DosHandleSize[i] := 0;\n"
+        "    end;\n"
+        "    DosHandleOpen[0] := True; DosHandleWritable[0] := True;\n"
+        "    DosHandleOpen[1] := True; DosHandleWritable[1] := True;\n"
+        "    DosHandleOpen[2] := True; DosHandleWritable[2] := True;\n"
+        "    DosHandleOpen[3] := True; DosHandleWritable[3] := True;\n"
+        "    DosHandleOpen[4] := True; DosHandleWritable[4] := True;\n"
+        "    DosHandleOpen[5] := True;\n"
+        f"    DosHandlePosition[5] := (emuCase + 1) * {CASE_BYTES};\n"
+        "    DosHandleSize[5] := FileSize(inputFile);\n"
+        "    DosHandleOpen[6] := True; DosHandleWritable[6] := True;\n"
+        f"    DosHandlePosition[6] := emuCase * {RECORD_BYTES};\n"
+        f"    DosHandleSize[6] := emuCase * {RECORD_BYTES};\n"
+    )
     return f"""program ContractTrial;
 uses LieroRuntime;
 {{$I candidate.inc}}
@@ -1241,11 +1266,13 @@ uses LieroRuntime;
     input: array[0..7] of Word; row: array[0..15] of Word;
     inputFile, outputFile: file; transferred: LongInt;
     entry: Word; contractResult: LongInt; flagsWord: Word; i: Word;
+    emuCase: LongInt;
 {arg_vars}
 begin
   if SizeOf(Integer) <> 2 then Halt(1);
   Assign(inputFile, 'CASES.BIN'); Reset(inputFile, 1);
   Assign(outputFile, 'PASCAL.BIN'); Rewrite(outputFile, 1);
+  emuCase := 0;
   while not Eof(inputFile) do
   begin
     BlockRead(inputFile, input, 8, transferred);
@@ -1268,7 +1295,7 @@ begin
     RegisterDirectionFlag := (flagsWord and $400) <> 0;
     RegisterSignFlag := (flagsWord and $80) <> 0;
     RegisterOverflowFlag := (flagsWord and $800) <> 0;
-    {call}
+{handle_init}    {call}
     for i := 0 to 4095 do
       arena[i] := RealModeMemory[(LongInt(${host_segment:x}) shl 4) + {arena_base} + i];
     row[0] := RegisterAX; row[1] := RegisterBX; row[2] := RegisterCX;
@@ -1282,6 +1309,7 @@ begin
     if transferred <> 32 then Halt(4);
     BlockWrite(outputFile, arena, 4096, transferred);
     if transferred <> 4096 then Halt(5);
+    emuCase := emuCase + 1;
   end;
   Close(inputFile); Close(outputFile);
 end.

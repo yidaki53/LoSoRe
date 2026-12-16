@@ -6767,6 +6767,59 @@ reviewed_unattested 10). General `INT 0x21` modelling in
 whose corpus exercises the INT path - tracked as follow-up work, not a
 blocker for this batch.
 
+### engine: INT 0x21 DOS file services modelled in the emulator (2026-12-16, fixed)
+
+The INT trio's own `INT 0x21` sites were synthesised as no-op gaps:
+`engine/asm_emulator.py` translated every `INT nn` into nothing, so any
+routine whose corpus actually reaches a DOS interrupt would get an unfaithful
+body. The trio only passed because their fixtures fail the
+`CALL 0x2000:89d3` object-validity check and return before the interrupt; the
+gap blocked every future routine whose corpus exercises the INT path (flagged
+as follow-up in the trio entry above).
+
+**Measured semantics** (DOSBox probe, 46 clean records, fresh SI/DI/BP
+sentinels per record to isolate DI contamination; harness handles 0-4
+reserved/console, 5 = read-only input, 6 = write-only output, >=7 unopened ->
+error 6): `close` (AH=3Eh) open -> CF=0 (AX undefined residue) + frees the
+handle (lowest-free reuse on next open); unopened -> CF=1 AX=6. `lseek`
+(AH=42h, AL=0/1/2, CX:DX signed) success -> CF=0 DX:AX = new 32-bit position;
+unopened/bad AL -> CF=1 AX=6 (DOSBox returns 6, not 1); devices 0-4 -> position
+0. `write` (AH=40h) writeable -> CF=0 AX=count, position += count; CX=0 ->
+AX=0 with no position change; read-only input handle -> CF=1 AX=5; unopened ->
+CF=1 AX=6. Errors preserve PF/AF/ZF/SF/DF/OF; SI/DI/BP/SP/DS/ES/SS/BX/CX
+preserved. Persisted to ai-memory `notes/losore-int21-semantics.md`.
+
+**Fix.** `engine/asm_emulator.py` parses the `INT` operand; for vector `0x21`
+it emits a call to new runtime helper `LEmuDosInt21` (other vectors keep the
+no-op gap). `LEmuDosInt21` is declared in `targets/liero/src/LieroRuntime.pas`
+(interface) and defined in `targets/liero/src/_lemu_helpers.inc`; it dispatches
+close/lseek/write on AH against exported handle-state globals
+(`DosHandleOpen/Writable/Position/Size: array[0..255]`,
+`DosUnmodeledServiceCount`), sets CF via `LEmuSetCarryFlag`, preserves the
+documented registers, and counts unmodelled services rather than silently
+ignoring them. `engine/contract_oracle.py::program` gained a per-case
+`handle_init` (reset handles 0-6 each case: 0-4 open+writable, 5 = input open
+at `(emuCase+1)*CASE_BYTES` size `FileSize(inputFile)`, 6 = output open at
+`emuCase*RECORD_BYTES`) and an `emuCase` counter. The helper lives only in
+LieroRuntime (probe.pas always `uses LieroRuntime`), avoiding a double
+definition; `liero.pas` picks up its own copy via the existing
+`{$INCLUDE _lemu_helpers.inc}` shadow pattern.
+
+**Verification.** Re-synth of all three trio routines with the fixed emulator
+differs from the promoted sources by exactly one added line (`LEmuDosInt21;`
+at each INT site) plus include-guard packaging; each compiles (`fpc -Mtp -Cr`).
+Training-only re-probe via `contract_oracle.run_training` (the fixture-driven
+path that registers the trio; `frozen_source_eval` uses a hardcoded panel that
+does not) stays **56/56** for all three - the regression guard confirming the
+fix is behaviour-neutral where the corpus never reaches the interrupt. Focused
+gate **153 passed**; ruff (`E9,F63,F7,F82`) + mypy (59 files) clean. The full
+`liero.pas` build still fails, but an identical 5-error baseline with the two
+Pascal files reverted proves it is pre-existing (shelved `FUN_24dd_23ef`
+candidate, `FUN_24dd_3eaf` param mismatch, `FUN_24dd_46b1` duplicate
+`emuAbsState0`) and not introduced here. Recorded limitations: `close`-success
+AX is left as undefined residue (callers discard it), and `write` records
+position/count but not the bytes.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
