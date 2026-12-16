@@ -6820,6 +6820,55 @@ candidate, `FUN_24dd_3eaf` param mismatch, `FUN_24dd_46b1` duplicate
 AX is left as undefined residue (callers discard it), and `write` records
 position/count but not the bytes.
 
+### Frontier triage: census + strict sweep of the fixture-supported pool (2026-12-16)
+
+Full-inventory census (`tools/run_frontier_census.py --target liero`, 295
+routines): **52 verified**, 208 unsupported, 85 census-fixture-supported (50
+verified + 35 unverified). Unsupported blocker distribution:
+`unbounded-or-external-branch` 114 (113 `loop` causes, 1 `unresolvable-target`;
+transfer classes: 44 unverified-callee, 32 partial-verified-callee, 32 none,
+6 external-exit), `call` 31, `call+unsafe-absolute-memory` 22, `device` 12,
+`unsafe-absolute-memory` 9, `call+device` 6, `call+device+unsafe-absolute-memory`
+4, `multi-return` 3, `no-return` 3, `rep-limit` 2, `no-instructions` 2.
+
+Of the 35 census-fixture-supported unverified routines, only **12** pass the
+oracle-side gate (`contract_oracle.supported`); the other 22 are
+host-runtime-assertion recoveries without an oracle routine-trace fixture
+(`routine is not a safe contract-oracle leaf` or `derived oracle declaration is
+not emulatable`). A strict sweep of the 12 (`oracle_gate.evaluate_routine`:
+training gate first, terminal one-shot only on training pass;
+`trials/strict-sweep-20261216/`, gitignored) produced **0 promotions**:
+
+- **8 empty skeletons** in the tree (`FUN_1ec2_0018`, `FUN_1ec2_12ad`,
+  `FUN_235c_04bc`, `FUN_24dd_0353`, `FUN_24dd_0530`, `FUN_24dd_3b66`,
+  `FUN_24dd_3c48`, `FUN_24dd_3fde`): compile-failed against the current probe
+  (signature drift vs the checked declaration; `04bc` also references the
+  unverified `FUN_24dd_3eaf`). Nothing to evaluate — these need generated
+  bodies, not re-runs.
+- `FUN_24dd_23ef`: training 56/56, **terminal 54/56** (cases 0, 11) —
+  re-confirms the documented 2026-12-15 fixture-soundness gap (unconstrained
+  SI code-region reads, above). Terminal consumed by this re-confirmation;
+  candidate not promoted and no terminal outcome fed back into generation.
+- `FUN_24dd_02cb`: training 54/56, `fail_bytes=[10]` — re-confirms the
+  2026-12-11 strict-parity demotion (register/flag mismatch). Terminal not
+  consumed.
+- `FUN_24dd_3f86`: training 43/56, `fail_bytes=[0, 24]` — re-confirms the
+  demotion. Terminal not consumed.
+- `FUN_24dd_4654`: compile-failed (`FUN_24dd_46b1` identifier not found in the
+  harness); remains the documented partial (1754 host cases pass, no full
+  parity, caller DS seed unknown).
+- `FUN_24dd_0353`, `FUN_24dd_0530`: `DosBox TimeoutExpired` on the **original**
+  probe (hang); `0530` matches its documented fixture unsoundness.
+
+Conclusion: the fixture-supported unverified pool holds **no ready-to-promote
+candidate**. The frontier bottleneck remains (a) fixture soundness for
+frame-loaded/reloaded destination and memory registers (the
+`23ef`/`12ad`/`02cb`/`3f86`/`4654` class, needing the flow-sensitive
+`_derived_memory_register_masks` refinement), and (b) body generation for
+skeleton routines (model-free yield ~0%, ML path CUDA-OOM). Both are recorded
+above. Sweep yield 0/12 is below the 25% floor, so expansion of this pool is
+stopped and the concrete blockers reported rather than the gates lowered.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has

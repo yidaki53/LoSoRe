@@ -1093,7 +1093,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; compile-failed vs current probe (signature drift). Documented 2026-12-15 frame-value divergence SHELVED stands. Evidence: trials/strict-sweep-20261216/FUN_1ec2_0018.",
       "reviewer": "",
       "source_file": "FUN_1ec2_0018.inc",
       "source_sha256": "",
@@ -1101,7 +1101,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_1ec2_0018"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -1856,7 +1858,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; compile-failed (signature drift). Documented 2026-12-15 composed-destination fixture gap + original-probe hang SHELVED stands. Evidence: trials/strict-sweep-20261216/FUN_1ec2_12ad.",
       "reviewer": "",
       "source_file": "FUN_1ec2_12ad.inc",
       "source_sha256": "",
@@ -1864,7 +1866,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_1ec2_12ad"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -2906,7 +2910,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; compile-failed (missing FUN_24dd_3eaf identifier + signature drift). No prior ledger entry. Evidence: trials/strict-sweep-20261216/FUN_235c_04bc.",
       "reviewer": "",
       "source_file": "FUN_235c_04bc.inc",
       "source_sha256": "",
@@ -2914,7 +2918,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_235c_04bc"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -4694,7 +4700,7 @@
           "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_02cb/eval/arm.json"
         ]
       },
-      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_02cb.",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_02cb. Strict sweep 2026-12-16: real body; training 54/56 fail_bytes=[10] - re-confirms 2026-12-11 strict-parity demotion. Terminal not consumed. Evidence: trials/strict-sweep-20261216/FUN_24dd_02cb.",
       "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_02cb.inc",
       "source_sha256": "a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27",
@@ -4704,7 +4710,8 @@
         "has_external_effects": false,
         "host_test_references": [
           "trials/direct/liero/FUN_24dd_02cb/eval",
-          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_02cb/eval/arm.json"
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_02cb/eval/arm.json",
+          "trials/strict-sweep-20261216/FUN_24dd_02cb"
         ],
         "host_test_status": "failed",
         "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 a2aba26673c2a4fabd8c158ac012e966d9d802650a2eec05c319ab4c1fa78c27. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
@@ -4747,7 +4754,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; original probe DosBox TimeoutExpired (hang). Evidence: trials/strict-sweep-20261216/FUN_24dd_0353.",
       "reviewer": "",
       "source_file": "FUN_24dd_0353.inc",
       "source_sha256": "",
@@ -4755,7 +4762,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_24dd_0353"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -4956,7 +4965,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; original probe DosBox TimeoutExpired (hang); matches documented 2026-12-15 fixture unsoundness SHELVED. Evidence: trials/strict-sweep-20261216/FUN_24dd_0530.",
       "reviewer": "",
       "source_file": "FUN_24dd_0530.inc",
       "source_sha256": "",
@@ -4964,7 +4973,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_24dd_0530"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -5597,7 +5608,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: real body; training 56/56, terminal 54/56 (cases 0,11) - re-confirms documented 2026-12-15 fixture-soundness gap (unconstrained SI code-region reads). Terminal consumed by re-confirmation; not promoted; no terminal outcome fed back. Evidence: trials/strict-sweep-20261216/FUN_24dd_23ef.",
       "reviewer": "",
       "source_file": "FUN_24dd_23ef.inc",
       "source_sha256": "",
@@ -5605,7 +5616,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_24dd_23ef"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -6590,7 +6603,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; compile-failed (signature drift). Needs generated body. Evidence: trials/strict-sweep-20261216/FUN_24dd_3b66.",
       "reviewer": "",
       "source_file": "FUN_24dd_3b66.inc",
       "source_sha256": "",
@@ -6598,7 +6611,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_24dd_3b66"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -6701,7 +6716,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; compile-failed (signature drift). Needs generated body. Evidence: trials/strict-sweep-20261216/FUN_24dd_3c48.",
       "reviewer": "",
       "source_file": "FUN_24dd_3c48.inc",
       "source_sha256": "",
@@ -6709,7 +6724,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_24dd_3c48"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -7335,7 +7352,7 @@
           "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f86/eval/arm.json"
         ]
       },
-      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3f86.",
+      "review_notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c. This is routine-level scoped evidence, not full-game or DOSBox visual parity. DEMOTED 2026-12-11: fails strict routine-trace-parity (register/flag mismatch); previously promoted under a weakened compare() that ignored internal registers+flags. Evidence: trials/strict-sweep-20261211/FUN_24dd_3f86. Strict sweep 2026-12-16: real body; training 43/56 fail_bytes=[0,24] - re-confirms 2026-12-11 strict-parity demotion. Terminal not consumed. Evidence: trials/strict-sweep-20261216/FUN_24dd_3f86.",
       "reviewer": "generic-ir-v1",
       "source_file": "src/FUN_24dd_3f86.inc",
       "source_sha256": "6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c",
@@ -7346,7 +7363,8 @@
         "host_test_references": [
           "tests/test_liero_runtime.pas",
           "trials/direct/liero/FUN_24dd_3f86/eval",
-          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f86/eval/arm.json"
+          "/home/robin/OneDrive/sync/University and such/LoSoRe/trials/direct/liero/FUN_24dd_3f86/eval/arm.json",
+          "trials/strict-sweep-20261216/FUN_24dd_3f86"
         ],
         "host_test_status": "failed",
         "notes": "generic-ir-v1: compile passed; original and candidate matched the frozen training and terminal routine suites. Source sha256 6cf8e05bdfaad8c5f819a23a4eb2973ba4ea114cbdf099079fdc669dea72308c. This is routine-level scoped evidence, not full-game or DOSBox visual parity.",
@@ -7442,7 +7460,7 @@
         "signature_and_abi": [],
         "state_and_memory_effects": []
       },
-      "review_notes": "",
+      "review_notes": "Strict sweep 2026-12-16: tree .inc is an empty skeleton; compile-failed (signature drift). Needs generated body. Evidence: trials/strict-sweep-20261216/FUN_24dd_3fde.",
       "reviewer": "",
       "source_file": "FUN_24dd_3fde.inc",
       "source_sha256": "",
@@ -7450,7 +7468,9 @@
       "unrecoverable_reason": "",
       "verification": {
         "has_external_effects": null,
-        "host_test_references": [],
+        "host_test_references": [
+          "trials/strict-sweep-20261216/FUN_24dd_3fde"
+        ],
         "host_test_status": "not_run",
         "notes": "",
         "original_binary_reason": "",
@@ -7814,7 +7834,7 @@
           "Actual0895 original PUSH5/PUSH2 and ADD AX,0053/PUSH AX bytes propagate conditional result0..4, then0..1 and color83/84; this is not caller execution/acceptance."
         ]
       },
-      "review_notes": "Partial source review2026-11-02, callee-first. Existing historical scaling arithmetic is unchanged; corrected callee low-product bug. Original29-byte wrapper plus54-byte generator/CS constant reviewed.1754 finite original/actual-source state+return cases pass under allocated writable nonaliasing DS, separate CS/SS and original8405 constant. No source_recovered claim: actual caller DS seed/initialization and full CPU/host ABI remain unknown/untranslated. Session files/liero-random-final-20261102/test_actual_random_source_and_0 contains final source-bound evidence.",
+      "review_notes": "Partial source review2026-11-02, callee-first. Existing historical scaling arithmetic is unchanged; corrected callee low-product bug. Original29-byte wrapper plus54-byte generator/CS constant reviewed.1754 finite original/actual-source state+return cases pass under allocated writable nonaliasing DS, separate CS/SS and original8405 constant. No source_recovered claim: actual caller DS seed/initialization and full CPU/host ABI remain unknown/untranslated. Session files/liero-random-final-20261102/test_actual_random_source_and_0 contains final source-bound evidence. Strict sweep 2026-12-16: compile-failed (FUN_24dd_46b1 identifier not found in harness). Remains documented partial (1754 host cases pass, no full parity, caller DS seed unknown). Evidence: trials/strict-sweep-20261216/FUN_24dd_4654.",
       "reviewer": "Copilot scoped source review",
       "source_file": "src/FUN_24dd_4654.inc",
       "source_sha256": "2c6931608550921858604261c1ebb6601772d8d3b0232c76de0097c341b5f25b",
@@ -7823,7 +7843,8 @@
       "verification": {
         "has_external_effects": false,
         "host_test_references": [
-          "tests/test_liero_random_source.py::test_actual_random_source_and_scaled_returns"
+          "tests/test_liero_random_source.py::test_actual_random_source_and_scaled_returns",
+          "trials/strict-sweep-20261216/FUN_24dd_4654"
         ],
         "host_test_status": "passed",
         "notes": "1754 finite original/actual-source cases (292 direct generator,1462 scaled), original8405 CS word, allocated writable nonaliasing64K DS; compare state/return/adjacent guards. Original-only BP/SP/DF/DS/SS/ES observations not host ABI. Complete original-byte review supports scoped recurrence/scaling; no source_recovered or training promotion.",
