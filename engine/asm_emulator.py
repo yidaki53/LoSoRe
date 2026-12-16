@@ -601,6 +601,48 @@ class _Translator:
         self.lines.append("RegisterSignFlag := (RegisterAX and $8000) <> 0;")
         self.lines.append("RegisterOverflowFlag := False;")
 
+    def _emit_idiv(self, operands: list[str]) -> None:
+        # Signed division mirrors _emit_div but interprets the dividend and the
+        # operand as two's-complement signed values; Pascal ``div``/``mod`` on a
+        # signed integer truncates toward zero with a dividend-signed remainder,
+        # matching x86 IDIV.  Flags are left as the DIV implementation sets them
+        # (real x86 leaves them undefined; the oracle is the acceptance check).
+        if len(operands) != 1:
+            raise Unsupported("unsupported IDIV operands")
+        operand = operands[0]
+        size = self._operand_size(operand)
+        value = self._read(operand, size)
+        quotient = self._next_temp(kind="Int64")
+        remainder = self._next_temp(kind="Int64")
+        dividend = self._next_temp(kind="Int64")
+        divisor = self._next_temp(kind="LongInt")
+        if size == 1:
+            # 8-bit IDIV: signed 16-bit AX dividend, signed 8-bit operand divisor.
+            self.lines.append(f"{dividend} := LEmuSigned16(RegisterAX);")
+            self.lines.append(f"{divisor} := ({value}) and $ff;")
+            self.lines.append(f"if {divisor} >= 128 then {divisor} := {divisor} - 256;")
+        elif size == 2:
+            # 16-bit IDIV: signed 32-bit DX:AX dividend, signed 16-bit operand.
+            self.lines.append(f"{dividend} := Int64(RegisterDX) * 65536 + RegisterAX;")
+            self.lines.append(
+                f"if {dividend} >= 2147483648 then {dividend} := {dividend} - 4294967296;"
+            )
+            self.lines.append(f"{divisor} := LEmuSigned16(Word(({value}) and $ffff));")
+        else:
+            raise Unsupported("unsupported IDIV width")
+        self.lines.append(f"{quotient} := {dividend} div Int64({divisor});")
+        self.lines.append(f"{remainder} := {dividend} mod Int64({divisor});")
+        if size == 1:
+            self.lines.append(self._register_assignment("AL", quotient))
+            self.lines.append(self._register_assignment("AH", remainder))
+        else:
+            self.lines.append(self._register_assignment("AX", quotient))
+            self.lines.append(self._register_assignment("DX", remainder))
+        self.lines.append("RegisterCarryFlag := False;")
+        self.lines.append(f"RegisterZeroFlag := ({quotient}) = 0;")
+        self.lines.append("RegisterSignFlag := (RegisterAX and $8000) <> 0;")
+        self.lines.append("RegisterOverflowFlag := False;")
+
     def _emit_decimal_adjust(self, operation: str, operands: list[str]) -> None:
         if len(operands) > 1:
             raise Unsupported(f"unsupported {operation} operands")
@@ -1155,6 +1197,8 @@ class _Translator:
                 self._emit_mul(operands)
             elif operation == "DIV":
                 self._emit_div(operands)
+            elif operation == "IDIV":
+                self._emit_idiv(operands)
             elif operation == "IMUL":
                 self._emit_imul(operands)
             elif operation in {"AAM", "AAD"}:

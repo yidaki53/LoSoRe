@@ -6869,6 +6869,32 @@ skeleton routines (model-free yield ~0%, ML path CUDA-OOM). Both are recorded
 above. Sweep yield 0/12 is below the 25% floor, so expansion of this pool is
 stopped and the concrete blockers reported rather than the gates lowered.
 
+### engine: IDIV signed division modelled in the emulator (2026-12-16, fixed)
+
+The emulator raised `Unsupported: unsupported operation: IDIV`, blocking
+fixture derivation for every routine that uses signed division. 34 `IDIV CX`
+sites across 12 routines are affected, including the `FUN_1ec2` rasterize-line
+family (`09e7`/`0b0d`/`0c3b`) that the triage above classified as
+"not emulatable".
+
+Added `_emit_idiv` (8-bit and 16-bit), mirroring `_emit_div`: the dividend
+(`AX` for 8-bit, `DX:AX` for 16-bit) and the operand are interpreted as
+two's-complement signed values; Pascal `div`/`mod` on a signed integer
+truncates toward zero with a dividend-signed remainder, matching x86 IDIV
+(verified standalone: -32768 IDIV 1000 -> quotient -32, remainder -768).
+Flags mirror the existing DIV emission (real x86 leaves them undefined; the
+oracle is the acceptance check). The change is additive — no verified routine
+can use IDIV (it would already have failed emulation) — so it cannot affect
+the 52-verified set.
+
+Verification: `09e7`/`0b0d`/`0c3b` now pass `contract_oracle.supported` and
+synthesize + compile through the sanctioned autonomous path
+(`generic_synthesizer` -> `asm_emulator.translate`, returncode 0,
+TODO/UNMATCHED 0). Gate: ruff + mypy clean, pytest 129 passed (engine subset
++ generic_synthesizer/contract_oracle/capability_dsl). Oracle parity
+evaluation (training + terminal) of the synthesized/hand-written bodies is
+the next step and is **not** claimed here.
+
 ## Remaining work
 
 The function inventory contains 295 Liero routines. Only a small subset has
